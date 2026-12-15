@@ -1,7 +1,15 @@
-# My Card
+# Patrick's card
 
-A one-page profile card with contact buttons, payment handles and a QR code people can scan with an iPhone or Android camera.
+A one-page profile card: contact numbers, payment details, social links, and a QR code that an iPhone or Android camera can scan.
 
-Edit the `PROFILE` block near the top of `index.html` to change the details.
+Live page (once GitHub Pages is on): https://patrickalcala18.github.io/iphone/
+
+## Changing the details
+Edit the `PROFILE` block near the top of `index.html`.
+
+- A payment method only shows once it has a `number`, `url` or `qr` image.
+- For a bank or e-wallet QR code (QR Ph / "Receive money"), upload the image to this repo
+  (for example `qr-gcash.png`) and set `qr: "qr-gcash.png"`.
+- For a photo, upload `photo.jpg` and set `photo: "photo.jpg"`.
 
 `qrcode.js` is qrcode-generator by Kazuhiko Arase (MIT license).

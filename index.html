@@ -6,6 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0f172a">
+<meta name="robots" content="noindex, nofollow">
 <title>My Card</title>
 <style>
   :root {
@@ -28,7 +29,7 @@
   h1 { font-size: 24px; margin: 0; }
   .title { color: var(--muted); margin: 2px 0 0; }
   .bio { margin: 12px 0 0; }
-  .actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 0 20px 20px; }
+  .actions { display: grid; grid-template-columns: repeat(var(--n, 4), 1fr); gap: 8px; padding: 0 20px 20px; }
   .actions a, .actions button {
     display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 4px;
     border-radius: 14px; background: var(--soft); color: var(--ink); text-decoration: none;
@@ -64,7 +65,8 @@
   #qrScreen.open { display: flex; }
   #qrScreen h3 { margin: 0 0 4px; font-size: 22px; }
   #qrScreen p { margin: 0 0 20px; color: var(--muted); }
-  #qrBox svg { width: min(78vw, 340px); height: auto; display: block; }
+  #qrBox svg, #qrBox img { width: min(78vw, 340px); height: auto; display: block; }
+  .row .sub { font-size: 13px; color: var(--muted); }
   .tabs { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin: 20px 0 16px; }
   .tabs button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 14px; cursor: pointer; }
   .tabs button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
@@ -84,25 +86,32 @@
 -->
 <script>
 const PROFILE = {
-  name: "Your Name",
-  title: "What you do",
-  bio: "A short line about you.",
-  photo: "",                      // e.g. "photo.jpg" (put the file next to this page), or "" for initials
-  phone: "+1 555 123 4567",
-  email: "you@example.com",
-  website: "",
+  name: "Patrick",
+  title: "",                     // e.g. "Freelance designer", or "" to hide
+  bio: "",
+  photo: "",                     // e.g. "photo.jpg" (upload it next to this page), or "" for initials
+  phones: ["09310737691", "09358042482"],
+  email: "",
 
   links: [
-    { label: "Instagram", url: "https://instagram.com/yourhandle" },
-    { label: "LinkedIn",  url: "https://linkedin.com/in/yourhandle" },
+    { label: "Facebook",  url: "https://www.facebook.com/share/1HFkissD8y/" },
+    { label: "TikTok",    url: "https://www.tiktok.com/@patrickalcala" },
+    { label: "Instagram", url: "https://www.instagram.com/patrickk.alcala/" },
   ],
 
-  // Payment handles. Use handles, NOT bank account/routing numbers.
+  // A payment method shows only once it has a number, a url or a qr image.
+  //   number:      mobile or account number (has a Copy button)
+  //   accountName: the name on the account, shown under the number
+  //   qr:          image file of your QR Ph / "Receive money" QR from the bank app, e.g. "qr-gcash.png"
+  //   url:         a payment link, e.g. "https://wise.com/pay/me/yourtag"
   payments: [
-    { label: "Zelle",    value: "you@example.com" },                      // email or phone registered with Zelle
-    { label: "Venmo",    value: "@yourhandle",  url: "https://venmo.com/u/yourhandle" },
-    { label: "Cash App", value: "$yourtag",     url: "https://cash.app/$yourtag" },
-    { label: "PayPal",   value: "yourhandle",   url: "https://paypal.me/yourhandle" },
+    { label: "GCash",     number: "", accountName: "", qr: "" },
+    { label: "Maya",      number: "", accountName: "", qr: "" },
+    { label: "BPI",       number: "", accountName: "", qr: "" },
+    { label: "UnionBank", number: "", accountName: "", qr: "" },
+    { label: "CIMB",      number: "", accountName: "", qr: "" },
+    { label: "Landbank",  number: "", accountName: "", qr: "" },
+    { label: "Wise",      number: "", accountName: "", qr: "", url: "" },
   ],
 };
 </script>
@@ -136,10 +145,15 @@ const icons = {
 function initials(name) {
   return name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("");
 }
+// "09310737691" -> "+639310737691" for dialing; "0931 073 7691" for reading.
+const telOf = (n) => { const d = n.replace(/[^\d+]/g, ""); return d.startsWith("0") ? "+63" + d.slice(1) : d; };
+const prettyPhone = (n) => { const d = n.replace(/\D/g, ""); return d.length === 11 ? `${d.slice(0, 4)} ${d.slice(4, 7)} ${d.slice(7)}` : n; };
+
+const payments = P.payments.filter((p) => p.number || p.url || p.qr);
 
 function render() {
   document.title = P.name;
-  const tel = P.phone.replace(/[^\d+]/g, "");
+  const phone = P.phones[0];
   let h = "<header>";
   h += P.photo
     ? `<img class="avatar" src="${esc(P.photo)}" alt="">`
@@ -147,17 +161,34 @@ function render() {
   h += `<h1>${esc(P.name)}</h1>`;
   if (P.title) h += `<p class="title">${esc(P.title)}</p>`;
   if (P.bio) h += `<p class="bio">${esc(P.bio)}</p>`;
-  h += "</header><div class=\"actions\">";
-  if (P.phone) h += `<a href="tel:${tel}">${icons.call}Call</a><a href="sms:${tel}">${icons.text}Text</a>`;
-  if (P.email) h += `<a href="mailto:${esc(P.email)}">${icons.mail}Email</a>`;
-  h += `<button id="saveContact">${icons.save}Save</button></div>`;
+  h += "</header>";
 
-  if (P.payments.length) {
-    h += "<section><h2>Pay me</h2>";
-    P.payments.forEach((p, i) => {
-      h += `<div class="row"><div class="grow"><div class="label">${esc(p.label)}</div><div class="value">${esc(p.value)}</div></div>`;
-      h += `<button class="btn ghost" data-copy="${i}">Copy</button>`;
-      if (p.url) h += `<a class="btn" href="${esc(p.url)}" target="_blank" rel="noopener">Open</a>`;
+  let acts = "";
+  if (phone) acts += `<a href="tel:${telOf(phone)}">${icons.call}Call</a><a href="sms:${telOf(phone)}">${icons.text}Text</a>`;
+  if (P.email) acts += `<a href="mailto:${esc(P.email)}">${icons.mail}Email</a>`;
+  acts += `<button id="saveContact">${icons.save}Save</button>`;
+  h += `<div class="actions" style="--n:${(acts.match(/<\/(a|button)>/g) || []).length}">${acts}</div>`;
+
+  if (P.phones.length) {
+    h += "<section><h2>Mobile</h2>";
+    P.phones.forEach((n, i) => {
+      h += `<div class="row"><div class="grow"><div class="label">${esc(prettyPhone(n))}</div></div>`;
+      h += `<button class="btn ghost" data-copytext="${esc(n)}" data-label="Number">Copy</button>`;
+      h += `<a class="btn" href="tel:${telOf(n)}">Call</a></div>`;
+    });
+    h += "</section>";
+  }
+
+  if (payments.length) {
+    h += "<section><h2>Send me money</h2>";
+    payments.forEach((p) => {
+      h += `<div class="row"><div class="grow"><div class="label">${esc(p.label)}</div>`;
+      if (p.number) h += `<div class="value">${esc(p.number)}</div>`;
+      if (p.accountName) h += `<div class="sub">${esc(p.accountName)}</div>`;
+      h += "</div>";
+      if (p.number) h += `<button class="btn ghost" data-copytext="${esc(p.number)}" data-label="${esc(p.label)} number">Copy</button>`;
+      if (p.qr) h += `<button class="btn" data-qr="${esc(p.label)}">QR</button>`;
+      else if (p.url) h += `<a class="btn" href="${esc(p.url)}" target="_blank" rel="noopener">Open</a>`;
       h += "</div>";
     });
     h += "</section>";
@@ -166,9 +197,10 @@ function render() {
   const links = [...P.links];
   if (P.website) links.unshift({ label: "Website", url: P.website });
   if (links.length) {
-    h += '<section class="links"><h2>Links</h2>';
+    h += '<section class="links"><h2>Follow me</h2>';
     links.forEach((l) => {
-      h += `<a class="row" href="${esc(l.url)}" target="_blank" rel="noopener"><div class="grow"><div class="label">${esc(l.label)}</div><div class="value">${esc(l.url.replace(/^https?:\/\//, ""))}</div></div>›</a>`;
+      const shown = l.url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+      h += `<a class="row" href="${esc(l.url)}" target="_blank" rel="noopener"><div class="grow"><div class="label">${esc(l.label)}</div><div class="value">${esc(shown)}</div></div>›</a>`;
     });
     h += "</section>";
   }
@@ -177,8 +209,10 @@ function render() {
   h += '<p class="note">Let someone scan it with their iPhone or Android camera.</p></section>';
   $("#card").innerHTML = h;
 
-  document.querySelectorAll("[data-copy]").forEach((b) =>
-    b.addEventListener("click", () => copy(P.payments[b.dataset.copy].value, P.payments[b.dataset.copy].label)));
+  document.querySelectorAll("[data-copytext]").forEach((b) =>
+    b.addEventListener("click", () => copy(b.dataset.copytext, b.dataset.label)));
+  document.querySelectorAll("[data-qr]").forEach((b) =>
+    b.addEventListener("click", () => openQr(qrTargets.findIndex((q) => q.label === b.dataset.qr))));
   $("#saveContact").addEventListener("click", saveContact);
   $("#openQr").addEventListener("click", () => openQr(0));
 }
@@ -201,7 +235,7 @@ async function copy(text, label) {
 function saveContact() {
   const v = ["BEGIN:VCARD", "VERSION:3.0", `FN:${P.name}`];
   if (P.title) v.push(`TITLE:${P.title}`);
-  if (P.phone) v.push(`TEL;TYPE=CELL:${P.phone}`);
+  P.phones.forEach((n) => v.push(`TEL;TYPE=CELL:${telOf(n)}`));
   if (P.email) v.push(`EMAIL:${P.email}`);
   v.push(`URL:${P.website || pageUrl}`, "END:VCARD");
   const blob = new Blob([v.join("\r\n")], { type: "text/vcard" });
@@ -212,17 +246,22 @@ function saveContact() {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
-// QR targets: this page first, then each payment that has a link.
-const qrTargets = [{ label: "My card", url: pageUrl }]
-  .concat(P.payments.filter((p) => p.url).map((p) => ({ label: p.label, url: p.url })));
+// QR targets: this page first, then each payment's QR image or link.
+const qrTargets = [{ label: "My card", url: pageUrl }].concat(
+  payments.filter((p) => p.qr || p.url).map((p) => ({ label: p.label, img: p.qr, url: p.url })));
 
 function openQr(i) {
   const t = qrTargets[i];
-  const qr = qrcode(0, "M");
-  qr.addData(t.url); qr.make();
-  $("#qrBox").innerHTML = qr.createSvgTag({ cellSize: 8, margin: 2, scalable: true });
+  if (t.img) {
+    $("#qrBox").innerHTML = `<img src="${esc(t.img)}" alt="${esc(t.label)} QR code">`;
+  } else {
+    const qr = qrcode(0, "M");
+    qr.addData(t.url); qr.make();
+    $("#qrBox").innerHTML = qr.createSvgTag({ cellSize: 8, margin: 2, scalable: true });
+  }
   $("#qrTitle").textContent = i === 0 ? P.name : `${t.label}: ${P.name}`;
-  $("#qrTabs").innerHTML = qrTargets.map((q, j) =>
+  $("#qrSub").textContent = t.img ? "Scan with your banking or e-wallet app" : "Point your camera here";
+  $("#qrTabs").innerHTML = qrTargets.length < 2 ? "" : qrTargets.map((q, j) =>
     `<button data-q="${j}" aria-pressed="${j === i}">${esc(q.label)}</button>`).join("");
   $("#qrTabs").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => openQr(+b.dataset.q)));
   $("#qrScreen").classList.add("open");
