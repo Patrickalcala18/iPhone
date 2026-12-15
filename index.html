@@ -1,83 +1,13 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#0f172a">
+<meta name="theme-color" content="#07070c">
 <meta name="robots" content="noindex, nofollow">
-<title>My Card</title>
-<style>
-  :root {
-    --bg: #0f172a; --card: #ffffff; --ink: #0f172a; --muted: #64748b;
-    --line: #e2e8f0; --accent: #2563eb; --accent-ink: #ffffff; --soft: #f1f5f9;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink);
-    font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    padding: max(24px, env(safe-area-inset-top)) 16px max(32px, env(safe-area-inset-bottom));
-  }
-  .card { max-width: 440px; margin: 0 auto; background: var(--card); border-radius: 24px; overflow: hidden; }
-  header { text-align: center; padding: 32px 24px 20px; }
-  .avatar {
-    width: 96px; height: 96px; border-radius: 50%; margin: 0 auto 14px; object-fit: cover;
-    background: var(--accent); color: var(--accent-ink); display: grid; place-items: center;
-    font-size: 36px; font-weight: 700;
-  }
-  h1 { font-size: 24px; margin: 0; }
-  .title { color: var(--muted); margin: 2px 0 0; }
-  .bio { margin: 12px 0 0; }
-  .actions { display: grid; grid-template-columns: repeat(var(--n, 4), 1fr); gap: 8px; padding: 0 20px 20px; }
-  .actions a, .actions button {
-    display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 4px;
-    border-radius: 14px; background: var(--soft); color: var(--ink); text-decoration: none;
-    font: inherit; font-size: 13px; border: 0; cursor: pointer;
-  }
-  .actions svg { width: 22px; height: 22px; }
-  section { border-top: 1px solid var(--line); padding: 18px 20px; }
-  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 10px; }
-  .row {
-    display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 14px;
-    background: var(--soft); margin-bottom: 8px;
-  }
-  .row:last-child { margin-bottom: 0; }
-  .row .label { font-weight: 600; }
-  .row .value { color: var(--muted); font-size: 14px; word-break: break-all; }
-  .row .grow { flex: 1; min-width: 0; }
-  .btn {
-    border: 0; border-radius: 10px; padding: 8px 12px; font: inherit; font-size: 14px; font-weight: 600;
-    background: var(--accent); color: var(--accent-ink); text-decoration: none; cursor: pointer; white-space: nowrap;
-  }
-  .btn.ghost { background: #fff; color: var(--ink); border: 1px solid var(--line); }
-  .links a.row { color: var(--ink); text-decoration: none; }
-  .show-qr {
-    display: block; width: 100%; padding: 16px; border: 0; border-radius: 16px; font: inherit;
-    font-weight: 700; font-size: 17px; background: var(--ink); color: #fff; cursor: pointer;
-  }
-  .note { font-size: 12px; color: var(--muted); text-align: center; margin: 10px 0 0; }
-  /* Full-screen QR */
-  #qrScreen {
-    position: fixed; inset: 0; background: #fff; display: none; flex-direction: column;
-    align-items: center; justify-content: center; padding: 24px; text-align: center; z-index: 10;
-  }
-  #qrScreen.open { display: flex; }
-  #qrScreen h3 { margin: 0 0 4px; font-size: 22px; }
-  #qrScreen p { margin: 0 0 20px; color: var(--muted); }
-  #qrBox svg, #qrBox img { width: min(78vw, 340px); height: auto; display: block; }
-  .row .sub { font-size: 13px; color: var(--muted); }
-  .tabs { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin: 20px 0 16px; }
-  .tabs button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 14px; cursor: pointer; }
-  .tabs button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
-  #toast {
-    position: fixed; left: 50%; bottom: 32px; transform: translateX(-50%); background: var(--ink); color: #fff;
-    padding: 10px 16px; border-radius: 999px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 20;
-  }
-  #toast.show { opacity: 1; }
-</style>
-</head>
-<body>
+<title>Card</title>
 
 <!--
   ===================================================================
@@ -94,182 +24,599 @@ const PROFILE = {
   email: "",
 
   links: [
-    { label: "Facebook",  url: "https://www.facebook.com/share/1HFkissD8y/" },
-    { label: "TikTok",    url: "https://www.tiktok.com/@patrickalcala" },
-    { label: "Instagram", url: "https://www.instagram.com/patrickk.alcala/" },
+    { label: "Facebook",  icon: "facebook",  handle: "Patrick",          url: "https://www.facebook.com/share/1HFkissD8y/" },
+    { label: "TikTok",    icon: "tiktok",    handle: "@patrickalcala",   url: "https://www.tiktok.com/@patrickalcala" },
+    { label: "Instagram", icon: "instagram", handle: "@patrickk.alcala", url: "https://www.instagram.com/patrickk.alcala/" },
   ],
 
-  // A payment method shows only once it has a number, a url or a qr image.
+  // Every method is listed under "Pay". One with a number, url or qr image gets full details.
   //   number:      mobile or account number (has a Copy button)
   //   accountName: the name on the account, shown under the number
   //   qr:          image file of your QR Ph / "Receive money" QR from the bank app, e.g. "qr-gcash.png"
   //   url:         a payment link, e.g. "https://wise.com/pay/me/yourtag"
   payments: [
-    { label: "GCash",     number: "", accountName: "", qr: "" },
-    { label: "Maya",      number: "", accountName: "", qr: "" },
-    { label: "BPI",       number: "", accountName: "", qr: "" },
-    { label: "UnionBank", number: "", accountName: "", qr: "" },
-    { label: "CIMB",      number: "", accountName: "", qr: "" },
-    { label: "Landbank",  number: "", accountName: "", qr: "" },
-    { label: "Wise",      number: "", accountName: "", qr: "", url: "" },
+    { label: "GCash",     color: "#0a6cff", number: "", accountName: "", qr: "" },
+    { label: "Maya",      color: "#00b464", number: "", accountName: "", qr: "" },
+    { label: "BPI",       color: "#b11116", number: "", accountName: "", qr: "" },
+    { label: "UnionBank", color: "#f58220", number: "", accountName: "", qr: "" },
+    { label: "CIMB",      color: "#d6001c", number: "", accountName: "", qr: "" },
+    { label: "Landbank",  color: "#0b8a3e", number: "", accountName: "", qr: "" },
+    { label: "Wise",      color: "#9fe870", number: "", accountName: "", qr: "", url: "" },
   ],
 };
 </script>
 
-<main class="card" id="card"></main>
+<style>
+  :root {
+    --bg: #07070c;
+    --ink: #f5f6fb;
+    --muted: #9aa0b4;
+    --glass: rgba(255,255,255,.06);
+    --glass-2: rgba(255,255,255,.10);
+    --stroke: rgba(255,255,255,.12);
+    --card: rgba(18,18,28,.62);
+    --shadow: 0 30px 80px -20px rgba(0,0,0,.65), 0 0 0 1px rgba(255,255,255,.06) inset;
+    --a1: #7c5cff; --a2: #22d3ee; --a3: #ff4fa3;
+    --grad: linear-gradient(135deg, var(--a1), var(--a2) 55%, var(--a3));
+    --ease: cubic-bezier(.2,.8,.2,1);
+    --spring: cubic-bezier(.34,1.56,.64,1);
+  }
+  [data-theme="light"] {
+    --bg: #eef0f7; --ink: #0d0f1a; --muted: #5b6178;
+    --glass: rgba(15,20,40,.045); --glass-2: rgba(15,20,40,.08); --stroke: rgba(15,20,40,.10);
+    --card: rgba(255,255,255,.72);
+    --shadow: 0 30px 80px -30px rgba(40,40,90,.35), 0 0 0 1px rgba(255,255,255,.7) inset;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { background: var(--bg); transition: background .5s var(--ease); }
+  body { margin: 0; color: var(--ink); transition: color .5s var(--ease); }
+  body {
+    min-height: 100svh; overflow-x: hidden;
+    font: 16px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Inter, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    padding: max(14px, env(safe-area-inset-top)) 16px max(28px, env(safe-area-inset-bottom));
+  }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  a { color: inherit; text-decoration: none; }
+  :focus-visible { outline: 2px solid var(--a2); outline-offset: 3px; border-radius: 12px; }
 
-<div id="qrScreen" role="dialog" aria-modal="true" aria-label="QR code">
-  <h3 id="qrTitle"></h3>
-  <p id="qrSub">Point your camera here</p>
-  <div id="qrBox"></div>
-  <div class="tabs" id="qrTabs"></div>
-  <button class="btn ghost" id="qrClose">Done</button>
+  /* ---------- Animated background ---------- */
+  .bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+  .blob { position: absolute; width: 60vmax; height: 60vmax; border-radius: 50%; filter: blur(70px); opacity: .55; mix-blend-mode: screen; }
+  [data-theme="light"] .blob { mix-blend-mode: multiply; opacity: .28; }
+  .b1 { background: var(--a1); top: -20vmax; left: -15vmax; animation: float1 18s ease-in-out infinite alternate; }
+  .b2 { background: var(--a2); bottom: -25vmax; right: -20vmax; animation: float2 22s ease-in-out infinite alternate; }
+  .b3 { background: var(--a3); top: 30%; left: 40%; width: 40vmax; height: 40vmax; opacity: .35; animation: float3 26s ease-in-out infinite alternate; }
+  @keyframes float1 { to { transform: translate(18vmax, 22vmax) scale(1.15); } }
+  @keyframes float2 { to { transform: translate(-20vmax, -18vmax) scale(.9); } }
+  @keyframes float3 { to { transform: translate(-30vmax, 10vmax) scale(1.2); } }
+  .grain { position: absolute; inset: -50%; opacity: .06; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+  .spot { position: fixed; width: 420px; height: 420px; border-radius: 50%; pointer-events: none; z-index: -1;
+    background: radial-gradient(circle, rgba(124,92,255,.18), transparent 65%); transform: translate(-50%,-50%); left: 50%; top: 30%; transition: opacity .4s; }
+
+  /* ---------- Top bar ---------- */
+  .topbar { max-width: 440px; margin: 0 auto 14px; display: flex; justify-content: space-between; align-items: center; }
+  .brand { font-size: 13px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #3ddc84; box-shadow: 0 0 0 0 rgba(61,220,132,.6); animation: pulse 2.2s infinite; }
+  @keyframes pulse { 70% { box-shadow: 0 0 0 9px rgba(61,220,132,0); } 100% { box-shadow: 0 0 0 0 rgba(61,220,132,0); } }
+  .icon-btns { display: flex; gap: 8px; }
+  .circle {
+    width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--glass); border: 1px solid var(--stroke); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    transition: transform .25s var(--spring), background .2s;
+  }
+  .circle:active { transform: scale(.9); }
+  .circle svg { width: 19px; height: 19px; }
+  .theme-ico { animation: twirl .6s var(--spring); }
+  @keyframes twirl { from { transform: rotate(-90deg) scale(.4); opacity: 0; } }
+
+  /* ---------- Card + flip ---------- */
+  .stage { max-width: 440px; margin: 0 auto; perspective: 1400px; }
+  .tilt { transition: transform .6s var(--ease); transform-style: preserve-3d; will-change: transform; }
+  .flip { display: grid; transform-style: preserve-3d; transition: transform .9s var(--spring); }
+  .flip.flipped { transform: rotateY(180deg); }
+  .face {
+    grid-area: 1 / 1; position: relative; border-radius: 30px; overflow: hidden;
+    background: var(--card); box-shadow: var(--shadow);
+    backdrop-filter: blur(28px) saturate(140%); -webkit-backdrop-filter: blur(28px) saturate(140%);
+    backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  }
+  .face::before { /* gradient hairline border */
+    content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+    background: linear-gradient(160deg, rgba(255,255,255,.35), rgba(255,255,255,0) 35%, rgba(255,255,255,0) 65%, rgba(124,92,255,.45));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  }
+  .sheen { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .4s;
+    background: radial-gradient(600px circle at var(--mx,50%) var(--my,0%), rgba(255,255,255,.12), transparent 40%); }
+  .tilt.active .sheen { opacity: 1; }
+  .flip .face { transition: visibility 0s .28s; }
+  .flip.flipped .front, .flip:not(.flipped) .back { visibility: hidden; }
+  .back { transform: rotateY(180deg); display: flex; flex-direction: column; align-items: center; padding: 28px 22px 24px; text-align: center; }
+
+  /* ---------- Hero ---------- */
+  .hero { padding: 30px 22px 6px; text-align: center; position: relative; }
+  .avatar-wrap { position: relative; width: 112px; height: 112px; margin: 0 auto 16px; }
+  .ring { position: absolute; inset: -5px; border-radius: 50%; background: conic-gradient(from 0deg, var(--a1), var(--a2), var(--a3), var(--a1)); animation: spin 6s linear infinite; }
+  .ring::after { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: var(--bg); }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .avatar { position: absolute; inset: 4px; border-radius: 50%; display: grid; place-items: center; overflow: hidden; z-index: 1;
+    background: radial-gradient(circle at 30% 25%, #2b2350, #120f22); font-size: 44px; font-weight: 800; letter-spacing: -.02em;
+    transition: transform .5s var(--spring); }
+  [data-theme="light"] .avatar { background: radial-gradient(circle at 30% 25%, #fff, #e6e8f5); }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .avatar span { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .avatar-wrap:active .avatar { transform: scale(.94) rotate(-4deg); }
+  h1 { margin: 0; font-size: 34px; line-height: 1.05; letter-spacing: -.035em; font-weight: 800; }
+  .title { margin: 6px 0 0; color: var(--muted); font-weight: 500; }
+  .bio { margin: 10px auto 0; max-width: 32ch; color: var(--muted); font-size: 15px; }
+  .chips { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin-top: 14px; }
+  .chip { font-size: 12px; font-weight: 600; padding: 6px 10px; border-radius: 999px; background: var(--glass); border: 1px solid var(--stroke); color: var(--muted); display: inline-flex; gap: 6px; align-items: center; }
+
+  /* ---------- Action dock ---------- */
+  .dock { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; padding: 20px 18px 6px; }
+  .act { display: flex; flex-direction: column; align-items: center; gap: 7px; font-size: 12px; font-weight: 600; color: var(--muted); }
+  .act .ico {
+    width: 58px; height: 58px; border-radius: 20px; display: grid; place-items: center; position: relative; overflow: hidden;
+    background: var(--glass); border: 1px solid var(--stroke); color: var(--ink);
+    transition: transform .3s var(--spring), background .25s, box-shadow .25s;
+  }
+  .act .ico svg { width: 23px; height: 23px; }
+  .act.primary .ico { background: var(--grad); border-color: transparent; color: #fff; box-shadow: 0 10px 30px -8px rgba(124,92,255,.7); }
+  .act:hover .ico { transform: translateY(-3px); }
+  .act:active .ico { transform: scale(.88); }
+
+  /* ---------- Tabs (segmented + swipe) ---------- */
+  .tabs { margin: 18px 18px 0; position: relative; display: grid; grid-template-columns: repeat(var(--tabs,3), 1fr);
+    padding: 4px; border-radius: 16px; background: var(--glass); border: 1px solid var(--stroke); }
+  .tabs button { position: relative; z-index: 1; padding: 10px 0; font-size: 14px; font-weight: 650; color: var(--muted); transition: color .3s; }
+  .tabs button[aria-selected="true"] { color: var(--ink); }
+  .pill { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / var(--tabs,3)); border-radius: 12px;
+    background: var(--glass-2); border: 1px solid var(--stroke); box-shadow: 0 6px 20px -8px rgba(0,0,0,.5); will-change: transform; }
+  .panels { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; align-items: flex-start;
+    overscroll-behavior-x: contain; margin-top: 14px; }
+  .panels::-webkit-scrollbar { display: none; }
+  .panel { flex: 0 0 100%; scroll-snap-align: start; padding: 0 18px 20px; }
+
+  /* ---------- Rows ---------- */
+  .row {
+    display: flex; align-items: center; gap: 12px; padding: 12px; margin-bottom: 10px; border-radius: 18px; position: relative; overflow: hidden;
+    background: var(--glass); border: 1px solid var(--stroke); transition: transform .3s var(--spring), background .2s;
+  }
+  .row:last-child { margin-bottom: 0; }
+  a.row:active, .row.press:active { transform: scale(.98); }
+  .badge { width: 44px; height: 44px; border-radius: 14px; flex: none; display: grid; place-items: center; font-weight: 800; font-size: 15px; color: #fff; }
+  .badge svg { width: 22px; height: 22px; }
+  .grow { flex: 1; min-width: 0; }
+  .label { font-weight: 650; letter-spacing: -.01em; }
+  .value { color: var(--muted); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .sub { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; margin-top: 1px; }
+  .mini {
+    width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex: none; position: relative; overflow: hidden;
+    background: var(--glass-2); border: 1px solid var(--stroke); transition: transform .3s var(--spring), background .2s;
+  }
+  .mini:active { transform: scale(.86); }
+  .mini svg { width: 18px; height: 18px; }
+  .mini.go { background: var(--grad); border-color: transparent; color: #fff; }
+  .mini .ok { display: none; }
+  .mini.done { background: #22c55e; border-color: transparent; color: #fff; }
+  .mini.done .ok { display: block; animation: pop .4s var(--spring); }
+  .mini.done .cp { display: none; }
+  @keyframes pop { from { transform: scale(0) rotate(-30deg); } }
+  .arrow { color: var(--muted); transition: transform .3s var(--spring); }
+  a.row:hover .arrow { transform: translateX(3px); }
+
+  .accept-head { font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 2px 2px 10px; }
+  .accept { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; margin-bottom: 12px; }
+  .acc { display: flex; align-items: center; gap: 8px; padding: 9px 10px; border-radius: 14px; background: var(--glass); border: 1px solid var(--stroke);
+    font-size: 13px; font-weight: 650; transition: transform .3s var(--spring); }
+  .acc:active { transform: scale(.94); }
+  .acc i { width: 22px; height: 22px; border-radius: 7px; flex: none; display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 800; color: #fff; }
+  .cta {
+    display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 15px; border-radius: 16px;
+    background: var(--grad); color: #fff; font-weight: 700; position: relative; overflow: hidden;
+    box-shadow: 0 14px 34px -12px rgba(124,92,255,.75); transition: transform .3s var(--spring);
+  }
+  .cta:active { transform: scale(.97); }
+  .cta svg { width: 19px; height: 19px; }
+  .cta::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.35) 50%, transparent 70%);
+    transform: translateX(-100%); animation: shine 3.5s var(--ease) infinite 1.5s; }
+  @keyframes shine { 40%, 100% { transform: translateX(100%); } }
+  .hint { text-align: center; font-size: 12px; color: var(--muted); margin: 10px 0 0; }
+
+  /* social tiles */
+  .soc .badge { color: #fff; }
+  .soc[data-k="facebook"] .badge { background: #1877f2; }
+  .soc[data-k="tiktok"] .badge { background: #000; box-shadow: -2px -2px 0 #25f4ee inset, 2px 2px 0 #fe2c55 inset; }
+  .soc[data-k="instagram"] .badge { background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fd5949 45%, #d6249f 60%, #285aeb 90%); }
+
+  /* ---------- Back face (QR) ---------- */
+  .back h2 { margin: 6px 0 2px; font-size: 24px; letter-spacing: -.03em; }
+  .back p { margin: 0; color: var(--muted); font-size: 14px; }
+  .qr-frame { margin: 20px auto 16px; padding: 14px; border-radius: 26px; background: #fff; position: relative; width: min(74vw, 300px);
+    box-shadow: 0 20px 60px -20px rgba(124,92,255,.7); }
+  .qr-frame::before { content: ""; position: absolute; inset: -2px; border-radius: 28px; background: var(--grad); z-index: -1; filter: blur(14px); opacity: .7; animation: breathe 3s ease-in-out infinite alternate; }
+  @keyframes breathe { to { opacity: .35; filter: blur(22px); } }
+  .qr-frame svg, .qr-frame img { width: 100%; height: auto; display: block; }
+  .qm { opacity: 0; transform-box: fill-box; transform-origin: center; animation: qin .5s var(--spring) forwards; }
+  @keyframes qin { from { opacity: 0; transform: scale(0); } to { opacity: 1; transform: scale(1); } }
+  .qtabs { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-bottom: 16px; }
+  .qtabs button { padding: 7px 12px; border-radius: 999px; font-size: 13px; font-weight: 650; background: var(--glass); border: 1px solid var(--stroke); color: var(--muted); transition: all .25s var(--ease); }
+  .qtabs button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .back-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+  .ghost { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 13px; border-radius: 14px; font-weight: 650; font-size: 14px;
+    background: var(--glass); border: 1px solid var(--stroke); transition: transform .3s var(--spring); position: relative; overflow: hidden; }
+  .ghost:active { transform: scale(.96); }
+  .ghost svg { width: 17px; height: 17px; }
+  .flip-back { margin-top: 12px; font-size: 13px; color: var(--muted); display: inline-flex; gap: 6px; align-items: center; padding: 8px 12px; }
+  .flip-back svg { width: 15px; height: 15px; }
+
+  /* ---------- Ripple, toast, footer, entrance ---------- */
+  .rip { position: absolute; border-radius: 50%; transform: scale(0); background: currentColor; opacity: .25; pointer-events: none; animation: rip .6s var(--ease) forwards; }
+  @keyframes rip { to { transform: scale(2.6); opacity: 0; } }
+  #toast { position: fixed; left: 50%; bottom: max(26px, env(safe-area-inset-bottom)); z-index: 50; transform: translate(-50%, calc(100% + 80px)); visibility: hidden;
+    display: flex; gap: 10px; align-items: center; padding: 12px 18px; border-radius: 999px; font-size: 14px; font-weight: 600;
+    background: rgba(20,20,30,.85); color: #fff; border: 1px solid rgba(255,255,255,.12); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    transition: transform .5s var(--spring), visibility 0s .5s; }
+  #toast.show { transform: translate(-50%, 0); visibility: visible; transition: transform .5s var(--spring); }
+  #toast svg { width: 18px; height: 18px; color: #22c55e; }
+  footer { max-width: 440px; margin: 18px auto 0; text-align: center; font-size: 12px; color: var(--muted); }
+  footer button { text-decoration: underline; text-underline-offset: 3px; color: var(--muted); font-size: 12px; }
+  .in { opacity: 0; transform: translateY(14px); animation: up .8s var(--ease) forwards; animation-delay: calc(var(--i, 0) * 70ms + 100ms); }
+  @keyframes up { to { opacity: 1; transform: none; } }
+  .confetti { position: fixed; pointer-events: none; z-index: 60; width: 7px; height: 11px; border-radius: 2px; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+  }
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="grain"></div></div>
+<div class="spot" id="spot" aria-hidden="true"></div>
+
+<div class="topbar in" style="--i:0">
+  <div class="brand"><span class="dot"></span><span id="brandName"></span></div>
+  <div class="icon-btns">
+    <button class="circle" id="shareBtn" aria-label="Share this card"></button>
+    <button class="circle" id="themeBtn" aria-label="Switch light or dark mode"></button>
+  </div>
 </div>
 
-<div id="toast"></div>
+<div class="stage">
+  <div class="tilt" id="tilt">
+    <div class="flip" id="flip">
+      <main class="face front" id="front"><div class="sheen"></div></main>
+      <section class="face back" id="back" aria-hidden="true"><div class="sheen"></div></section>
+    </div>
+  </div>
+</div>
+
+<footer class="in" style="--i:8">
+  <button id="a2hs">Add this card to your Home Screen</button>
+</footer>
+
+<div id="toast" role="status" aria-live="polite"></div>
 
 <script src="qrcode.js"></script>
 <script>
+const BRAND = /* simple-icons (CC0) */ {"facebook": "M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z", "tiktok": "M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z", "instagram": "M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"};
 const P = PROFILE;
-const $ = (s) => document.querySelector(s);
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const pageUrl = location.href.split("#")[0];
+const buzz = (ms = 8) => navigator.vibrate && navigator.vibrate(ms);
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const icons = {
-  call: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8.1 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>',
-  text: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
-  mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>',
-  save: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>',
+const svg = (d, extra = "") => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ${extra}>${d}</svg>`;
+const I = {
+  call: svg('<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8.1 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>'),
+  text: svg('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>'),
+  mail: svg('<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>'),
+  save: svg('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/>'),
+  qr: svg('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM20 14v.01M14 20v.01M17 17h4v4h-4"/>'),
+  copy: svg('<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>', 'class="cp"'),
+  check: svg('<path d="M20 6 9 17l-5-5"/>', 'class="ok" stroke-width="3"'),
+  checkPlain: svg('<path d="M20 6 9 17l-5-5"/>', 'stroke-width="3"'),
+  share: svg('<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="m16 6-4-4-4 4M12 2v13"/>'),
+  sun: svg('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>', 'class="theme-ico"'),
+  moon: svg('<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/>', 'class="theme-ico"'),
+  arrow: svg('<path d="M7 17 17 7M8 7h9v9"/>', 'class="arrow" width="18" height="18"'),
+  link: svg('<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>'),
+  flip: svg('<path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/>'),
+  wallet: svg('<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>'),
 };
+const brandIcon = (k) => BRAND[k] ? `<svg viewBox="0 0 24 24" fill="currentColor"><path d="${BRAND[k]}"/></svg>` : "";
 
-function initials(name) {
-  return name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("");
-}
-// "09310737691" -> "+639310737691" for dialing; "0931 073 7691" for reading.
+const initials = (n) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("");
 const telOf = (n) => { const d = n.replace(/[^\d+]/g, ""); return d.startsWith("0") ? "+63" + d.slice(1) : d; };
 const prettyPhone = (n) => { const d = n.replace(/\D/g, ""); return d.length === 11 ? `${d.slice(0, 4)} ${d.slice(4, 7)} ${d.slice(7)}` : n; };
+const inkOn = (hex) => { const n = parseInt((hex || "#555").slice(1), 16); return ((n >> 16) * .299 + (n >> 8 & 255) * .587 + (n & 255) * .114) > 160 ? "#0d0f1a" : "#fff"; };
+const mono = (l) => l.replace(/[^A-Za-z]/g, "").slice(0, 2);
+const readyPay = P.payments.filter((p) => p.number || p.url || p.qr);
+const otherPay = P.payments.filter((p) => !(p.number || p.url || p.qr));
+const phone = P.phones[0];
+const smsLink = (body) => `sms:${telOf(phone)}${/iPhone|iPad|iPod|Mac/.test(navigator.userAgent) ? "&" : "?"}body=${encodeURIComponent(body)}`;
 
-const payments = P.payments.filter((p) => p.number || p.url || p.qr);
+/* ---------------- Front ---------------- */
+function renderFront() {
+  document.title = `${P.name} · Contact card`;
+  $("#brandName").textContent = P.name;
+  let h = '<div class="hero">';
+  h += `<div class="avatar-wrap in" style="--i:1"><div class="ring"></div><div class="avatar">${P.photo ? `<img src="${esc(P.photo)}" alt="">` : `<span>${esc(initials(P.name))}</span>`}</div></div>`;
+  h += `<h1 class="in" style="--i:2">${esc(P.name)}</h1>`;
+  if (P.title) h += `<p class="title in" style="--i:2">${esc(P.title)}</p>`;
+  if (P.bio) h += `<p class="bio in" style="--i:3">${esc(P.bio)}</p>`;
+  const accepts = P.payments.length;
+  h += `<div class="chips in" style="--i:3"><span class="chip">${I.call.replace("<svg", '<svg width="13" height="13"')} ${P.phones.length} mobile${P.phones.length > 1 ? "s" : ""}</span>`;
+  if (accepts) h += `<span class="chip">${I.wallet.replace("<svg", '<svg width="13" height="13"')} ${accepts} ways to pay</span>`;
+  if (P.links.length) h += `<span class="chip">${P.links.length} socials</span>`;
+  h += "</div></div>";
 
-function render() {
-  document.title = P.name;
-  const phone = P.phones[0];
-  let h = "<header>";
-  h += P.photo
-    ? `<img class="avatar" src="${esc(P.photo)}" alt="">`
-    : `<div class="avatar" aria-hidden="true">${esc(initials(P.name))}</div>`;
-  h += `<h1>${esc(P.name)}</h1>`;
-  if (P.title) h += `<p class="title">${esc(P.title)}</p>`;
-  if (P.bio) h += `<p class="bio">${esc(P.bio)}</p>`;
-  h += "</header>";
+  // dock
+  h += '<div class="dock in" style="--i:4">';
+  if (phone) h += `<a class="act" href="tel:${telOf(phone)}"><span class="ico">${I.call}</span>Call</a><a class="act" href="sms:${telOf(phone)}"><span class="ico">${I.text}</span>Text</a>`;
+  else if (P.email) h += `<a class="act" href="mailto:${esc(P.email)}"><span class="ico">${I.mail}</span>Email</a>`;
+  h += `<button class="act" id="saveContact"><span class="ico">${I.save}</span>Save</button>`;
+  h += `<button class="act primary" id="openQr"><span class="ico">${I.qr}</span>QR code</button></div>`;
 
-  let acts = "";
-  if (phone) acts += `<a href="tel:${telOf(phone)}">${icons.call}Call</a><a href="sms:${telOf(phone)}">${icons.text}Text</a>`;
-  if (P.email) acts += `<a href="mailto:${esc(P.email)}">${icons.mail}Email</a>`;
-  acts += `<button id="saveContact">${icons.save}Save</button>`;
-  h += `<div class="actions" style="--n:${(acts.match(/<\/(a|button)>/g) || []).length}">${acts}</div>`;
+  // tabs
+  const tabs = [["contact", "Contact"]];
+  if (P.payments.length) tabs.push(["pay", "Pay"]);
+  if (P.links.length) tabs.push(["social", "Social"]);
+  h += `<div class="tabs in" style="--i:5;--tabs:${tabs.length}" role="tablist"><span class="pill" id="pill"></span>`;
+  h += tabs.map(([k, l], i) => `<button role="tab" data-tab="${i}" aria-selected="${i === 0}">${l}</button>`).join("") + "</div>";
+  h += '<div class="panels in" style="--i:6" id="panels">';
 
-  if (P.phones.length) {
-    h += "<section><h2>Mobile</h2>";
-    P.phones.forEach((n, i) => {
-      h += `<div class="row"><div class="grow"><div class="label">${esc(prettyPhone(n))}</div></div>`;
-      h += `<button class="btn ghost" data-copytext="${esc(n)}" data-label="Number">Copy</button>`;
-      h += `<a class="btn" href="tel:${telOf(n)}">Call</a></div>`;
-    });
-    h += "</section>";
-  }
+  // contact panel
+  h += '<div class="panel" role="tabpanel">';
+  P.phones.forEach((n, i) => {
+    h += `<div class="row"><span class="badge" style="background:var(--glass-2);color:var(--ink)">${I.call}</span><div class="grow"><div class="label">${esc(prettyPhone(n))}</div><div class="sub">Mobile ${P.phones.length > 1 ? i + 1 : ""}</div></div>`;
+    h += `<button class="mini" data-copy="${esc(n)}" data-label="Number" aria-label="Copy number">${I.copy}${I.check}</button>`;
+    h += `<a class="mini go" href="tel:${telOf(n)}" aria-label="Call ${esc(prettyPhone(n))}">${I.call}</a></div>`;
+  });
+  if (P.email) h += `<a class="row" href="mailto:${esc(P.email)}"><span class="badge" style="background:var(--glass-2);color:var(--ink)">${I.mail}</span><div class="grow"><div class="label">Email</div><div class="value">${esc(P.email)}</div></div>${I.arrow}</a>`;
+  h += `<button class="row press" id="saveContact2" style="width:100%;text-align:left"><span class="badge" style="background:var(--glass-2);color:var(--ink)">${I.save}</span><div class="grow"><div class="label">Save to contacts</div><div class="value">Adds ${esc(P.name)} to your phone</div></div>${I.arrow}</button>`;
+  h += "</div>";
 
-  if (payments.length) {
-    h += "<section><h2>Send me money</h2>";
-    payments.forEach((p) => {
-      h += `<div class="row"><div class="grow"><div class="label">${esc(p.label)}</div>`;
+  // pay panel
+  if (P.payments.length) {
+    h += '<div class="panel" role="tabpanel">';
+    readyPay.forEach((p) => {
+      h += `<div class="row"><span class="badge" style="background:${esc(p.color || "#555")};color:${inkOn(p.color)}">${esc(mono(p.label))}</span><div class="grow"><div class="label">${esc(p.label)}</div>`;
       if (p.number) h += `<div class="value">${esc(p.number)}</div>`;
       if (p.accountName) h += `<div class="sub">${esc(p.accountName)}</div>`;
       h += "</div>";
-      if (p.number) h += `<button class="btn ghost" data-copytext="${esc(p.number)}" data-label="${esc(p.label)} number">Copy</button>`;
-      if (p.qr) h += `<button class="btn" data-qr="${esc(p.label)}">QR</button>`;
-      else if (p.url) h += `<a class="btn" href="${esc(p.url)}" target="_blank" rel="noopener">Open</a>`;
+      if (p.number) h += `<button class="mini" data-copy="${esc(p.number)}" data-label="${esc(p.label)} number" aria-label="Copy ${esc(p.label)} number">${I.copy}${I.check}</button>`;
+      if (p.qr) h += `<button class="mini go" data-qr="${esc(p.label)}" aria-label="Show ${esc(p.label)} QR">${I.qr}</button>`;
+      else if (p.url) h += `<a class="mini go" href="${esc(p.url)}" target="_blank" rel="noopener" aria-label="Open ${esc(p.label)}">${I.arrow}</a>`;
       h += "</div>";
     });
-    h += "</section>";
+    if (otherPay.length) {
+      h += `<div class="accept-head" ${readyPay.length ? 'style="margin-top:16px"' : ""}>${readyPay.length ? "Also accepts" : "Accepts"}</div><div class="accept">`;
+      h += otherPay.map((p) => `<button class="acc" data-ask="${esc(p.label)}"><i style="background:${esc(p.color || "#555")};color:${inkOn(p.color)}">${esc(mono(p.label))}</i>${esc(p.label)}</button>`).join("");
+      h += "</div>";
+      if (phone) h += `<a class="cta" href="${smsLink(`Hi ${P.name}! Can you send me your payment details?`)}">${I.text} Text me for payment details</a><p class="hint">Tap a bank or wallet to ask for that one.</p>`;
+    }
+    h += "</div>";
   }
 
-  const links = [...P.links];
-  if (P.website) links.unshift({ label: "Website", url: P.website });
-  if (links.length) {
-    h += '<section class="links"><h2>Follow me</h2>';
-    links.forEach((l) => {
-      const shown = l.url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
-      h += `<a class="row" href="${esc(l.url)}" target="_blank" rel="noopener"><div class="grow"><div class="label">${esc(l.label)}</div><div class="value">${esc(shown)}</div></div>›</a>`;
+  // social panel
+  if (P.links.length) {
+    h += '<div class="panel" role="tabpanel">';
+    P.links.forEach((l) => {
+      h += `<a class="row soc" data-k="${esc(l.icon || "")}" href="${esc(l.url)}" target="_blank" rel="noopener"><span class="badge">${brandIcon(l.icon) || I.link}</span><div class="grow"><div class="label">${esc(l.label)}</div><div class="value">${esc(l.handle || l.url.replace(/^https?:\/\/(www\.)?/, ""))}</div></div>${I.arrow}</a>`;
     });
-    h += "</section>";
+    h += "</div>";
   }
-
-  h += '<section><button class="show-qr" id="openQr">Show my QR code</button>';
-  h += '<p class="note">Let someone scan it with their iPhone or Android camera.</p></section>';
-  $("#card").innerHTML = h;
-
-  document.querySelectorAll("[data-copytext]").forEach((b) =>
-    b.addEventListener("click", () => copy(b.dataset.copytext, b.dataset.label)));
-  document.querySelectorAll("[data-qr]").forEach((b) =>
-    b.addEventListener("click", () => openQr(qrTargets.findIndex((q) => q.label === b.dataset.qr))));
-  $("#saveContact").addEventListener("click", saveContact);
-  $("#openQr").addEventListener("click", () => openQr(0));
+  h += "</div>";
+  $("#front").insertAdjacentHTML("beforeend", h);
 }
 
+/* ---------------- Back (QR) ---------------- */
+const qrTargets = [{ label: "My card", url: pageUrl }].concat(readyPay.filter((p) => p.qr || p.url).map((p) => ({ label: p.label, img: p.qr, url: p.url })));
+
+function qrSvg(text) {
+  const qr = qrcode(0, "Q"); qr.addData(text); qr.make();
+  const n = qr.getModuleCount(), c = (n - 1) / 2;
+  const inFinder = (r, k) => (r < 7 && k < 7) || (r < 7 && k >= n - 7) || (r >= n - 7 && k < 7);
+  let out = `<svg viewBox="-1 -1 ${n + 2} ${n + 2}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="QR code">`;
+  const ink = "#0d0f1a";
+  [[0, 0], [0, n - 7], [n - 7, 0]].forEach(([r, k], i) => {
+    out += `<g class="qm" style="animation-delay:${i * 90}ms"><rect x="${k + .5}" y="${r + .5}" width="6" height="6" rx="1.8" fill="none" stroke="${ink}" stroke-width="1"/><rect x="${k + 2}" y="${r + 2}" width="3" height="3" rx=".9" fill="${ink}"/></g>`;
+  });
+  for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) {
+    if (!qr.isDark(r, k) || inFinder(r, k)) continue;
+    const d = reduce ? 0 : Math.round(Math.hypot(r - c, k - c) * 22 + 200);
+    out += `<rect class="qm" style="animation-delay:${d}ms" x="${k + .06}" y="${r + .06}" width=".88" height=".88" rx=".32" fill="${ink}"/>`;
+  }
+  return out + "</svg>";
+}
+
+function renderBack(i = 0) {
+  const t = qrTargets[i];
+  let h = '<div class="sheen"></div>';
+  h += `<h2>${i === 0 ? esc(P.name) : `${esc(t.label)} · ${esc(P.name)}`}</h2>`;
+  h += `<p>${t.img ? "Scan with any banking or e-wallet app" : "Point your phone camera here"}</p>`;
+  h += `<div class="qr-frame">${t.img ? `<img src="${esc(t.img)}" alt="${esc(t.label)} QR code">` : qrSvg(t.url)}</div>`;
+  if (qrTargets.length > 1) h += `<div class="qtabs">${qrTargets.map((q, j) => `<button data-q="${j}" aria-pressed="${i === j}">${esc(q.label)}</button>`).join("")}</div>`;
+  h += `<div class="back-actions"><button class="ghost" data-share>${I.share} Share</button><button class="ghost" data-copylink>${I.link} Copy link</button></div>`;
+  h += `<button class="flip-back" id="flipBack">${I.flip} Flip back</button>`;
+  $("#back").innerHTML = h;
+  $$("[data-q]", $("#back")).forEach((b) => b.addEventListener("click", () => { buzz(); renderBack(+b.dataset.q); }));
+  $("[data-share]", $("#back")).addEventListener("click", share);
+  $("[data-copylink]", $("#back")).addEventListener("click", () => copy(pageUrl, "Link"));
+  $("#flipBack").addEventListener("click", () => setFlipped(false));
+}
+
+function setFlipped(on, i = 0) {
+  if (on) renderBack(i);
+  buzz(12);
+  $("#flip").classList.toggle("flipped", on);
+  $("#front").setAttribute("aria-hidden", on);
+  $("#back").setAttribute("aria-hidden", !on);
+  history.replaceState(null, "", on ? "#qr" : location.pathname + location.search);
+  (on ? $("#flipBack") : $("#openQr")).focus({ preventScroll: true });
+}
+
+/* ---------------- Tabs with swipe ---------------- */
+function initTabs() {
+  const panels = $("#panels"), pill = $("#pill"), btns = $$("[data-tab]");
+  if (!panels) return;
+  const count = btns.length;
+  let current = 0;
+  const sync = () => {
+    const f = panels.scrollLeft / panels.clientWidth;
+    pill.style.transform = `translateX(${f * 100}%)`;
+    const idx = Math.round(f);
+    if (idx !== current) {
+      current = idx; buzz(5);
+      btns.forEach((b, i) => b.setAttribute("aria-selected", i === idx));
+    }
+  };
+  panels.addEventListener("scroll", () => requestAnimationFrame(sync), { passive: true });
+  btns.forEach((b, i) => b.addEventListener("click", () => panels.scrollTo({ left: i * panels.clientWidth, behavior: reduce ? "auto" : "smooth" })));
+  // Keep the card's height matched to the visible panel.
+  const fit = () => { const p = panels.children[Math.round(panels.scrollLeft / panels.clientWidth)]; if (p) panels.style.height = p.offsetHeight + "px"; };
+  panels.addEventListener("scroll", () => { clearTimeout(fit.t); fit.t = setTimeout(fit, 60); }, { passive: true });
+  panels.style.transition = "height .45s cubic-bezier(.2,.8,.2,1)";
+  addEventListener("resize", fit); setTimeout(fit, 50);
+  btns.forEach((b, i) => b.addEventListener("keydown", (e) => {
+    const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+    if (d) { const j = (i + d + count) % count; btns[j].focus(); btns[j].click(); }
+  }));
+}
+
+/* ---------------- Tilt, sheen, spotlight ---------------- */
+function initTilt() {
+  const el = $("#tilt"), spot = $("#spot");
+  if (reduce) return;
+  const move = (x, y, strength) => {
+    const r = el.getBoundingClientRect();
+    const px = (x - r.left) / r.width, py = (y - r.top) / r.height;
+    el.style.transform = `rotateX(${(0.5 - py) * strength}deg) rotateY(${(px - 0.5) * strength}deg)`;
+    $$(".sheen").forEach((s) => { s.style.setProperty("--mx", px * 100 + "%"); s.style.setProperty("--my", py * 100 + "%"); });
+    el.classList.add("active");
+  };
+  const reset = () => { el.style.transform = ""; el.classList.remove("active"); };
+  el.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") { el.style.transition = "transform .15s"; move(e.clientX, e.clientY, 10); } });
+  el.addEventListener("pointerleave", () => { el.style.transition = ""; reset(); });
+  el.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse") { el.style.transition = "transform .35s"; move(e.clientX, e.clientY, 5); } });
+  ["pointerup", "pointercancel"].forEach((t) => el.addEventListener(t, (e) => { if (e.pointerType !== "mouse") { el.style.transition = ""; reset(); } }));
+  addEventListener("pointermove", (e) => { spot.style.left = e.clientX + "px"; spot.style.top = e.clientY + "px"; }, { passive: true });
+}
+
+/* ---------------- Ripple ---------------- */
+document.addEventListener("pointerdown", (e) => {
+  const t = e.target.closest(".act .ico, .mini, .row, .cta, .ghost, .acc, .circle");
+  if (!t || reduce) return;
+  const host = t.matches(".act") ? $(".ico", t) : t;
+  const r = host.getBoundingClientRect(), s = Math.max(r.width, r.height);
+  const d = document.createElement("span");
+  d.className = "rip";
+  Object.assign(d.style, { width: s + "px", height: s + "px", left: e.clientX - r.left - s / 2 + "px", top: e.clientY - r.top - s / 2 + "px" });
+  if (getComputedStyle(host).position === "static") host.style.position = "relative";
+  host.style.overflow = "hidden";
+  host.appendChild(d);
+  setTimeout(() => d.remove(), 650);
+});
+
+/* ---------------- Helpers ---------------- */
 function toast(msg) {
   const t = $("#toast");
-  t.textContent = msg; t.classList.add("show");
-  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 1600);
+  t.innerHTML = `${I.checkPlain}<span>${esc(msg)}</span>`;
+  t.classList.add("show");
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 1800);
 }
 
-async function copy(text, label) {
+function confetti(x, y) {
+  if (reduce) return;
+  const colors = ["#7c5cff", "#22d3ee", "#ff4fa3", "#facc15", "#22c55e"];
+  for (let i = 0; i < 18; i++) {
+    const c = document.createElement("i");
+    c.className = "confetti";
+    c.style.background = colors[i % colors.length];
+    c.style.left = x + "px"; c.style.top = y + "px";
+    document.body.appendChild(c);
+    const a = Math.random() * Math.PI * 2, v = 60 + Math.random() * 90;
+    c.animate([
+      { transform: "translate(-50%,-50%) rotate(0)", opacity: 1 },
+      { transform: `translate(${Math.cos(a) * v}px, ${Math.sin(a) * v - 40}px) rotate(${Math.random() * 540}deg)`, opacity: 1, offset: .7 },
+      { transform: `translate(${Math.cos(a) * v * 1.1}px, ${Math.sin(a) * v + 30}px) rotate(${Math.random() * 720}deg)`, opacity: 0 },
+    ], { duration: 900 + Math.random() * 300, easing: "cubic-bezier(.2,.8,.2,1)" }).onfinish = () => c.remove();
+  }
+}
+
+async function copy(text, label, btn) {
   try { await navigator.clipboard.writeText(text); }
   catch {
-    const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta);
-    ta.select(); document.execCommand("copy"); ta.remove();
+    const ta = document.createElement("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
   }
+  buzz(15);
   toast(`${label} copied`);
+  if (btn) {
+    btn.classList.add("done");
+    const r = btn.getBoundingClientRect(); confetti(r.left + r.width / 2, r.top + r.height / 2);
+    clearTimeout(btn._t); btn._t = setTimeout(() => btn.classList.remove("done"), 1600);
+  }
+}
+
+async function share() {
+  buzz();
+  const data = { title: P.name, text: `${P.name}'s contact card`, url: pageUrl };
+  if (navigator.share) { try { await navigator.share(data); } catch {} }
+  else copy(pageUrl, "Link");
 }
 
 function saveContact() {
-  const v = ["BEGIN:VCARD", "VERSION:3.0", `FN:${P.name}`];
+  buzz();
+  const v = ["BEGIN:VCARD", "VERSION:3.0", `FN:${P.name}`, `N:;${P.name};;;`];
   if (P.title) v.push(`TITLE:${P.title}`);
   P.phones.forEach((n) => v.push(`TEL;TYPE=CELL:${telOf(n)}`));
   if (P.email) v.push(`EMAIL:${P.email}`);
-  v.push(`URL:${P.website || pageUrl}`, "END:VCARD");
-  const blob = new Blob([v.join("\r\n")], { type: "text/vcard" });
+  v.push(`URL:${pageUrl}`);
+  P.links.forEach((l) => v.push(`X-SOCIALPROFILE;TYPE=${l.label.toLowerCase()}:${l.url}`));
+  v.push("END:VCARD");
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
+  a.href = URL.createObjectURL(new Blob([v.join("\r\n")], { type: "text/vcard" }));
   a.download = `${P.name.replace(/\s+/g, "_")}.vcf`;
   a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+  toast("Contact card downloaded");
 }
 
-// QR targets: this page first, then each payment's QR image or link.
-const qrTargets = [{ label: "My card", url: pageUrl }].concat(
-  payments.filter((p) => p.qr || p.url).map((p) => ({ label: p.label, img: p.qr, url: p.url })));
-
-function openQr(i) {
-  const t = qrTargets[i];
-  if (t.img) {
-    $("#qrBox").innerHTML = `<img src="${esc(t.img)}" alt="${esc(t.label)} QR code">`;
-  } else {
-    const qr = qrcode(0, "M");
-    qr.addData(t.url); qr.make();
-    $("#qrBox").innerHTML = qr.createSvgTag({ cellSize: 8, margin: 2, scalable: true });
-  }
-  $("#qrTitle").textContent = i === 0 ? P.name : `${t.label}: ${P.name}`;
-  $("#qrSub").textContent = t.img ? "Scan with your banking or e-wallet app" : "Point your camera here";
-  $("#qrTabs").innerHTML = qrTargets.length < 2 ? "" : qrTargets.map((q, j) =>
-    `<button data-q="${j}" aria-pressed="${j === i}">${esc(q.label)}</button>`).join("");
-  $("#qrTabs").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => openQr(+b.dataset.q)));
-  $("#qrScreen").classList.add("open");
+/* ---------------- Theme ---------------- */
+function setTheme(t) {
+  document.documentElement.dataset.theme = t;
+  $("#themeBtn").innerHTML = t === "dark" ? I.sun : I.moon;
+  $('meta[name="theme-color"]').content = t === "dark" ? "#07070c" : "#eef0f7";
+  try { localStorage.setItem("theme", t); } catch {}
 }
-$("#qrClose").addEventListener("click", () => $("#qrScreen").classList.remove("open"));
 
-render();
-if (location.hash === "#qr") openQr(0);
+/* ---------------- Boot ---------------- */
+renderFront();
+initTabs();
+initTilt();
+let saved; try { saved = localStorage.getItem("theme"); } catch {}
+setTheme(saved || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"));
+$("#shareBtn").innerHTML = I.share;
+$("#shareBtn").addEventListener("click", share);
+$("#themeBtn").addEventListener("click", () => { buzz(); setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"); });
+$("#openQr").addEventListener("click", () => setFlipped(true));
+$("#saveContact").addEventListener("click", saveContact);
+$("#saveContact2").addEventListener("click", saveContact);
+$$("[data-copy]").forEach((b) => b.addEventListener("click", () => copy(b.dataset.copy, b.dataset.label, b)));
+$$("[data-qr]").forEach((b) => b.addEventListener("click", () => setFlipped(true, qrTargets.findIndex((q) => q.label === b.dataset.qr))));
+$$("[data-ask]").forEach((b) => b.addEventListener("click", () => {
+  buzz();
+  if (phone) location.href = smsLink(`Hi ${P.name}! Can you send me your ${b.dataset.ask} details?`);
+}));
+$("#a2hs").addEventListener("click", () => {
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  toast(ios ? "Tap Share, then “Add to Home Screen”" : "Open the browser menu, then “Add to Home screen”");
+});
+if (matchMedia("(display-mode: standalone)").matches || navigator.standalone) $("footer").remove();
+if (location.hash === "#qr") setTimeout(() => setFlipped(true), 400);
 </script>
 </body>
 </html>
