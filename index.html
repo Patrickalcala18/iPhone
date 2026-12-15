@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0f172a">
+<title>My Card</title>
+<style>
+  :root {
+    --bg: #0f172a; --card: #ffffff; --ink: #0f172a; --muted: #64748b;
+    --line: #e2e8f0; --accent: #2563eb; --accent-ink: #ffffff; --soft: #f1f5f9;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink);
+    font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    padding: max(24px, env(safe-area-inset-top)) 16px max(32px, env(safe-area-inset-bottom));
+  }
+  .card { max-width: 440px; margin: 0 auto; background: var(--card); border-radius: 24px; overflow: hidden; }
+  header { text-align: center; padding: 32px 24px 20px; }
+  .avatar {
+    width: 96px; height: 96px; border-radius: 50%; margin: 0 auto 14px; object-fit: cover;
+    background: var(--accent); color: var(--accent-ink); display: grid; place-items: center;
+    font-size: 36px; font-weight: 700;
+  }
+  h1 { font-size: 24px; margin: 0; }
+  .title { color: var(--muted); margin: 2px 0 0; }
+  .bio { margin: 12px 0 0; }
+  .actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 0 20px 20px; }
+  .actions a, .actions button {
+    display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 4px;
+    border-radius: 14px; background: var(--soft); color: var(--ink); text-decoration: none;
+    font: inherit; font-size: 13px; border: 0; cursor: pointer;
+  }
+  .actions svg { width: 22px; height: 22px; }
+  section { border-top: 1px solid var(--line); padding: 18px 20px; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 10px; }
+  .row {
+    display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 14px;
+    background: var(--soft); margin-bottom: 8px;
+  }
+  .row:last-child { margin-bottom: 0; }
+  .row .label { font-weight: 600; }
+  .row .value { color: var(--muted); font-size: 14px; word-break: break-all; }
+  .row .grow { flex: 1; min-width: 0; }
+  .btn {
+    border: 0; border-radius: 10px; padding: 8px 12px; font: inherit; font-size: 14px; font-weight: 600;
+    background: var(--accent); color: var(--accent-ink); text-decoration: none; cursor: pointer; white-space: nowrap;
+  }
+  .btn.ghost { background: #fff; color: var(--ink); border: 1px solid var(--line); }
+  .links a.row { color: var(--ink); text-decoration: none; }
+  .show-qr {
+    display: block; width: 100%; padding: 16px; border: 0; border-radius: 16px; font: inherit;
+    font-weight: 700; font-size: 17px; background: var(--ink); color: #fff; cursor: pointer;
+  }
+  .note { font-size: 12px; color: var(--muted); text-align: center; margin: 10px 0 0; }
+  /* Full-screen QR */
+  #qrScreen {
+    position: fixed; inset: 0; background: #fff; display: none; flex-direction: column;
+    align-items: center; justify-content: center; padding: 24px; text-align: center; z-index: 10;
+  }
+  #qrScreen.open { display: flex; }
+  #qrScreen h3 { margin: 0 0 4px; font-size: 22px; }
+  #qrScreen p { margin: 0 0 20px; color: var(--muted); }
+  #qrBox svg { width: min(78vw, 340px); height: auto; display: block; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin: 20px 0 16px; }
+  .tabs button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 14px; cursor: pointer; }
+  .tabs button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  #toast {
+    position: fixed; left: 50%; bottom: 32px; transform: translateX(-50%); background: var(--ink); color: #fff;
+    padding: 10px 16px; border-radius: 999px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 20;
+  }
+  #toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<!--
+  ===================================================================
+  EDIT YOUR DETAILS HERE. Leave a field as "" to hide it.
+  ===================================================================
+-->
+<script>
+const PROFILE = {
+  name: "Your Name",
+  title: "What you do",
+  bio: "A short line about you.",
+  photo: "",                      // e.g. "photo.jpg" (put the file next to this page), or "" for initials
+  phone: "+1 555 123 4567",
+  email: "you@example.com",
+  website: "",
+
+  links: [
+    { label: "Instagram", url: "https://instagram.com/yourhandle" },
+    { label: "LinkedIn",  url: "https://linkedin.com/in/yourhandle" },
+  ],
+
+  // Payment handles. Use handles, NOT bank account/routing numbers.
+  payments: [
+    { label: "Zelle",    value: "you@example.com" },                      // email or phone registered with Zelle
+    { label: "Venmo",    value: "@yourhandle",  url: "https://venmo.com/u/yourhandle" },
+    { label: "Cash App", value: "$yourtag",     url: "https://cash.app/$yourtag" },
+    { label: "PayPal",   value: "yourhandle",   url: "https://paypal.me/yourhandle" },
+  ],
+};
+</script>
+
+<main class="card" id="card"></main>
+
+<div id="qrScreen" role="dialog" aria-modal="true" aria-label="QR code">
+  <h3 id="qrTitle"></h3>
+  <p id="qrSub">Point your camera here</p>
+  <div id="qrBox"></div>
+  <div class="tabs" id="qrTabs"></div>
+  <button class="btn ghost" id="qrClose">Done</button>
+</div>
+
+<div id="toast"></div>
+
+<script src="qrcode.js"></script>
+<script>
+const P = PROFILE;
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const pageUrl = location.href.split("#")[0];
+
+const icons = {
+  call: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8.1 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>',
+  text: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+  mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>',
+  save: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>',
+};
+
+function initials(name) {
+  return name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("");
+}
+
+function render() {
+  document.title = P.name;
+  const tel = P.phone.replace(/[^\d+]/g, "");
+  let h = "<header>";
+  h += P.photo
+    ? `<img class="avatar" src="${esc(P.photo)}" alt="">`
+    : `<div class="avatar" aria-hidden="true">${esc(initials(P.name))}</div>`;
+  h += `<h1>${esc(P.name)}</h1>`;
+  if (P.title) h += `<p class="title">${esc(P.title)}</p>`;
+  if (P.bio) h += `<p class="bio">${esc(P.bio)}</p>`;
+  h += "</header><div class=\"actions\">";
+  if (P.phone) h += `<a href="tel:${tel}">${icons.call}Call</a><a href="sms:${tel}">${icons.text}Text</a>`;
+  if (P.email) h += `<a href="mailto:${esc(P.email)}">${icons.mail}Email</a>`;
+  h += `<button id="saveContact">${icons.save}Save</button></div>`;
+
+  if (P.payments.length) {
+    h += "<section><h2>Pay me</h2>";
+    P.payments.forEach((p, i) => {
+      h += `<div class="row"><div class="grow"><div class="label">${esc(p.label)}</div><div class="value">${esc(p.value)}</div></div>`;
+      h += `<button class="btn ghost" data-copy="${i}">Copy</button>`;
+      if (p.url) h += `<a class="btn" href="${esc(p.url)}" target="_blank" rel="noopener">Open</a>`;
+      h += "</div>";
+    });
+    h += "</section>";
+  }
+
+  const links = [...P.links];
+  if (P.website) links.unshift({ label: "Website", url: P.website });
+  if (links.length) {
+    h += '<section class="links"><h2>Links</h2>';
+    links.forEach((l) => {
+      h += `<a class="row" href="${esc(l.url)}" target="_blank" rel="noopener"><div class="grow"><div class="label">${esc(l.label)}</div><div class="value">${esc(l.url.replace(/^https?:\/\//, ""))}</div></div>›</a>`;
+    });
+    h += "</section>";
+  }
+
+  h += '<section><button class="show-qr" id="openQr">Show my QR code</button>';
+  h += '<p class="note">Let someone scan it with their iPhone or Android camera.</p></section>';
+  $("#card").innerHTML = h;
+
+  document.querySelectorAll("[data-copy]").forEach((b) =>
+    b.addEventListener("click", () => copy(P.payments[b.dataset.copy].value, P.payments[b.dataset.copy].label)));
+  $("#saveContact").addEventListener("click", saveContact);
+  $("#openQr").addEventListener("click", () => openQr(0));
+}
+
+function toast(msg) {
+  const t = $("#toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 1600);
+}
+
+async function copy(text, label) {
+  try { await navigator.clipboard.writeText(text); }
+  catch {
+    const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta);
+    ta.select(); document.execCommand("copy"); ta.remove();
+  }
+  toast(`${label} copied`);
+}
+
+function saveContact() {
+  const v = ["BEGIN:VCARD", "VERSION:3.0", `FN:${P.name}`];
+  if (P.title) v.push(`TITLE:${P.title}`);
+  if (P.phone) v.push(`TEL;TYPE=CELL:${P.phone}`);
+  if (P.email) v.push(`EMAIL:${P.email}`);
+  v.push(`URL:${P.website || pageUrl}`, "END:VCARD");
+  const blob = new Blob([v.join("\r\n")], { type: "text/vcard" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `${P.name.replace(/\s+/g, "_")}.vcf`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+// QR targets: this page first, then each payment that has a link.
+const qrTargets = [{ label: "My card", url: pageUrl }]
+  .concat(P.payments.filter((p) => p.url).map((p) => ({ label: p.label, url: p.url })));
+
+function openQr(i) {
+  const t = qrTargets[i];
+  const qr = qrcode(0, "M");
+  qr.addData(t.url); qr.make();
+  $("#qrBox").innerHTML = qr.createSvgTag({ cellSize: 8, margin: 2, scalable: true });
+  $("#qrTitle").textContent = i === 0 ? P.name : `${t.label}: ${P.name}`;
+  $("#qrTabs").innerHTML = qrTargets.map((q, j) =>
+    `<button data-q="${j}" aria-pressed="${j === i}">${esc(q.label)}</button>`).join("");
+  $("#qrTabs").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => openQr(+b.dataset.q)));
+  $("#qrScreen").classList.add("open");
+}
+$("#qrClose").addEventListener("click", () => $("#qrScreen").classList.remove("open"));
+
+render();
+if (location.hash === "#qr") openQr(0);
+</script>
+</body>
+</html>
