@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; manifest-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Vault">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<title>Vault</title>
+<link rel="manifest" href="/vault.webmanifest">
+<link rel="apple-touch-icon" href="/vault-icon-180.png">
+<link rel="icon" type="image/png" href="/vault-icon-180.png">
+<link rel="stylesheet" href="/vault.css">
+<script src="/vault.js" defer></script>
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+
+<main id="v-boot" class="view center"><div class="spin" aria-label="Loading"></div></main>
+
+<main id="v-setup" class="view center" hidden>
+  <section class="panel">
+    <div class="lockmark" data-icon="lock"></div>
+    <h1>Private vault</h1>
+    <p class="lead">For your IDs, passport and family details. Everything is encrypted on this device with a passphrase only you know. Nothing is uploaded: not to the website, not to GitHub, not to anyone.</p>
+    <p class="tip" id="hs-tip" hidden><b>On iPhone, add this page to your Home Screen first</b> (Share → Add to Home Screen), then open it from there and create your vault. iPhone keeps Home Screen apps' data separate from Safari, and Safari can clear data for sites you haven't opened in 7 days.</p>
+    <form id="f-setup" novalidate>
+      <input class="vh" type="text" name="username" autocomplete="username" value="Private vault" readonly tabindex="-1" aria-hidden="true">
+      <label class="fld"><span>Create a passphrase</span>
+        <input id="s-p1" type="password" autocomplete="new-password" placeholder="At least 12 characters" autocapitalize="off" spellcheck="false"></label>
+      <div class="meter" aria-hidden="true"><i id="s-bar"></i></div>
+      <p class="hint" id="s-hint">Use 4 or more random words that mean nothing together. Don't reuse a password.</p>
+      <label class="fld"><span>Type it again</span>
+        <input id="s-p2" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false"></label>
+      <label class="check"><input id="s-ack" type="checkbox"><span>I understand there is no reset. If I forget this passphrase, nobody can open this vault.</span></label>
+      <p class="err" id="s-err" role="alert"></p>
+      <button class="btn primary wide" id="s-btn" type="submit">Create vault</button>
+    </form>
+    <button class="link" type="button" data-act="restore">Restore from a backup file</button>
+  </section>
+</main>
+
+<main id="v-unlock" class="view center" hidden>
+  <section class="panel">
+    <div class="lockmark" data-icon="lock"></div>
+    <h1>Vault locked</h1>
+    <p class="lead">Enter your passphrase to unlock.</p>
+    <form id="f-unlock" novalidate>
+      <input class="vh" type="text" name="username" autocomplete="username" value="Private vault" readonly tabindex="-1" aria-hidden="true">
+      <label class="fld"><span>Passphrase</span>
+        <input id="u-p" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false"></label>
+      <p class="err" id="u-err" role="alert"></p>
+      <button class="btn primary wide" id="u-btn" type="submit">Unlock</button>
+    </form>
+    <div class="row-links">
+      <button class="link" type="button" data-act="restore">Restore from backup</button>
+      <button class="link danger" type="button" data-act="erase">Erase vault</button>
+    </div>
+  </section>
+</main>
+
+<div id="v-app" class="view" hidden>
+  <header class="top">
+    <div class="brand"><span class="mark" data-icon="lock"></span><div><b>Vault</b><small id="a-count"></small></div></div>
+    <div class="tools">
+      <button class="ib" type="button" data-act="lock" aria-label="Lock vault" title="Lock" data-icon="lock"></button>
+      <button class="ib" type="button" data-act="menu" aria-label="Vault settings" title="Settings" data-icon="sliders"></button>
+    </div>
+  </header>
+  <div class="wrap">
+    <div id="a-banner" class="banner" hidden></div>
+    <label class="search"><span data-icon="search"></span><span class="vh">Search</span>
+      <input id="a-q" class="in" type="search" placeholder="Search your vault" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+    <nav class="chips" id="a-chips" aria-label="Categories"></nav>
+    <div id="a-list"></div>
+  </div>
+  <button class="fab" type="button" data-act="add"><span data-icon="plus"></span>Add</button>
+</div>
+
+<div id="sheet" class="sheet" hidden><div class="scrim" data-act="close"></div><div class="card" id="sheet-card" role="dialog" aria-modal="true"></div></div>
+<div id="viewer" class="viewer" hidden><img alt="Attached photo"><button class="ib" type="button" data-act="close-viewer" aria-label="Close photo" data-icon="x"></button></div>
+<input id="restore-file" type="file" accept=".json,application/json" hidden>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div class="shield" aria-hidden="true"><span data-icon="lock"></span></div>
+</body>
+</html>
