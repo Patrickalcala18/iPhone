@@ -155,7 +155,8 @@
   .edu .sch { color: var(--muted); font-size: 14px; margin-top: 2px; }
   .edu .yrs { font-size: 13px; color: var(--muted); margin-top: 8px; display: inline-flex; gap: 6px; align-items: center; }
   .edu .yrs svg { width: 14px; height: 14px; }
-  .skillgroup + .skillgroup { margin-top: 16px; }
+  .skillgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 22px 24px; }
+  .skills-wide { margin-top: 20px; }
   .skillgroup h3 { margin: 0 0 8px; font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; }
   .chip { font-size: 13px; padding: 6px 10px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border); transition: border-color .2s, background .2s, transform .2s var(--spring); }
@@ -365,12 +366,13 @@ function render(r) {
   });
   h += "</ol></section></div><aside>";
   if (edu) h += `<section class="card edu rise" style="--d:5"><div class="card-h"><h2>Education</h2></div>${(r.education || []).map((e) => `<div class="deg">${esc(e.degree)}</div><div class="sch">${esc(e.school)}</div><div class="yrs">${I.cap}${fmt(e.start)} – ${fmt(e.end)}</div>`).join('<div style="height:14px"></div>')}</section>`;
+  h += "</aside></div>";
   if (r.skills) {
-    h += `<section class="card rise" style="--d:6"><div class="card-h"><h2>Skills</h2><span class="meta">${skills}</span></div>`;
+    h += `<section class="card skills-wide rise" style="--d:6"><div class="card-h"><h2>Skills</h2><span class="meta">${skills} skills · ${Object.keys(r.skills).length} areas</span></div><div class="skillgrid">`;
     for (const [g, list] of Object.entries(r.skills)) h += `<div class="skillgroup"><h3>${esc(g)}</h3><div class="chips">${list.map((s) => `<span class="chip">${esc(s)}</span>`).join("")}</div></div>`;
-    h += "</section>";
+    h += "</div></section>";
   }
-  h += `</aside></div><p class="note">${I.shield}Shared privately with you. Please don't forward this page or your access code.</p>`;
+  h += `<p class="note">${I.shield}Shared privately with you. Please don't forward this page or your access code.</p>`;
 
   const el = $("#resume"); el.innerHTML = h; el.hidden = false; $("#gate").hidden = true;
   $("#barActions").innerHTML = `<span style="display:inline-flex;gap:8px"><button class="btn" id="printBtn">${I.print}<span class="lbl">Save as PDF</span></button><button class="btn" id="lockBtn">${I.lock}<span class="lbl">Lock</span></button></span>`;
