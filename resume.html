@@ -97,7 +97,7 @@
   .fine svg { width: 13px; height: 13px; }
 
   /* ---------- Résumé ---------- */
-  .resume { padding: 24px 0 80px; }
+  .resume { padding-top: 24px; padding-bottom: 80px; }
   .rise { opacity: 0; transform: translateY(10px); animation: rise .7s var(--ease) forwards; animation-delay: calc(var(--d, 0) * 70ms); }
   @keyframes rise { to { opacity: 1; transform: none; } }
   .head { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
@@ -358,7 +358,7 @@ function render(r) {
   h += `<section class="card rise" style="--d:4"><div class="card-h"><h2>Experience</h2><button class="link" id="toggleAll">Expand all</button></div><ol class="tl">`;
   exp.forEach((j, i) => {
     const cur = !j.end;
-    h += `<li class="job${i === 0 ? " open" : ""}${cur ? " current" : ""}"><button class="jobbtn" aria-expanded="${i === 0}"><span class="grow"><span class="role">${esc(j.role)}${i === 0 ? '<span class="tag">Latest</span>' : ""}</span><br><span class="co">${esc(j.company)}</span></span>`;
+    h += `<li class="job${i === 0 ? " open" : ""}${cur ? " current" : ""}"><button class="jobbtn" aria-expanded="${i === 0}"><span class="grow"><span class="role">${esc(j.role)}${i === 0 ? `<span class="tag">${cur ? "Current" : "Latest"}</span>` : ""}</span><br><span class="co">${esc(j.company)}${j.meta ? ` · ${esc(j.meta)}` : ""}</span></span>`;
     h += `<span class="when"><b>${fmt(j.start)} – ${fmt(j.end)}</b>${dur(months(j.start, j.end))}</span>${I.chev}</button>`;
     h += `<div class="body"><div><ul>${(j.bullets || []).map((b) => `<li>${esc(b)}</li>`).join("")}</ul></div></div></li>`;
   });
