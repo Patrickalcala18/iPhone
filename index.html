@@ -25,7 +25,7 @@ const PROFILE = {
   name: "Patrick",
   title: "",                     // e.g. "Freelance designer", or "" to hide
   bio: "",
-  photo: "",                     // e.g. "photo.jpg" (upload it next to this page), or "" for initials
+  photo: "photo.jpg",            // square image next to this page, or "" for initials
   location: "Philippines",       // "" to hide
   timezone: "Asia/Manila",       // shows your local time; "" to hide
   phones: ["09310737691", "09358042482"],
@@ -112,7 +112,8 @@ const PROFILE = {
   .shell { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
   .bar { height: 60px; display: flex; align-items: center; gap: 10px; }
   .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; letter-spacing: -.01em; margin-right: auto; }
-  .mark { width: 28px; height: 28px; border-radius: 8px; background: var(--text); color: var(--bg); display: grid; place-items: center; font-size: 13px; font-weight: 700; }
+  .mark img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .mark { overflow: hidden; width: 28px; height: 28px; border-radius: 8px; background: var(--text); color: var(--bg); display: grid; place-items: center; font-size: 13px; font-weight: 700; }
   .search {
     height: 36px; display: flex; align-items: center; gap: 8px; padding: 0 8px 0 12px; border-radius: 10px; color: var(--muted); font-size: 14px;
     background: var(--surface); border: 1px solid var(--border); box-shadow: 0 1px 2px rgba(0,0,0,.04); transition: border-color .2s, color .2s;
@@ -476,14 +477,14 @@ const smsLink = (body) => `sms:${telOf(phone)}${isApple ? "&" : "?"}body=${encod
 function renderTop() {
   document.title = `${P.name} · Contact`;
   $("#brandName").textContent = P.name;
-  $("#mark").textContent = initials(P.name);
+  $("#mark").innerHTML = P.photo ? `<img src="${esc(P.photo)}" alt="">` : esc(initials(P.name));
   $("#openPalette").innerHTML = `${I.search}<span class="lbl">Search</span><kbd class="desk">${isMac ? "⌘" : "Ctrl"} K</kbd>`;
   const fav = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#09090b"/><text x="32" y="43" font-family="Inter,Arial" font-size="30" font-weight="700" fill="#fff" text-anchor="middle">${initials(P.name)}</text></svg>`;
   const l = document.createElement("link"); l.rel = "icon"; l.href = "data:image/svg+xml," + encodeURIComponent(fav); document.head.appendChild(l);
 }
 
 function renderProfile() {
-  let h = `<div class="avatar"><div class="img">${P.photo ? `<img src="${esc(P.photo)}" alt="">` : esc(initials(P.name))}</div><span class="status" title="Available"></span></div>`;
+  let h = `<div class="avatar"><div class="img">${P.photo ? `<img src="${esc(P.photo)}" alt="${esc(P.name)}" width="92" height="92" decoding="async">` : esc(initials(P.name))}</div><span class="status" title="Available"></span></div>`;
   h += `<h1>${esc(P.name)}</h1>`;
   if (P.title) h += `<p class="role">${esc(P.title)}</p>`;
   if (P.bio) h += `<p class="bio">${esc(P.bio)}</p>`;
@@ -510,7 +511,7 @@ function renderContent() {
     h += `<a class="ib go" href="tel:${telOf(n)}" aria-label="Call ${esc(prettyPhone(n))}">${I.call}</a></div>`;
   });
   if (P.email) h += `<div class="item"><span class="glyph">${I.mail}</span><div class="grow"><div class="t1">Email</div><div class="t2">${esc(P.email)}</div></div><button class="ib" data-copy="${esc(P.email)}" data-label="Email" aria-label="Copy email">${I.copy}${I.check}</button><a class="ib go" href="mailto:${esc(P.email)}" aria-label="Send email">${I.mail}</a></div>`;
-  h += `</div><div class="vc-wrap desk"><div class="vc"><span class="glyph">${I.user}</span><div class="grow"><div class="t1">Add to contacts</div><div class="t2">Numbers &amp; socials</div></div><button class="btn" data-act="save">${I.download}vCard</button></div></div>`;
+  h += `</div><div class="vc-wrap desk"><div class="vc"><span class="glyph">${I.user}</span><div class="grow"><div class="t1">Add to contacts</div><div class="t2">Photo, numbers &amp; socials</div></div><button class="btn" data-act="save">${I.download}vCard</button></div></div>`;
   h += "</section>";
 
   // QR (desktop card)
@@ -757,9 +758,21 @@ function requestResume() {
   if (touch && phone) location.href = smsLink(msg);
   else if (phone) copy(phone, "Number").then(() => toast(`Number copied. Text ${prettyPhone(phone)} to request résumé access`));
 }
-function saveContact() {
+async function photoB64() {
+  if (!P.photo) return "";
+  try {
+    const img = new Image(); img.src = P.photo; await img.decode();
+    const cv = document.createElement("canvas"); cv.width = cv.height = 256;
+    cv.getContext("2d").drawImage(img, 0, 0, 256, 256);
+    return cv.toDataURL("image/jpeg", .85).split(",")[1];
+  } catch { return ""; }
+}
+const fold = (line) => line.length <= 75 ? line : line.match(/.{1,74}/g).join("\r\n ");
+async function saveContact() {
   buzz();
   const v = ["BEGIN:VCARD", "VERSION:3.0", `FN:${P.name}`, `N:;${P.name};;;`];
+  const pic = await photoB64();
+  if (pic) v.push(fold(`PHOTO;ENCODING=b;TYPE=JPEG:${pic}`));
   if (P.title) v.push(`TITLE:${P.title}`);
   P.phones.forEach((n) => v.push(`TEL;TYPE=CELL:${telOf(n)}`));
   if (P.email) v.push(`EMAIL:${P.email}`);

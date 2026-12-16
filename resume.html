@@ -101,6 +101,7 @@
   .rise { opacity: 0; transform: translateY(10px); animation: rise .7s var(--ease) forwards; animation-delay: calc(var(--d, 0) * 70ms); }
   @keyframes rise { to { opacity: 1; transform: none; } }
   .head { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+  img.mono { object-fit: cover; border: 1px solid var(--border); }
   .mono { width: 72px; height: 72px; border-radius: 20px; display: grid; place-items: center; font-size: 26px; font-weight: 700; background: var(--text); color: var(--bg); }
   .head h1 { margin: 0; font-size: clamp(28px, 5vw, 40px); line-height: 1.1; letter-spacing: -.035em; }
   .head .hl { margin: 4px 0 0; color: var(--muted); font-size: 16px; }
@@ -341,7 +342,7 @@ function render(r) {
   const companies = new Set(exp.map((j) => j.company)).size;
   const edu = (r.education || [])[0];
 
-  let h = `<div class="head rise" style="--d:0"><div class="mono">${esc(initials(r.name))}</div><div><h1>${esc(r.name)}</h1>${r.headline ? `<p class="hl">${esc(r.headline)}</p>` : ""}</div></div>`;
+  let h = `<div class="head rise" style="--d:0">${r.photo ? `<img class="mono" src="${esc(r.photo)}" alt="${esc(r.name)}" width="72" height="72">` : `<div class="mono">${esc(initials(r.name))}</div>`}<div><h1>${esc(r.name)}</h1>${r.headline ? `<p class="hl">${esc(r.headline)}</p>` : ""}</div></div>`;
   h += `<div class="contacts rise" style="--d:1">`;
   if (r.email) h += `<a class="pill" href="mailto:${esc(r.email)}">${I.mail}${esc(r.email)}</a>`;
   if (r.phone) h += `<a class="pill" href="tel:${esc(r.phone.replace(/\s/g, ""))}">${I.call}${esc(r.phone)}</a>`;
