@@ -327,7 +327,7 @@ function lock() {
 /* ---------- Résumé ---------- */
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const ym = (s) => { const [y, m] = s.split("-").map(Number); return { y, m }; };
-const fmt = (s) => s ? `${MONTHS[ym(s).m - 1]} ${ym(s).y}` : "Present";
+const fmt = (s) => !s ? "Present" : /^\d{4}$/.test(s) ? s : `${MONTHS[ym(s).m - 1]} ${ym(s).y}`;
 const idx = (s) => { const { y, m } = ym(s); return y * 12 + m - 1; };
 const nowIdx = () => { const d = new Date(); return d.getFullYear() * 12 + d.getMonth(); };
 const months = (a, b) => (b ? idx(b) : nowIdx()) - idx(a) + 1;
@@ -365,7 +365,7 @@ function render(r) {
     h += `<div class="body"><div><ul>${(j.bullets || []).map((b) => `<li>${esc(b)}</li>`).join("")}</ul></div></div></li>`;
   });
   h += "</ol></section></div><aside>";
-  if (edu) h += `<section class="card edu rise" style="--d:5"><div class="card-h"><h2>Education</h2></div>${(r.education || []).map((e) => `<div class="deg">${esc(e.degree)}</div><div class="sch">${esc(e.school)}</div><div class="yrs">${I.cap}${fmt(e.start)} – ${fmt(e.end)}</div>`).join('<div style="height:14px"></div>')}</section>`;
+  if (edu) h += `<section class="card edu rise" style="--d:5"><div class="card-h"><h2>Education</h2></div>${(r.education || []).map((e) => `<div class="deg">${esc(e.degree)}</div><div class="sch">${esc(e.school)}</div><div class="yrs">${I.cap}${fmt(e.start)} – ${fmt(e.end)}${e.note ? ` · ${esc(e.note)}` : ""}</div>`).join('<div style="height:14px"></div>')}</section>`;
   h += "</aside></div>";
   if (r.skills) {
     h += `<section class="card skills-wide rise" style="--d:6"><div class="card-h"><h2>Skills</h2><span class="meta">${skills} skills · ${Object.keys(r.skills).length} areas</span></div><div class="skillgrid">`;

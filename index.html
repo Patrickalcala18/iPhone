@@ -43,13 +43,13 @@ const PROFILE = {
   //   qr:          image file of your QR Ph / "Receive money" QR from the bank app, e.g. "qr-gcash.png"
   //   url:         a payment link, e.g. "https://wise.com/pay/me/yourtag"
   payments: [
-    { label: "GCash",     color: "#0a6cff", number: "", accountName: "", qr: "" },
-    { label: "Maya",      color: "#00b464", number: "", accountName: "", qr: "" },
-    { label: "BPI",       color: "#b11116", number: "", accountName: "", qr: "" },
-    { label: "UnionBank", color: "#f58220", number: "", accountName: "", qr: "" },
-    { label: "CIMB",      color: "#d6001c", number: "", accountName: "", qr: "" },
-    { label: "Landbank",  color: "#0b8a3e", number: "", accountName: "", qr: "" },
-    { label: "Wise",      color: "#9fe870", number: "", accountName: "", qr: "", url: "" },
+    { label: "GCash",     color: "#0a6cff", number: "0935 804 2482", accountName: "", qr: "" },
+    { label: "Maya",      color: "#00b464", number: "0931 073 7691", accountName: "", qr: "" },
+    { label: "BPI",       color: "#b11116", number: "0909 317 657", accountName: "", qr: "" },
+    { label: "UnionBank", color: "#f58220", number: "1096 6342 9511", accountName: "", qr: "" },
+    { label: "CIMB",      color: "#d6001c", number: "2086 0706 5419 04", accountName: "", qr: "" },
+    { label: "Landbank",  color: "#0b8a3e", number: "2686 162 454", accountName: "", qr: "" },
+    { label: "Wise",      color: "#9fe870", number: "2003 928 982", accountName: "", qr: "", url: "" },
   ],
 };
 </script>
@@ -467,6 +467,7 @@ const initials = (n) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[
 const telOf = (n) => { const d = n.replace(/[^\d+]/g, ""); return d.startsWith("0") ? "+63" + d.slice(1) : d; };
 const prettyPhone = (n) => { const d = n.replace(/\D/g, ""); return d.length === 11 ? `${d.slice(0, 4)} ${d.slice(4, 7)} ${d.slice(7)}` : n; };
 const inkOn = (hex) => { const n = parseInt((hex || "#555").slice(1), 16); return ((n >> 16) * .299 + (n >> 8 & 255) * .587 + (n & 255) * .114) > 160 ? "#0b0b0c" : "#fff"; };
+const digits = (s) => String(s).replace(/\s+/g, "");
 const mono = (l) => l.replace(/[^A-Za-z]/g, "").slice(0, 2);
 const phone = P.phones[0];
 const ready = P.payments.filter((p) => p.number || p.url || p.qr);
@@ -528,8 +529,8 @@ function renderContent() {
     if (ready.length) {
       h += '<div class="list">';
       ready.forEach((p) => {
-        h += `<div class="item"><span class="glyph" style="background:${esc(p.color)};color:${inkOn(p.color)};border:0">${esc(mono(p.label))}</span><div class="grow"><div class="t1">${esc(p.label)}${p.number ? ` · ${esc(p.number)}` : ""}</div><div class="t2">${esc(p.accountName || (p.qr ? "Scan the QR code" : "Payment link"))}</div></div>`;
-        if (p.number) h += `<button class="ib" data-copy="${esc(p.number)}" data-label="${esc(p.label)} number" aria-label="Copy ${esc(p.label)} number">${I.copy}${I.check}</button>`;
+        h += `<div class="item"><span class="glyph" style="background:${esc(p.color)};color:${inkOn(p.color)};border:0">${esc(mono(p.label))}</span><div class="grow"><div class="t1">${esc(p.label)}${p.number ? ` · ${esc(p.number)}` : ""}</div><div class="t2">${esc(p.accountName || (p.number ? (/^09\d{9}$/.test(digits(p.number)) ? "Mobile number" : "Account number") : p.qr ? "Scan the QR code" : "Payment link"))}</div></div>`;
+        if (p.number) h += `<button class="ib" data-copy="${esc(digits(p.number))}" data-label="${esc(p.label)} number" aria-label="Copy ${esc(p.label)} number">${I.copy}${I.check}</button>`;
         if (p.qr) h += `<button class="ib go" data-qr="${esc(p.label)}" aria-label="Show ${esc(p.label)} QR">${I.qr}</button>`;
         else if (p.url) h += `<a class="ib go" href="${esc(p.url)}" target="_blank" rel="noopener" aria-label="Open ${esc(p.label)}">${I.out.replace('class="out"', "")}</a>`;
         h += "</div>";
@@ -673,7 +674,7 @@ function commands() {
   });
   if (P.email) g("Contact", `Email ${P.email}`, I.mail, () => (location.href = `mailto:${P.email}`));
   ready.forEach((p) => {
-    if (p.number) g("Payments", `Copy ${p.label} number`, I.copyPlain, () => copy(p.number, `${p.label} number`));
+    if (p.number) g("Payments", `Copy ${p.label} number`, I.copyPlain, () => copy(digits(p.number), `${p.label} number`));
     if (p.qr) g("Payments", `Show ${p.label} QR code`, I.qr, () => openQr(qrTargets.findIndex((q) => q.label === p.label)));
     else if (p.url) g("Payments", `Open ${p.label}`, I.wallet, () => open(p.url, "_blank", "noopener"));
   });
