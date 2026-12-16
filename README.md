@@ -13,3 +13,9 @@ Edit the `PROFILE` block near the top of `index.html`.
 - For a photo, upload `photo.jpg` and set `photo: "photo.jpg"`.
 
 `qrcode.js` is qrcode-generator by Kazuhiko Arase (MIT license).
+
+## Private résumé
+`resume.html` shows the résumé only after a visitor enters an access code. The résumé is stored
+encrypted in `resume.enc.json` (AES-GCM, key wrapped per access code with PBKDF2). The plain résumé
+is never committed. Manage codes with `node tools/resume-vault.mjs` (run it with no arguments for help);
+every management command needs the owner code. Share a one-tap link as `/resume#code=XXXX-XXXX-XXXX`.

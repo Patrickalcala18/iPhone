@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#fafafa">
+<meta name="color-scheme" content="light dark">
+<title>Résumé · Private</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+  // Phone number used for "Request access". The résumé itself is encrypted in resume.enc.json.
+  const CONTACT = { name: "Patrick", phone: "09310737691" };
+  try { document.documentElement.dataset.theme = localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); } catch {}
+</script>
+<style>
+  :root {
+    --bg: #fafafa; --surface: #fff; --surface-2: #f4f4f5; --surface-3: #ececef; --border: #e4e4e7; --border-strong: #d4d4d8;
+    --text: #09090b; --muted: #71717a; --faint: #a1a1aa; --accent: #2563eb; --accent-soft: rgba(37,99,235,.10); --ring: rgba(37,99,235,.35);
+    --ok: #16a34a; --bad: #dc2626; --grid: rgba(9,9,11,.045);
+    --shadow: 0 1px 2px rgba(0,0,0,.04), 0 10px 30px -14px rgba(0,0,0,.14); --shadow-lg: 0 24px 60px -20px rgba(0,0,0,.28), 0 0 0 1px rgba(0,0,0,.04);
+    --ease: cubic-bezier(.2,.8,.2,1); --spring: cubic-bezier(.34,1.4,.64,1);
+    --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  [data-theme="dark"] {
+    --bg: #09090b; --surface: #111113; --surface-2: #18181b; --surface-3: #212125; --border: #232327; --border-strong: #303036;
+    --text: #fafafa; --muted: #a1a1aa; --faint: #71717a; --accent: #3b82f6; --accent-soft: rgba(59,130,246,.14); --ring: rgba(59,130,246,.45);
+    --ok: #22c55e; --bad: #f87171; --grid: rgba(255,255,255,.045);
+    --shadow: 0 1px 0 rgba(255,255,255,.03) inset, 0 10px 30px -14px rgba(0,0,0,.7); --shadow-lg: 0 30px 80px -20px rgba(0,0,0,.8), 0 0 0 1px rgba(255,255,255,.06);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { background: var(--bg); }
+  body { margin: 0; color: var(--text); font: 15px/1.55 var(--font); font-feature-settings: "cv11", "ss01", "ss03"; -webkit-font-smoothing: antialiased; min-height: 100svh; }
+  body::before { content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
+    background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 48px 48px;
+    -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 75%); mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 75%); }
+  body::after { content: ""; position: fixed; left: 50%; top: -280px; width: 900px; height: 520px; transform: translateX(-50%); z-index: -1; pointer-events: none;
+    background: radial-gradient(closest-side, var(--accent-soft), transparent); }
+  button, input { font: inherit; color: inherit; }
+  button { background: none; border: 0; padding: 0; cursor: pointer; }
+  a { color: inherit; text-decoration: none; }
+  svg { flex: none; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 10px; }
+
+  .topbar { position: sticky; top: 0; z-index: 30; padding-top: env(safe-area-inset-top); background: color-mix(in srgb, var(--bg) 78%, transparent);
+    backdrop-filter: saturate(180%) blur(14px); -webkit-backdrop-filter: saturate(180%) blur(14px); border-bottom: 1px solid transparent; transition: border-color .3s; }
+  .topbar.scrolled { border-bottom-color: var(--border); }
+  .shell { max-width: 960px; margin: 0 auto; padding: 0 16px; }
+  .bar { height: 60px; display: flex; align-items: center; gap: 8px; }
+  .back { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; margin-right: auto; color: var(--muted); transition: color .2s; }
+  .back:hover { color: var(--text); }
+  .back svg { width: 18px; height: 18px; }
+  .btn { height: 38px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 14px; border-radius: 11px; font-weight: 600; font-size: 13.5px;
+    border: 1px solid var(--border); background: var(--surface); transition: transform .2s var(--spring), background .2s, border-color .2s; white-space: nowrap; }
+  .btn:hover { border-color: var(--border-strong); background: var(--surface-2); }
+  .btn:active { transform: scale(.97); }
+  .btn svg { width: 16px; height: 16px; }
+  .btn.primary { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .btn.primary:hover { background: color-mix(in srgb, var(--text) 88%, var(--accent)); }
+  .btn.lg { height: 48px; font-size: 15px; border-radius: 13px; }
+  .ib { width: 38px; height: 38px; padding: 0; }
+  @media (max-width: 560px) { .bar .btn .lbl { display: none; } .bar .btn { width: 38px; padding: 0; } }
+
+  /* ---------- Gate ---------- */
+  .gate { min-height: calc(100svh - 60px); display: grid; place-items: center; padding: 24px 16px 60px; }
+  .lockcard { width: min(440px, 100%); background: var(--surface); border: 1px solid var(--border); border-radius: 24px; box-shadow: var(--shadow-lg); padding: 32px 24px 24px; text-align: center;
+    animation: rise .6s var(--ease); }
+  .lockcard.shake { animation: shake .45s; }
+  @keyframes shake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+  .lockicon { width: 64px; height: 64px; margin: 0 auto 18px; border-radius: 18px; display: grid; place-items: center; background: var(--surface-2); border: 1px solid var(--border); position: relative; }
+  .lockicon svg { width: 28px; height: 28px; }
+  .lockicon .shackle { transition: transform .5s var(--spring); transform-origin: 16px 11px; }
+  .unlocking .lockicon .shackle { transform: translateY(-3px) rotate(-18deg); }
+  .lockicon::after { content: ""; position: absolute; inset: -6px; border-radius: 22px; border: 2px solid var(--accent); opacity: 0; }
+  .unlocking .lockicon::after { animation: pulse 1s var(--ease) infinite; }
+  @keyframes pulse { 0% { opacity: .6; transform: scale(.9); } 100% { opacity: 0; transform: scale(1.15); } }
+  .lockcard h1 { margin: 0; font-size: 22px; letter-spacing: -.02em; }
+  .lockcard p { margin: 8px 0 0; color: var(--muted); font-size: 14px; }
+  .codefield { margin-top: 22px; position: relative; }
+  .codefield input { width: 100%; height: 54px; text-align: center; font-size: 20px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; font-variant-numeric: tabular-nums;
+    border-radius: 14px; border: 1px solid var(--border); background: var(--surface-2); outline: none; transition: border-color .2s, box-shadow .2s; }
+  .codefield input::placeholder { color: var(--faint); letter-spacing: .18em; }
+  .codefield input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px var(--ring); background: var(--surface); }
+  .err { min-height: 20px; margin-top: 8px; font-size: 13px; color: var(--bad); }
+  .gate .btn.lg { width: 100%; margin-top: 4px; }
+  .spinner { width: 16px; height: 16px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: spin .7s linear infinite; display: none; }
+  .unlocking .spinner { display: block; }
+  .unlocking .unl { display: none; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .or { display: flex; align-items: center; gap: 12px; margin: 20px 0 14px; font-size: 12px; color: var(--faint); text-transform: uppercase; letter-spacing: .08em; }
+  .or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+  .gate .btn.req { width: 100%; }
+  .fine { margin-top: 18px !important; font-size: 12px !important; color: var(--faint) !important; display: flex; gap: 6px; align-items: center; justify-content: center; }
+  .fine svg { width: 13px; height: 13px; }
+
+  /* ---------- Résumé ---------- */
+  .resume { padding: 24px 0 80px; }
+  .rise { opacity: 0; transform: translateY(10px); animation: rise .7s var(--ease) forwards; animation-delay: calc(var(--d, 0) * 70ms); }
+  @keyframes rise { to { opacity: 1; transform: none; } }
+  .head { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+  .mono { width: 72px; height: 72px; border-radius: 20px; display: grid; place-items: center; font-size: 26px; font-weight: 700; background: var(--text); color: var(--bg); }
+  .head h1 { margin: 0; font-size: clamp(28px, 5vw, 40px); line-height: 1.1; letter-spacing: -.035em; }
+  .head .hl { margin: 4px 0 0; color: var(--muted); font-size: 16px; }
+  .contacts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .pill { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); font-size: 13.5px; color: var(--muted); transition: border-color .2s, color .2s; }
+  .pill:hover { border-color: var(--border-strong); color: var(--text); }
+  .pill svg { width: 15px; height: 15px; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 24px; }
+  .stat { padding: 16px; border-radius: 16px; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow); }
+  .stat b { display: block; font-size: 26px; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .stat span { font-size: 12.5px; color: var(--muted); }
+  @media (max-width: 640px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; margin-top: 20px; align-items: start; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; box-shadow: var(--shadow); padding: 22px; }
+  .card + .card { margin-top: 20px; }
+  .card-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  .card-h h2 { margin: 0; font-size: 15px; font-weight: 600; }
+  .card-h .meta { font-size: 13px; color: var(--muted); }
+  .link { font-size: 13px; font-weight: 600; color: var(--accent); }
+  .summary { margin: 0; color: var(--muted); }
+
+  /* timeline */
+  .tl { position: relative; margin: 0; padding: 0; list-style: none; }
+  .tl::before { content: ""; position: absolute; left: 7px; top: 8px; bottom: 8px; width: 2px; background: var(--border); border-radius: 2px; }
+  .job { position: relative; padding-left: 30px; }
+  .job + .job { margin-top: 6px; }
+  .job::before { content: ""; position: absolute; left: 0; top: 18px; width: 16px; height: 16px; border-radius: 50%; background: var(--surface); border: 2px solid var(--border-strong); transition: border-color .3s, background .3s; }
+  .job.open::before, .job.current::before { border-color: var(--accent); }
+  .job.current::before { background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+  .jobbtn { width: 100%; text-align: left; display: flex; gap: 12px; align-items: flex-start; padding: 12px; margin-left: -12px; border-radius: 14px; transition: background .2s; }
+  .jobbtn:hover { background: var(--surface-2); }
+  .jobbtn .grow { flex: 1; min-width: 0; }
+  .role { font-weight: 600; letter-spacing: -.01em; }
+  .co { color: var(--muted); font-size: 14px; }
+  .when { text-align: right; font-size: 13px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .when b { display: block; color: var(--text); font-weight: 500; }
+  .chev { width: 18px; height: 18px; color: var(--faint); margin-top: 2px; transition: transform .35s var(--spring); }
+  .job.open .chev { transform: rotate(180deg); color: var(--text); }
+  .body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .4s var(--ease); }
+  .job.open .body { grid-template-rows: 1fr; }
+  .body > div { overflow: hidden; }
+  .body ul { margin: 0; padding: 2px 0 14px 18px; color: var(--muted); }
+  .body li { margin: 4px 0; }
+  .body li::marker { color: var(--faint); }
+  .tag { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); margin-left: 6px; vertical-align: 2px; }
+  @media (max-width: 560px) { .jobbtn { flex-wrap: wrap; } .when { text-align: left; order: 3; width: 100%; padding-right: 30px; } .when b { display: inline; margin-right: 6px; } .chev { order: 2; } }
+
+  .edu .deg { font-weight: 600; }
+  .edu .sch { color: var(--muted); font-size: 14px; margin-top: 2px; }
+  .edu .yrs { font-size: 13px; color: var(--muted); margin-top: 8px; display: inline-flex; gap: 6px; align-items: center; }
+  .edu .yrs svg { width: 14px; height: 14px; }
+  .skillgroup + .skillgroup { margin-top: 16px; }
+  .skillgroup h3 { margin: 0 0 8px; font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font-size: 13px; padding: 6px 10px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border); transition: border-color .2s, background .2s, transform .2s var(--spring); }
+  .chip:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+  .note { margin-top: 20px; font-size: 12.5px; color: var(--faint); text-align: center; display: flex; gap: 6px; align-items: center; justify-content: center; flex-wrap: wrap; }
+  .note svg { width: 13px; height: 13px; }
+
+  #toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); z-index: 80; transform: translate(-50%, 20px); opacity: 0; visibility: hidden;
+    display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 12px; font-size: 14px; font-weight: 500; background: var(--text); color: var(--bg);
+    box-shadow: var(--shadow-lg); transition: transform .4s var(--spring), opacity .25s, visibility 0s .4s; max-width: calc(100% - 32px); }
+  #toast.show { transform: translate(-50%, 0); opacity: 1; visibility: visible; transition: transform .4s var(--spring), opacity .25s; }
+  #toast svg { width: 16px; height: 16px; color: var(--ok); }
+  [hidden] { display: none !important; }
+
+  @media print {
+    @page { margin: 14mm; }
+    html, body { background: #fff !important; color: #000 !important; }
+    body::before, body::after, .topbar, .gate, .note, #toast, .chev, .link { display: none !important; }
+    .resume { padding: 0; }
+    .card, .stat { box-shadow: none !important; border-color: #ddd !important; background: #fff !important; break-inside: avoid; }
+    .body { grid-template-rows: 1fr !important; }
+    .rise { opacity: 1 !important; transform: none !important; animation: none !important; }
+    .grid { grid-template-columns: 1fr 240px; }
+    .pill, .chip { border-color: #ddd !important; background: #fff !important; color: #000 !important; }
+    .mono { background: #000 !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .jobbtn:hover { background: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; } }
+</style>
+</head>
+<body>
+<header class="topbar" id="topbar">
+  <div class="shell bar">
+    <a class="back" href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Card</a>
+    <span id="barActions"></span>
+    <button class="btn ib" id="themeBtn" aria-label="Switch light or dark mode"></button>
+  </div>
+</header>
+
+<main id="app">
+  <section class="gate" id="gate">
+    <form class="lockcard" id="lockcard" autocomplete="off">
+      <div class="lockicon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path class="shackle" d="M8 11V7a4 4 0 0 1 8 0v4"/><circle cx="12" cy="16" r="1.3" fill="currentColor"/></svg>
+      </div>
+      <h1>Private résumé</h1>
+      <p>Shared only with approved visitors. Enter the access code you were given.</p>
+      <div class="codefield">
+        <label class="sr" for="code" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Access code</label>
+        <input id="code" inputmode="text" autocapitalize="characters" spellcheck="false" maxlength="14" placeholder="XXXX-XXXX-XXXX" aria-describedby="err">
+      </div>
+      <div class="err" id="err" role="alert"></div>
+      <button class="btn primary lg" type="submit" id="unlockBtn"><span class="spinner"></span><span class="unl">Unlock résumé</span></button>
+      <div class="or">or</div>
+      <button class="btn req" type="button" id="requestBtn"></button>
+      <p class="fine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Encrypted. Your code never leaves this device.</p>
+    </form>
+  </section>
+  <section class="resume shell" id="resume" hidden></section>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const touch = matchMedia("(pointer: coarse)").matches;
+const isApple = /iPhone|iPad|iPod|Mac/.test(navigator.userAgent);
+const svg = (d, extra = "") => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ${extra}>${d}</svg>`;
+const I = {
+  sun: svg('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),
+  moon: svg('<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/>'),
+  text: svg('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>'),
+  mail: svg('<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>'),
+  call: svg('<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8.1 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>'),
+  pin: svg('<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>'),
+  print: svg('<path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/>'),
+  lock: svg('<rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'),
+  chev: svg('<path d="m6 9 6 6 6-6"/>', 'class="chev"'),
+  cap: svg('<path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/>'),
+  shield: svg('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>'),
+  check: svg('<path d="M20 6 9 17l-5-5"/>', 'stroke-width="2.6"'),
+};
+
+/* ---------- Theme & chrome ---------- */
+function setTheme(t) {
+  document.documentElement.dataset.theme = t;
+  $("#themeBtn").innerHTML = t === "dark" ? I.sun : I.moon;
+  $('meta[name="theme-color"]').content = t === "dark" ? "#09090b" : "#fafafa";
+  try { localStorage.setItem("theme", t); } catch {}
+}
+setTheme(document.documentElement.dataset.theme || "light");
+$("#themeBtn").addEventListener("click", () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
+addEventListener("scroll", () => $("#topbar").classList.toggle("scrolled", scrollY > 8), { passive: true });
+function toast(msg) {
+  const t = $("#toast"); t.innerHTML = `${I.check}<span>${esc(msg)}</span>`; t.classList.add("show");
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+/* ---------- Request access ---------- */
+const telOf = (n) => { const d = n.replace(/[^\d+]/g, ""); return d.startsWith("0") ? "+63" + d.slice(1) : d; };
+const pretty = (n) => { const d = n.replace(/\D/g, ""); return d.length === 11 ? `${d.slice(0, 4)} ${d.slice(4, 7)} ${d.slice(7)}` : n; };
+$("#requestBtn").innerHTML = `${I.text}Request access`;
+$("#requestBtn").addEventListener("click", async () => {
+  const msg = `Hi ${CONTACT.name}! I'd like to view your résumé. My name is ___ and I'm from ___.`;
+  if (touch) { location.href = `sms:${telOf(CONTACT.phone)}${isApple ? "&" : "?"}body=${encodeURIComponent(msg)}`; return; }
+  try { await navigator.clipboard.writeText(CONTACT.phone); } catch {}
+  toast(`Number copied. Text ${pretty(CONTACT.phone)} with your name and company to request access`);
+});
+
+/* ---------- Crypto (mirrors tools/resume-vault.mjs) ---------- */
+const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+const norm = (c) => c.toUpperCase().replace(/[^0-9A-Z]/g, "");
+let vaultP;
+const vault = () => (vaultP ||= fetch("resume.enc.json", { cache: "no-store" }).then((r) => { if (!r.ok) throw new Error("load"); return r.json(); }));
+async function openVault(code) {
+  const v = await vault();
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(norm(code)), "PBKDF2", false, ["deriveKey"]);
+  const kek = await crypto.subtle.deriveKey({ name: "PBKDF2", hash: v.kdf.hash, salt: unb64(v.salt), iterations: v.kdf.iterations }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+  for (const e of v.keys) {
+    let raw;
+    try { raw = await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(e.iv) }, kek, unb64(e.key)); } catch { continue; }
+    const k = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["decrypt"]);
+    const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(v.content.iv) }, k, unb64(v.content.data));
+    return JSON.parse(new TextDecoder().decode(pt));
+  }
+  return null;
+}
+
+/* ---------- Gate ---------- */
+const input = $("#code"), card = $("#lockcard");
+input.addEventListener("input", () => {
+  const raw = norm(input.value).slice(0, 12);
+  input.value = raw.replace(/(.{4})(?=.)/g, "$1-");
+  $("#err").textContent = "";
+});
+let fails = 0, lockedUntil = 0;
+async function tryUnlock(code, fromLink) {
+  if (Date.now() < lockedUntil) { $("#err").textContent = `Too many attempts. Try again in ${Math.ceil((lockedUntil - Date.now()) / 1000)}s.`; return; }
+  if (norm(code).length !== 12) { $("#err").textContent = "Access codes have 12 characters."; fail(); return; }
+  card.classList.add("unlocking"); $("#unlockBtn").disabled = true;
+  let data = null;
+  try { data = await openVault(code); }
+  catch { $("#err").textContent = "Couldn't load the résumé. Check your connection and try again."; }
+  card.classList.remove("unlocking"); $("#unlockBtn").disabled = false;
+  if (data) {
+    try { sessionStorage.setItem("rc", norm(code)); } catch {}
+    if (fromLink) history.replaceState(null, "", location.pathname);
+    render(data);
+  } else if (!$("#err").textContent) {
+    $("#err").textContent = fromLink ? "This access link is no longer valid." : "That code isn't valid. Check it and try again.";
+    fail();
+  }
+}
+function fail() {
+  card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
+  navigator.vibrate && navigator.vibrate([30, 40, 30]);
+  if (++fails >= 5) { lockedUntil = Date.now() + 30000; fails = 0; }
+}
+card.addEventListener("submit", (e) => { e.preventDefault(); tryUnlock(input.value); });
+
+function lock() {
+  try { sessionStorage.removeItem("rc"); } catch {}
+  $("#resume").hidden = true; $("#resume").innerHTML = ""; $("#gate").hidden = false; $("#barActions").innerHTML = "";
+  input.value = ""; document.title = "Résumé · Private"; scrollTo(0, 0); input.focus();
+}
+
+/* ---------- Résumé ---------- */
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const ym = (s) => { const [y, m] = s.split("-").map(Number); return { y, m }; };
+const fmt = (s) => s ? `${MONTHS[ym(s).m - 1]} ${ym(s).y}` : "Present";
+const idx = (s) => { const { y, m } = ym(s); return y * 12 + m - 1; };
+const nowIdx = () => { const d = new Date(); return d.getFullYear() * 12 + d.getMonth(); };
+const months = (a, b) => (b ? idx(b) : nowIdx()) - idx(a) + 1;
+const dur = (n) => { const y = Math.floor(n / 12), m = n % 12; return [y && `${y} yr${y > 1 ? "s" : ""}`, m && `${m} mo${m > 1 ? "s" : ""}`].filter(Boolean).join(" ") || "1 mo"; };
+const initials = (n) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("");
+
+function render(r) {
+  document.title = `${r.name} · Résumé`;
+  const exp = r.experience || [];
+  const covered = new Set(); exp.forEach((j) => { for (let i = idx(j.start); i <= (j.end ? idx(j.end) : nowIdx()); i++) covered.add(i); });
+  const years = Math.floor(covered.size / 12);
+  const skills = Object.values(r.skills || {}).flat().length;
+  const companies = new Set(exp.map((j) => j.company)).size;
+  const edu = (r.education || [])[0];
+
+  let h = `<div class="head rise" style="--d:0"><div class="mono">${esc(initials(r.name))}</div><div><h1>${esc(r.name)}</h1>${r.headline ? `<p class="hl">${esc(r.headline)}</p>` : ""}</div></div>`;
+  h += `<div class="contacts rise" style="--d:1">`;
+  if (r.email) h += `<a class="pill" href="mailto:${esc(r.email)}">${I.mail}${esc(r.email)}</a>`;
+  if (r.phone) h += `<a class="pill" href="tel:${esc(r.phone.replace(/\s/g, ""))}">${I.call}${esc(r.phone)}</a>`;
+  if (r.location) h += `<span class="pill">${I.pin}${esc(r.location)}</span>`;
+  h += "</div>";
+  h += `<div class="stats rise" style="--d:2">
+    <div class="stat"><b data-count="${years}">${years}+</b><span>years of experience</span></div>
+    <div class="stat"><b data-count="${exp.length}">${exp.length}</b><span>roles across ${companies} companies</span></div>
+    <div class="stat"><b data-count="${skills}">${skills}</b><span>core skills</span></div>
+    <div class="stat"><b>${edu ? ym(edu.end).y : "—"}</b><span>${edu ? "BS Computer Science" : "Education"}</span></div></div>`;
+
+  h += '<div class="grid"><div>';
+  if (r.objective) h += `<section class="card rise" style="--d:3"><div class="card-h"><h2>Objective</h2></div><p class="summary">${esc(r.objective)}</p></section>`;
+  h += `<section class="card rise" style="--d:4"><div class="card-h"><h2>Experience</h2><button class="link" id="toggleAll">Expand all</button></div><ol class="tl">`;
+  exp.forEach((j, i) => {
+    const cur = !j.end;
+    h += `<li class="job${i === 0 ? " open" : ""}${cur ? " current" : ""}"><button class="jobbtn" aria-expanded="${i === 0}"><span class="grow"><span class="role">${esc(j.role)}${i === 0 ? '<span class="tag">Latest</span>' : ""}</span><br><span class="co">${esc(j.company)}</span></span>`;
+    h += `<span class="when"><b>${fmt(j.start)} – ${fmt(j.end)}</b>${dur(months(j.start, j.end))}</span>${I.chev}</button>`;
+    h += `<div class="body"><div><ul>${(j.bullets || []).map((b) => `<li>${esc(b)}</li>`).join("")}</ul></div></div></li>`;
+  });
+  h += "</ol></section></div><aside>";
+  if (edu) h += `<section class="card edu rise" style="--d:5"><div class="card-h"><h2>Education</h2></div>${(r.education || []).map((e) => `<div class="deg">${esc(e.degree)}</div><div class="sch">${esc(e.school)}</div><div class="yrs">${I.cap}${fmt(e.start)} – ${fmt(e.end)}</div>`).join('<div style="height:14px"></div>')}</section>`;
+  if (r.skills) {
+    h += `<section class="card rise" style="--d:6"><div class="card-h"><h2>Skills</h2><span class="meta">${skills}</span></div>`;
+    for (const [g, list] of Object.entries(r.skills)) h += `<div class="skillgroup"><h3>${esc(g)}</h3><div class="chips">${list.map((s) => `<span class="chip">${esc(s)}</span>`).join("")}</div></div>`;
+    h += "</section>";
+  }
+  h += `</aside></div><p class="note">${I.shield}Shared privately with you. Please don't forward this page or your access code.</p>`;
+
+  const el = $("#resume"); el.innerHTML = h; el.hidden = false; $("#gate").hidden = true;
+  $("#barActions").innerHTML = `<span style="display:inline-flex;gap:8px"><button class="btn" id="printBtn">${I.print}<span class="lbl">Save as PDF</span></button><button class="btn" id="lockBtn">${I.lock}<span class="lbl">Lock</span></button></span>`;
+  $("#printBtn").addEventListener("click", () => { $$(".job").forEach((j) => j.classList.add("open")); setTimeout(print, 50); });
+  $("#lockBtn").addEventListener("click", lock);
+  el.querySelectorAll(".jobbtn").forEach((b) => b.addEventListener("click", () => {
+    const j = b.parentElement; const open = j.classList.toggle("open"); b.setAttribute("aria-expanded", open);
+  }));
+  $("#toggleAll").addEventListener("click", (e) => {
+    const all = [...el.querySelectorAll(".job")]; const open = !all.every((j) => j.classList.contains("open"));
+    all.forEach((j) => { j.classList.toggle("open", open); j.querySelector(".jobbtn").setAttribute("aria-expanded", open); });
+    e.target.textContent = open ? "Collapse all" : "Expand all";
+  });
+  // count-up
+  if (!reduce) el.querySelectorAll("[data-count]").forEach((b) => {
+    const end = +b.dataset.count, suffix = b.textContent.endsWith("+") ? "+" : "", t0 = performance.now();
+    const step = (t) => { const p = Math.min((t - t0) / 900, 1); b.textContent = Math.round(end * (1 - Math.pow(1 - p, 3))) + suffix; if (p < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  });
+  scrollTo(0, 0);
+}
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+/* ---------- Boot: link code (#code=...) or session ---------- */
+const linkCode = new URLSearchParams(location.hash.slice(1)).get("code");
+let sessionCode; try { sessionCode = sessionStorage.getItem("rc"); } catch {}
+if (linkCode) { input.value = linkCode; tryUnlock(linkCode, true); }
+else if (sessionCode) tryUnlock(sessionCode);
+else if (!touch) input.focus();
+</script>
+</body>
+</html>

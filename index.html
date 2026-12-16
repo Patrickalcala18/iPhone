@@ -225,6 +225,16 @@ const PROFILE = {
   .vc .glyph { background: var(--surface); }
   .vc .btn { height: 36px; font-size: 13px; padding: 0 12px; }
   .vc-wrap { margin-top: auto; padding-top: 18px; }
+  .rz { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .rz .lockg { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; background: var(--surface-2); border: 1px solid var(--border); flex: none; position: relative; }
+  .rz .lockg svg { width: 22px; height: 22px; }
+  .rz .lockg::after { content: ""; position: absolute; right: -3px; top: -3px; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); border: 2px solid var(--surface); }
+  .rz .grow { flex: 1 1 220px; }
+  .rz .t2 { white-space: normal; }
+  .rz-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .rz-actions .btn { height: 40px; font-size: 13.5px; }
+  .badge-lock { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; color: var(--accent); background: var(--accent-soft); padding: 3px 8px; border-radius: 999px; }
+  .badge-lock svg { width: 12px; height: 12px; }
   .subhead { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin: 18px 0 10px; }
 
   /* ---------- Social ---------- */
@@ -445,6 +455,8 @@ const I = {
   wallet: svg('<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/>'),
   globe: svg('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>'),
   x: svg('<path d="M18 6 6 18M6 6l12 12"/>'),
+  lock: svg('<rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'),
+  doc: svg('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>'),
   phone: svg('<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/>'),
 };
 const brandIcon = (k) => BRAND[k] ? `<svg viewBox="0 0 24 24" fill="currentColor"><path d="${BRAND[k]}"/></svg>` : I.link;
@@ -504,9 +516,14 @@ function renderContent() {
   // QR (desktop card)
   h += `<section class="card desk reveal" style="--d:2" id="qrcard"><div class="card-h"><h2>Scan to open on your phone</h2><span class="meta">QR</span></div><div class="qr-wrap" id="qrDesk"></div></section>`;
 
+  // Résumé (private)
+  h += `<section class="card span-2 reveal" style="--d:3" id="resume"><div class="card-h"><h2>Résumé</h2><span class="badge-lock">${I.lock}Private</span></div>`;
+  h += `<div class="rz"><span class="lockg">${I.doc}</span><div class="grow"><div class="t1">Experience, education and skills</div><div class="t2">Shared with approved visitors only. Have an access code? Open it below. Otherwise, request access.</div></div>`;
+  h += `<div class="rz-actions"><button class="btn" data-act="reqresume">${I.text}Request access</button><a class="btn primary" href="resume.html">${I.lock}View résumé</a></div></div></section>`;
+
   // Payments
   if (P.payments.length) {
-    h += `<section class="card span-2 reveal" style="--d:3" id="pay"><div class="card-h"><h2>Payments</h2><span class="meta">${P.payments.length} methods accepted</span></div>`;
+    h += `<section class="card span-2 reveal" style="--d:4" id="pay"><div class="card-h"><h2>Payments</h2><span class="meta">${P.payments.length} methods accepted</span></div>`;
     if (ready.length) {
       h += '<div class="list">';
       ready.forEach((p) => {
@@ -532,7 +549,7 @@ function renderContent() {
 
   // Social
   if (P.links.length) {
-    h += `<section class="card span-2 reveal" style="--d:4" id="social"><div class="card-h"><h2>Social</h2><span class="meta">${P.links.length} profiles</span></div><div class="socials">`;
+    h += `<section class="card span-2 reveal" style="--d:5" id="social"><div class="card-h"><h2>Social</h2><span class="meta">${P.links.length} profiles</span></div><div class="socials">`;
     P.links.forEach((l) => {
       h += `<a class="social" data-k="${esc(l.icon || "")}" href="${esc(l.url)}" target="_blank" rel="noopener"><span class="glyph">${brandIcon(l.icon)}</span><span class="grow"><span class="t1" style="display:block">${esc(l.label)}</span><span class="t2" style="display:block">${esc(l.handle || l.url.replace(/^https?:\/\/(www\.)?/, ""))}</span></span>${I.out}</a>`;
     });
@@ -542,7 +559,7 @@ function renderContent() {
 }
 
 function renderDock() {
-  const items = [["contact", "Contact", I.user]];
+  const items = [["contact", "Contact", I.user], ["resume", "Résumé", I.doc]];
   if (P.payments.length) items.push(["pay", "Pay", I.wallet]);
   if (P.links.length) items.push(["social", "Social", I.globe]);
   let h = '<span class="dock-pill" id="dockPill"></span>';
@@ -646,6 +663,8 @@ function commands() {
   g("Quick actions", "Share this card", I.share, share);
   g("Quick actions", "Copy link to this card", I.link, () => copy(pageUrl, "Link"), "L");
   g("Quick actions", "Download QR code", I.download, downloadQr);
+  g("Résumé", "View résumé", I.doc, () => (location.href = "resume.html"), "R");
+  g("Résumé", "Request résumé access", I.text, requestResume);
   P.phones.forEach((n, i) => {
     g("Contact", `Call ${prettyPhone(n)}`, I.call, () => (location.href = `tel:${telOf(n)}`));
     g("Contact", `Message ${prettyPhone(n)}`, I.text, () => (location.href = `sms:${telOf(n)}`));
@@ -732,6 +751,12 @@ function ask(method) {
   if (touch && phone) location.href = smsLink(msg);
   else if (phone) copy(phone, "Number").then(() => toast(`Number copied. Text ${prettyPhone(phone)} for ${method || "payment"} details`));
 }
+function requestResume() {
+  buzz();
+  const msg = `Hi ${P.name}! I'd like to view your résumé. My name is ___ and I'm from ___.`;
+  if (touch && phone) location.href = smsLink(msg);
+  else if (phone) copy(phone, "Number").then(() => toast(`Number copied. Text ${prettyPhone(phone)} to request résumé access`));
+}
 function saveContact() {
   buzz();
   const v = ["BEGIN:VCARD", "VERSION:3.0", `FN:${P.name}`, `N:;${P.name};;;`];
@@ -785,11 +810,12 @@ function initSpotlight() {
 }
 function initDock() {
   const btns = $$("[data-go]"), pill = $("#dockPill");
+  let hold = 0;
   const setActive = (id) => btns.forEach((b, i) => { const on = b.dataset.go === id; b.setAttribute("aria-current", on); if (on) pill.style.transform = `translateX(${i * 64}px)`; });
-  btns.forEach((b) => b.addEventListener("click", () => { buzz(); const s = document.getElementById(b.dataset.go); if (b.dataset.go === "contact") scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" }); else s.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }); setActive(b.dataset.go); }));
-  const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && setActive(e.target.id)), { rootMargin: "-45% 0px -50% 0px" });
+  btns.forEach((b) => b.addEventListener("click", () => { buzz(); const s = document.getElementById(b.dataset.go); if (b.dataset.go === "contact") scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" }); else s.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }); hold = Date.now() + 1000; setActive(b.dataset.go); }));
+  const io = new IntersectionObserver((es) => { if (Date.now() < hold) return; es.forEach((e) => e.isIntersecting && setActive(e.target.id)); }, { rootMargin: "-25% 0px -70% 0px" });
   btns.forEach((b) => { const s = document.getElementById(b.dataset.go); s && io.observe(s); });
-  addEventListener("scroll", () => { if (scrollY < 40) setActive("contact"); if (innerHeight + scrollY >= document.body.scrollHeight - 4 && btns.length) setActive(btns[btns.length - 1].dataset.go); }, { passive: true });
+  addEventListener("scroll", () => { if (Date.now() < hold) return; if (scrollY < 40) setActive("contact"); if (innerHeight + scrollY >= document.body.scrollHeight - 4 && btns.length) setActive(btns[btns.length - 1].dataset.go); }, { passive: true });
 }
 function initShortcuts() {
   addEventListener("keydown", (e) => {
@@ -803,6 +829,7 @@ function initShortcuts() {
     else if (k === "c" && phone) copy(phone, "Number");
     else if (k === "l") copy(pageUrl, "Link");
     else if (k === "t") toggleTheme();
+    else if (k === "r") location.href = "resume.html";
   });
 }
 
@@ -820,7 +847,7 @@ document.addEventListener("click", (e) => {
   if (t.dataset.ask) return ask(t.dataset.ask);
   if (t.dataset.qr) return openQr(qrTargets.findIndex((q) => q.label === t.dataset.qr));
   if (t.dataset.q) { buzz(); return renderQr(+t.dataset.q); }
-  ({ save: saveContact, share, qr: () => openQr(0), copylink: () => copy(pageUrl, "Link"), download: downloadQr, request: () => ask("") })[t.dataset.act]?.();
+  ({ save: saveContact, share, qr: () => openQr(0), copylink: () => copy(pageUrl, "Link"), download: downloadQr, request: () => ask(""), reqresume: requestResume })[t.dataset.act]?.();
 });
 $("#themeBtn").addEventListener("click", toggleTheme);
 $("#openPalette").addEventListener("click", openPalette);
