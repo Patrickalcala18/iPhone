@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f7f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f0f0e" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Workspace">
@@ -22,8 +22,6 @@
 <script src="/app.js" defer></script>
 </head>
 <body>
-<div class="bg" aria-hidden="true"></div>
-
 <main id="v-boot" class="view center"><div class="spin" aria-label="Loading"></div></main>
 
 <main id="v-gate" class="view center" hidden>
@@ -53,8 +51,11 @@
     <header class="top">
       <div class="brand"><span class="mark" data-icon="briefcase"></span><div><b id="t-title">Home</b><small id="t-sub"></small></div></div>
       <div class="tools">
+        <button class="btn cmdbtn" type="button" data-act="cmdk" aria-label="Search and commands" data-icon="search"><span>Search or jump to…</span><kbd id="k-mod">⌘</kbd><kbd>K</kbd></button>
+        <button class="btn primary hdr-action" type="button" id="hdr-action" data-act="fab" hidden><span data-icon="plus"></span><b>Add</b><kbd>N</kbd></button>
         <button class="sync" type="button" id="sync-pill" data-act="sync-now"><i></i><span>Sync</span></button>
-        <button class="ib" type="button" data-act="lock" aria-label="Lock" title="Lock" data-icon="lock"></button>
+        <button class="ib cmdsearch" type="button" data-act="cmdk" aria-label="Search" data-icon="search"></button>
+        <button class="ib" type="button" data-act="lock" aria-label="Lock" title="Lock (L)" data-icon="lock"></button>
       </div>
     </header>
     <div class="wrap" id="page"></div>
@@ -67,6 +68,13 @@
 <div id="viewer" class="viewer" hidden><img alt="Attached photo"><button class="ib" type="button" data-act="close-viewer" aria-label="Close photo" data-icon="x"></button></div>
 <div id="print-root"></div>
 <input id="file-in" type="file" hidden>
+<div id="cmdk" class="cmdk" hidden><div class="scrim" data-act="cmdk-close"></div>
+  <div class="cmdk-box" role="dialog" aria-modal="true" aria-label="Search and commands">
+    <label class="cmdk-in"><span data-icon="search"></span><input id="cmdk-q" type="text" placeholder="Search invoices, clients, bills or type a command" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="cmdk-list"></label>
+    <div class="cmdk-list" id="cmdk-list" role="listbox"></div>
+    <div class="cmdk-foot"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>↵</kbd> open</span><span><kbd>esc</kbd> close</span><span class="cmdk-help"><kbd>?</kbd> shortcuts</span></div>
+  </div>
+</div>
 <div id="tip" class="viz-tip" role="tooltip" hidden></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <div class="shield" aria-hidden="true"><span data-icon="lock"></span></div>

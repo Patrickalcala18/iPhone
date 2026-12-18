@@ -84,7 +84,7 @@
     s.setAttribute('viewBox', '0 0 24 24');
     s.setAttribute('fill', 'none');
     s.setAttribute('stroke', 'currentColor');
-    s.setAttribute('stroke-width', '1.8');
+    s.setAttribute('stroke-width', '1.6');
     s.setAttribute('stroke-linecap', 'round');
     s.setAttribute('stroke-linejoin', 'round');
     s.setAttribute('aria-hidden', 'true');
@@ -93,6 +93,8 @@
     return s;
   }
   $$('[data-icon]').forEach(el => el.prepend(icon(el.dataset.icon)));
+  const MOD = /Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent) ? '⌘' : 'Ctrl ';
+  { const km = $('#k-mod'); if (km) km.textContent = MOD.trim(); }
 
   let toastT;
   function toast(msg) {
@@ -606,20 +608,21 @@
     $('#print-root').replaceChildren();
     clearTimeout(toastT);
     $('#toast').classList.remove('show');
+    closeCmdk();
     setSync('off');
     gate(S.meta ? 'unlock' : 'setup', msg);
   }
 
   /* ======================= shell + router ======================= */
   const VIEWS = {
-    home: { label: 'Home', icon: 'home' },
-    invoices: { label: 'Invoices', icon: 'invoice' },
-    money: { label: 'Money', icon: 'wallet' },
-    bills: { label: 'Bills', icon: 'bill' },
-    clients: { label: 'Clients', icon: 'family' },
-    vault: { label: 'Vault', icon: 'shield' },
-    settings: { label: 'Settings', icon: 'sliders' },
-    more: { label: 'More', icon: 'more' },
+    home: { label: 'Home', icon: 'home', key: 'H' },
+    invoices: { label: 'Invoices', icon: 'invoice', key: 'I' },
+    money: { label: 'Money', icon: 'wallet', key: 'M' },
+    bills: { label: 'Bills', icon: 'bill', key: 'B' },
+    clients: { label: 'Clients', icon: 'family', key: 'C' },
+    vault: { label: 'Vault', icon: 'shield', key: 'V' },
+    settings: { label: 'Settings', icon: 'sliders', key: 'S' },
+    more: { label: 'More', icon: 'more', key: 'O' },
   };
   const TABS = ['home', 'invoices', 'money', 'bills', 'more'];
   const SIDE = ['home', 'invoices', 'money', 'bills', 'clients', 'vault', 'settings'];
@@ -637,20 +640,27 @@
     hideTip();
     const v = S.view;
     const navActive = x => x === v || (x === 'more' && ['clients', 'vault', 'settings'].includes(v));
+    const navA = x => h('a', { class: 'nav' + (x === v ? ' on' : ''), href: '#/' + x, 'aria-current': x === v ? 'page' : null }, icon(VIEWS[x].icon), VIEWS[x].label, h('kbd', { text: 'G ' + VIEWS[x].key }));
     $('#side').replaceChildren(
-      h('div', { class: 'brand' }, h('span', { class: 'mark' }, icon('briefcase')), h('div', {}, h('b', { text: 'Workspace' }), h('small', { text: 'Private · encrypted' }))),
-      ...SIDE.map(x => h('a', { class: 'nav' + (x === v ? ' on' : ''), href: '#/' + x, 'aria-current': x === v ? 'page' : null }, icon(VIEWS[x].icon), VIEWS[x].label)),
+      h('div', { class: 'brand' }, h('span', { class: 'mark' }, icon('briefcase')), h('div', {}, h('b', { text: 'Workspace' }), h('small', { text: (S.doc.profile.business || S.doc.profile.name || 'Private') }))),
+      h('div', { class: 'sec', text: 'Work' }), ...['home', 'invoices', 'clients'].map(navA),
+      h('div', { class: 'sec', text: 'Money' }), ...['money', 'bills'].map(navA),
+      h('div', { class: 'sec', text: 'Private' }), ...['vault', 'settings'].map(navA),
       h('div', { class: 'grow' }),
-      h('button', { class: 'nav', type: 'button', 'data-act': 'lock' }, icon('lock'), 'Lock'),
-      h('div', { class: 'foot', id: 'side-sync', text: 'End-to-end encrypted' }));
+      h('button', { class: 'nav', type: 'button', 'data-act': 'cmdk' }, icon('search'), 'Search', h('kbd', { text: MOD + 'K' })),
+      h('button', { class: 'nav', type: 'button', 'data-act': 'keys' }, icon('key'), 'Shortcuts', h('kbd', { text: '?' })),
+      h('button', { class: 'nav', type: 'button', 'data-act': 'lock' }, icon('lock'), 'Lock', h('kbd', { text: 'L' })),
+      h('div', { class: 'foot', id: 'side-sync', text: 'AES-256 · end-to-end encrypted' }));
     $('#tabbar').replaceChildren(...TABS.map(x => h('a', { class: 'tab' + (navActive(x) ? ' on' : ''), href: '#/' + x, 'aria-current': navActive(x) ? 'page' : null }, icon(VIEWS[x].icon), VIEWS[x].label)));
     $('#t-title').textContent = VIEWS[v].label;
-    $('#t-sub').textContent = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+    $('#t-sub').textContent = new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
     const page = PAGES[v]();
     $('#page').replaceChildren(...[page].flat());
     const fab = FAB[v];
     $('#fab').hidden = !fab;
     if (fab) $('b', $('#fab')).textContent = fab;
+    $('#hdr-action').hidden = !fab;
+    if (fab) $('b', $('#hdr-action')).textContent = fab;
   }
   const FAB = { home: 'Add', invoices: 'New invoice', money: 'Add', bills: 'Add bill', clients: 'Add client', vault: 'Add' };
   function onFab() {
@@ -663,14 +673,14 @@
     else if (v === 'vault') openVaultPicker();
   }
   function quickAdd() {
-    const q = (ic, cls, title, sub, fn) => h('button', { class: 'qbtn', type: 'button', onclick: fn }, h('span', { class: 'ic ' + cls }, icon(ic)), h('span', {}, title, h('small', { text: sub })));
+    const q = (ic, cls, title, sub, fn, k) => h('button', { class: 'qbtn', type: 'button', onclick: fn }, h('span', { class: 'ic ' + cls }, icon(ic)), h('span', {}, title, h('small', { text: sub })), h('kbd', { text: k }));
     openSheet({
       title: 'Add',
       body: h('div', { class: 'quickgrid' },
-        q('out', 'c-out', 'Expense', 'Something you paid for', () => openTxnEditor(null, 'expense')),
-        q('in', 'c-in', 'Income', 'Money you received', () => openTxnEditor(null, 'income')),
-        q('invoice', 'c-inv', 'Invoice', 'Bill a client', () => openInvoiceEditor()),
-        q('bill', 'c-bill', 'Bill', 'A recurring payment to track', () => openBillEditor())),
+        q('out', 'c-out', 'Expense', 'Something you paid for', () => openTxnEditor(null, 'expense'), 'E'),
+        q('in', 'c-in', 'Income', 'Money you received', () => openTxnEditor(null, 'income'), 'R'),
+        q('invoice', 'c-inv', 'Invoice', 'Bill a client', () => openInvoiceEditor(), 'I'),
+        q('bill', 'c-bill', 'Bill', 'A recurring payment to track', () => openBillEditor(), 'B')),
     });
   }
 
@@ -839,11 +849,8 @@
     const invs = live('invoices');
     const unpaid = invs.filter(i => ['sent', 'overdue'].includes(invStatus(i)));
     const overdue = unpaid.filter(i => invStatus(i) === 'overdue');
-    const hr = new Date().getHours();
-    const first = (p.name || '').trim().split(/\s+/)[0];
     const out = [
-      h('div', { class: 'ph-head' }, h('div', {}, h('h2', { text: `${hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening'}${first ? ', ' + first : ''}` }),
-        h('p', { text: `Here's ${monthLabel(m)} so far.` }))),
+      h('div', { class: 'ph-head' }, h('div', {}, h('div', { class: 'eyebrow', text: `${monthLabel(m)} · month to date` }), h('h2', { text: 'Overview' }))),
     ];
     if (!p.name && !p.business) {
       out.push(panel(null, null, h('div', { class: 'hint-card' }, h('span', { class: 'ic c-inv' }, icon('briefcase')),
@@ -893,7 +900,11 @@
       const t = txnsIn(m);
       return { m, inc: sum(t.filter(x => x.type === 'income'), phpOf), exp: sum(t.filter(x => x.type === 'expense'), phpOf) };
     });
-    const max = Math.max(1, ...data.map(d => Math.max(d.inc, d.exp)));
+    const peak = Math.max(1000, ...data.map(d => Math.max(d.inc, d.exp)));
+    const mag = Math.pow(10, Math.floor(Math.log10(peak / 4)));
+    const step = [1, 2, 2.5, 5, 10].map(f => f * mag).find(x => x * 4 >= peak) || mag * 10;
+    const max = step * 4;
+    const short = n => n >= 1e6 ? '₱' + +(n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? '₱' + +(n / 1e3).toFixed(1) + 'k' : '₱' + n;
     const toggle = h('button', { class: 'textbtn', type: 'button', onclick: () => { S.chartTable = !S.chartTable; render(); } }, S.chartTable ? 'Show chart' : 'Show table');
     if (S.chartTable) {
       return panel('Income and expenses', toggle, h('table', { class: 'tbl' },
@@ -917,7 +928,9 @@
     });
     return panel('Income and expenses', toggle, h('div', { class: 'chart' },
       h('div', { class: 'legend' }, h('span', {}, h('i', { class: 'bar s1' }), 'Income'), h('span', {}, h('i', { class: 'bar s2' }), 'Expenses'), h('span', { text: 'Last 6 months, in pesos' })),
-      h('div', { class: 'bars' }, groups),
+      h('div', { class: 'plot' },
+        h('div', { class: 'gridy', 'aria-hidden': 'true' }, [4, 3, 2, 1, 0].map(i => { const g = h('div', {}, h('span', { text: short(step * i) })); g.style.top = ((4 - i) * 25) + '%'; return g; })),
+        h('div', { class: 'bars' }, groups)),
       h('div', { class: 'xlab', 'aria-hidden': 'true' }, data.map(d => h('span', { text: monthLabel(d.m, true) })))));
   }
 
@@ -1919,6 +1932,120 @@
       foot: [h('button', { class: 'btn', type: 'button', onclick: () => closeSheet() }, 'Cancel'), go_] });
   }
 
+  /* ======================= command palette + shortcuts ======================= */
+  const CMDK = { items: [], sel: 0 };
+  function cmdkCommands() {
+    const nav = Object.keys(VIEWS).filter(k => k !== 'more').map(k => ({ g: 'Go to', ic: VIEWS[k].icon, t: VIEWS[k].label, k: 'G ' + VIEWS[k].key, run: () => go(k) }));
+    const acts = [
+      { g: 'Create', ic: 'invoice', t: 'New invoice', k: 'I', run: () => openInvoiceEditor() },
+      { g: 'Create', ic: 'out', t: 'Add expense', k: 'E', run: () => openTxnEditor(null, 'expense') },
+      { g: 'Create', ic: 'in', t: 'Add income', k: 'R', run: () => openTxnEditor(null, 'income') },
+      { g: 'Create', ic: 'bill', t: 'Add bill', k: 'B', run: () => openBillEditor() },
+      { g: 'Create', ic: 'user', t: 'Add client', run: () => openClientEditor() },
+      { g: 'Create', ic: 'shield', t: 'Add to vault', run: () => { go('vault'); openVaultPicker(); } },
+      { g: 'Workspace', ic: 'refresh', t: 'Sync now', k: 'S', run: () => ACTIONS['sync-now']() },
+      { g: 'Workspace', ic: 'download', t: 'Download encrypted backup', run: () => exportBackup() },
+      { g: 'Workspace', ic: 'user', t: 'Edit business details', run: () => openProfileEditor() },
+      { g: 'Workspace', ic: 'key', t: 'Keyboard shortcuts', k: '?', run: () => showKeys() },
+      { g: 'Workspace', ic: 'lock', t: 'Lock', k: 'L', run: () => lock() },
+    ];
+    return [...acts, ...nav];
+  }
+  function cmdkRecords(q) {
+    const hit = (...xs) => xs.filter(Boolean).join(' ').toLowerCase().includes(q);
+    const out = [];
+    live('invoices').forEach(inv => { if (hit(inv.number, clientName(inv))) out.push({ g: 'Invoices', ic: 'invoice', t: clientName(inv), sub: inv.number, k: money(invTotals(inv).total, inv.currency), run: () => { go('invoices'); openInvoice(inv.id); } }); });
+    live('clients').forEach(c => { if (hit(c.name, c.email, c.company)) out.push({ g: 'Clients', ic: 'user', t: c.name || 'Client', sub: c.email || '', run: () => { go('clients'); openClient(c.id); } }); });
+    live('bills').forEach(b => { if (hit(b.name, b.category)) out.push({ g: 'Bills', ic: 'bill', t: b.name, sub: b.category || '', k: money(b.amount, b.currency), run: () => { go('bills'); openBillEditor(b.id); } }); });
+    live('txns').sort((a, b) => (b.date > a.date ? 1 : -1)).forEach(t => { if (hit(t.note, t.category, t.account)) out.push({ g: 'Money', ic: t.type === 'income' ? 'in' : 'out', t: t.note || t.category || 'Entry', sub: fmtDS(t.date), k: (t.type === 'income' ? '+' : '−') + money(t.amount, t.currency), run: () => { go('money'); openTxnEditor(t.id); } }); });
+    live('vault').forEach(it => { if (hit(it.title)) out.push({ g: 'Vault', ic: 'shield', t: it.title || 'Untitled', run: () => { go('vault'); openVaultItem(it.id); } }); });
+    return out.slice(0, 40);
+  }
+  function cmdkPaint() {
+    const raw = $('#cmdk-q').value.trim();
+    const q = raw.toLowerCase();
+    const cmds = cmdkCommands().filter(c => !q || c.t.toLowerCase().includes(q) || c.g.toLowerCase().startsWith(q));
+    CMDK.items = q ? [...cmdkRecords(q), ...cmds] : cmds;
+    CMDK.sel = Math.min(CMDK.sel, Math.max(0, CMDK.items.length - 1));
+    const list = $('#cmdk-list');
+    if (!CMDK.items.length) { list.replaceChildren(h('div', { class: 'cmdk-empty', text: `No results for “${raw}”` })); return; }
+    const els = []; let last = '';
+    CMDK.items.forEach((c, i) => {
+      if (c.g !== last) { els.push(h('div', { class: 'cmdk-g', text: c.g })); last = c.g; }
+      els.push(h('button', { class: 'cmdk-i', type: 'button', role: 'option', id: 'ck-' + i, 'aria-selected': String(i === CMDK.sel),
+        onclick: () => cmdkRun(i), onpointermove: () => { if (CMDK.sel !== i) { CMDK.sel = i; cmdkMark(); } } },
+        icon(c.ic), h('span', {}, c.t, c.sub ? h('small', { text: c.sub }) : null), c.k ? h('em', { text: c.k }) : null));
+    });
+    list.replaceChildren(...els);
+    $('#cmdk-q').setAttribute('aria-activedescendant', 'ck-' + CMDK.sel);
+  }
+  function cmdkMark() {
+    $$('.cmdk-i').forEach(b => b.setAttribute('aria-selected', String(b.id === 'ck-' + CMDK.sel)));
+    const el = $('#ck-' + CMDK.sel);
+    if (el) el.scrollIntoView({ block: 'nearest' });
+    $('#cmdk-q').setAttribute('aria-activedescendant', 'ck-' + CMDK.sel);
+  }
+  function cmdkRun(i) { const c = CMDK.items[i]; if (!c) return; closeCmdk(); closeSheet(true); c.run(); }
+  function openCmdk() {
+    if (!unlocked()) return;
+    hideTip();
+    $('#cmdk').hidden = false;
+    document.body.classList.add('noscroll');
+    $('#cmdk-q').value = ''; CMDK.sel = 0; cmdkPaint();
+    $('#cmdk-q').focus();
+  }
+  function closeCmdk() {
+    if ($('#cmdk').hidden) return;
+    $('#cmdk').hidden = true;
+    if ($('#sheet').hidden) document.body.classList.remove('noscroll');
+  }
+  $('#cmdk-q').addEventListener('input', () => { CMDK.sel = 0; cmdkPaint(); });
+  $('#cmdk-q').addEventListener('keydown', e => {
+    const n = Math.max(1, CMDK.items.length);
+    if (e.key === 'ArrowDown') { e.preventDefault(); CMDK.sel = (CMDK.sel + 1) % n; cmdkMark(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); CMDK.sel = (CMDK.sel - 1 + n) % n; cmdkMark(); }
+    else if (e.key === 'Enter') { e.preventDefault(); cmdkRun(CMDK.sel); }
+  });
+  function showKeys() {
+    const k = (...ks) => h('span', {}, ks.map(x => h('kbd', { text: x })));
+    const r = (label, ...ks) => h('div', {}, h('span', { text: label }), k(...ks));
+    openSheet({ title: 'Keyboard shortcuts', body: h('div', { class: 'stack' },
+      h('div', { class: 'sec', text: 'General' }),
+      h('div', { class: 'keys' }, r('Search and commands', MOD.trim(), 'K'), r('Search', '/'), r('Add on this page', 'N'), r('Sync now', 'S'), r('Lock', 'L'), r('This list', '?')),
+      h('div', { class: 'sec', text: 'Create' }),
+      h('div', { class: 'keys' }, r('New invoice', 'I'), r('Add expense', 'E'), r('Add income', 'R'), r('Add bill', 'B')),
+      h('div', { class: 'sec', text: 'Go to' }),
+      h('div', { class: 'keys' }, ...Object.keys(VIEWS).filter(x => x !== 'more').map(x => r(VIEWS[x].label, 'G', VIEWS[x].key)))) });
+  }
+  let gPending = 0;
+  document.addEventListener('keydown', e => {
+    if (!unlocked()) return;
+    if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === 'k') { e.preventDefault(); if ($('#cmdk').hidden) openCmdk(); else closeCmdk(); return; }
+    if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+    const t = e.target;
+    if (t && t.closest && t.closest('input, textarea, select, [contenteditable]')) return;
+    if (!$('#cmdk').hidden || !$('#viewer').hidden) return;
+    const key = e.key.length === 1 ? e.key.toUpperCase() : e.key;
+    if (gPending && Date.now() - gPending < 1200) {
+      gPending = 0;
+      const v = Object.keys(VIEWS).find(x => VIEWS[x].key === key && x !== 'more');
+      if (v) { e.preventDefault(); closeSheet(true); go(v); }
+      return;
+    }
+    gPending = 0;
+    const map = {
+      '/': openCmdk, '?': showKeys, G: () => { gPending = Date.now(); },
+      N: () => { if (FAB[S.view]) onFab(); }, I: () => openInvoiceEditor(), E: () => openTxnEditor(null, 'expense'),
+      R: () => openTxnEditor(null, 'income'), B: () => openBillEditor(), L: () => lock(), S: () => ACTIONS['sync-now'](),
+    };
+    if (!$('#sheet').hidden) {
+      // inside the quick-add sheet, its letters pick an option; otherwise letters do nothing while a sheet is open
+      if ($('#sheet .quickgrid') && 'ERIB'.includes(key) && key.length === 1) { e.preventDefault(); closeSheet(true); map[key](); }
+      return;
+    }
+    if (map[key]) { e.preventDefault(); map[key](); }
+  });
+
   /* ======================= global events ======================= */
   const ACTIONS = {
     lock: () => lock(),
@@ -1928,6 +2055,9 @@
     'sync-now': () => { if (unlocked()) { sync().then(() => toast(syncText().split('.')[0])); } },
     'restore-backup': () => restoreBackup(),
     'forget-device': () => forgetDevice(),
+    cmdk: () => openCmdk(),
+    'cmdk-close': () => closeCmdk(),
+    keys: () => showKeys(),
   };
   document.addEventListener('click', e => {
     const el = e.target.closest('[data-act]');
@@ -1936,7 +2066,8 @@
   });
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
-    if (!$('#viewer').hidden) closeViewer();
+    if (!$('#cmdk').hidden) closeCmdk();
+    else if (!$('#viewer').hidden) closeViewer();
     else if (!$('#sheet').hidden) closeSheet();
   });
 
