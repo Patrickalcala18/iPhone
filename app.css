@@ -501,6 +501,10 @@ button.row:hover { background: var(--surface-2); }
 .in[type=date] { min-width: 0; display: block; }
 .ph-head .seg { flex: 1 1 260px; max-width: 420px; }
 .seg.big button { height: 38px; font-size: 14px; }
+.terms-in { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 8px; align-items: stretch; }
+.terms-in input { text-align: right; font-variant-numeric: tabular-nums; }
+.terms-in .seg button { height: 100%; min-height: 34px; }
+.btn[aria-busy="true"] { opacity: .6; cursor: progress; }
 .amount { font-size: 26px !important; height: 54px !important; font-weight: 600; letter-spacing: -.02em; }
 .money-in { display: grid; grid-template-columns: 1fr 96px; gap: 8px; }
 .lines { display: grid; gap: 6px; }

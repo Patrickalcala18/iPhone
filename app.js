@@ -248,7 +248,7 @@
   };
   const unlocked = () => !!(S.dk && S.doc);
   const COLS = ['clients', 'invoices', 'txns', 'bills', 'vault'];
-  const PROFILE_DEF = { name: '', business: '', email: '', phone: '', address: '', tin: '', payTo: '', terms: 'Thank you for your business.', currency: 'USD', prefix: 'INV', dueDays: 15 };
+  const PROFILE_DEF = { name: '', business: '', email: '', phone: '', address: '', tin: '', payTo: '', terms: 'Thank you for your business.', currency: 'USD', prefix: 'INV', dueDays: 5, dueBiz: true };
   const SETTINGS_DEF = { accounts: ['GCash', 'Maya', 'BPI', 'UnionBank', 'CIMB', 'Landbank', 'Wise', 'Cash'], taxRate: 8, taxExempt: false, autolock: 5 };
   const EXP_CATS = ['Food', 'Groceries', 'Transport', 'Bills & utilities', 'Internet & load', 'Rent', 'Health', 'Family', 'Education', 'Shopping', 'Subscriptions', 'Work tools', 'Fees & taxes', 'Travel', 'Entertainment', 'Other'];
   const INC_CATS = ['Client payment', 'Salary', 'Side project', 'Refund', 'Gift', 'Interest', 'Other'];
@@ -256,7 +256,9 @@
   function normalizeDoc(d) {
     const o = d && typeof d === 'object' ? d : {};
     o.v = 1;
-    o.profile = { ...PROFILE_DEF, updated: 0, ...(o.profile || {}) };
+    const rawP = o.profile && typeof o.profile === 'object' ? o.profile : {};
+    if (!('dueBiz' in rawP)) { rawP.dueDays = 5; rawP.dueBiz = true; } // payment terms: 5 business days
+    o.profile = { ...PROFILE_DEF, updated: 0, ...rawP };
     o.settings = { ...SETTINGS_DEF, updated: 0, ...(o.settings || {}) };
     if (!Array.isArray(o.settings.accounts)) o.settings.accounts = SETTINGS_DEF.accounts.slice();
     for (const c of COLS) o[c] = Array.isArray(o[c]) ? o[c].filter(x => x && typeof x.id === 'string') : [];
@@ -989,6 +991,33 @@
     ];
   };
 
+
+  /* payment terms */
+  function addBizDays(ds, n) {
+    const d = parseD(ds);
+    let left = Math.max(0, Math.round(+n || 0));
+    while (left > 0) { d.setDate(d.getDate() + 1); const w = d.getDay(); if (w !== 0 && w !== 6) left--; }
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  }
+  const dueFrom = (issued, days, biz) => (biz ? addBizDays(issued, days) : addDays(issued, Math.round(+days || 0)));
+  const termsText = (days, biz) => { const n = Math.round(+days); return n > 0 ? `${n} ${biz ? 'business ' : ''}day${n === 1 ? '' : 's'}` : n === 0 && days !== '' && days != null ? 'Due on receipt' : ''; };
+  function termsInput(days, biz, onChange) {
+    const n = inp({ type: 'number', inputmode: 'numeric', min: '0', max: '365', step: '1', value: String(days ?? ''), 'aria-label': 'Number of days' });
+    const kind = seg([['biz', 'Business days'], ['cal', 'Calendar days']], biz ? 'biz' : 'cal', () => onChange && onChange());
+    n.addEventListener('input', () => onChange && onChange());
+    const el = h('div', { class: 'terms-in' }, n, kind);
+    el.read = () => ({ days: n.value === '' ? '' : Math.max(0, Math.min(365, Math.round(+n.value))), biz: kind.value === 'biz' });
+    return el;
+  }
+  /* "Label: value" lines of payment details; URLs become links */
+  function payLines(text) {
+    return String(text || '').split('\n').map(x => x.trim()).filter(Boolean).map(x => {
+      const m = /^([^:]{1,40}):\s*(.+)$/.exec(x);
+      const isLabel = m && !/^https?$/i.test(m[1]);
+      const value = isLabel ? m[2] : x;
+      return { label: isLabel ? m[1] : '', value, url: /^https?:\/\/\S+$/i.test(value) ? value : null };
+    });
+  }
   function invDoc(inv) {
     const p = S.doc.profile;
     const t = invTotals(inv);
@@ -998,13 +1027,11 @@
     const line = (label, value, link) => value ? h('div', {}, label ? label + ': ' : '', link ? h('a', { href: link, text: value }) : value) : null;
     const mailto = v => /^[^\s@]+@[^\s@]+$/.test(v) ? 'mailto:' + v : null;
     // "Label: value" lines of the payment details become a two-column list; links stay clickable in the PDF
-    const payRows = String(inv.payTo || '').split('\n').map(s => s.trim()).filter(Boolean).map(s => {
-      const m = /^([^:]{1,40}):\s*(.+)$/.exec(s);
-      const v = m ? m[2] : s;
-      const url = /^https?:\/\/\S+$/i.test(v) ? v : null;
-      const val = url ? h('a', { href: url, text: v.replace(/^https?:\/\//, '') }) : h('span', { text: v });
-      return m && !/^https?$/i.test(m[1]) ? [h('dt', { text: m[1] }), h('dd', {}, val)] : [h('dd', { class: 'full' }, val)];
+    const payRows = payLines(inv.payTo).map(({ label, value, url }) => {
+      const val = url ? h('a', { href: url, text: value.replace(/^https?:\/\//, '') }) : h('span', { text: value });
+      return label ? [h('dt', { text: label }), h('dd', {}, val)] : [h('dd', { class: 'full' }, val)];
     });
+    const terms = termsText(inv.termsDays, inv.termsBiz);
     const fromName = p.business || p.name || 'Your name';
     return h('article', { class: 'invdoc' },
       h('header', { class: 'ih' },
@@ -1027,6 +1054,7 @@
         h('dl', { class: 'kv' },
           h('dt', { text: 'Invoice Number' }), h('dd', { text: inv.number }),
           h('dt', { text: 'Date' }), h('dd', { text: fmtD(inv.issued) }),
+          terms ? [h('dt', { text: 'Terms' }), h('dd', { text: terms })] : null,
           inv.due && inv.due !== inv.issued ? [h('dt', { text: 'Due Date' }), h('dd', { text: fmtD(inv.due) })] : null,
           st === 'paid' && inv.paidAt ? [h('dt', { text: 'Paid On' }), h('dd', { text: fmtD(inv.paidAt) })] : null)),
       h('table', { class: 'items' },
@@ -1042,18 +1070,46 @@
       payRows.length ? h('section', { class: 'pay' }, h('div', { class: 'lbl', text: 'Payment Method' }), h('dl', {}, payRows)) : null,
       inv.notes ? h('footer', { class: 'foot', text: inv.notes }) : null);
   }
-  function printInvoice(inv) {
-    $('#print-root').replaceChildren(invDoc(inv));
-    const oldTitle = document.title;
-    document.title = `${inv.number} ${clientName(inv)}`.replace(/[\\/:*?"<>|]/g, '');
-    document.body.classList.add('printing');
-    const done = () => { document.body.classList.remove('printing'); document.title = oldTitle; removeEventListener('afterprint', done); };
-    addEventListener('afterprint', done);
-    setTimeout(() => window.print(), 50);
+  function invoiceModel(inv) {
+    const p = S.doc.profile, c = inv.client || {}, st = invStatus(inv), t = invTotals(inv), cur = inv.currency;
+    const mail = v => (/^[^\s@]+@[^\s@]+$/.test(v || '') ? 'mailto:' + v : null);
+    const terms = termsText(inv.termsDays, inv.termsBiz);
+    const totals = [];
+    if (t.disc || t.tax) totals.push(['Subtotal', money(t.sub, cur)]);
+    if (t.disc) totals.push(['Discount', '−' + money(t.disc, cur)]);
+    if (t.tax) totals.push([`Tax (${num(inv.taxRate)}%)`, money(t.tax, cur)]);
+    totals.push(['Total', money(t.total, cur), 'total']);
+    if (st === 'paid') totals.push(['Balance Due', money(0, cur), 'ok']);
+    return {
+      title: 'Invoice', stamp: st === 'paid' ? 'PAID' : st === 'void' ? 'VOID' : null,
+      from: { name: p.business || p.name || 'Your name', sub: p.business && p.name ? p.name : '',
+        lines: [p.address ? ['', p.address] : null, p.phone ? ['Phone', p.phone] : null, p.email ? ['Email', p.email, mail(p.email)] : null, p.tin ? ['TIN', p.tin] : null].filter(Boolean) },
+      billTo: { lines: [c.contact ? ['', c.contact] : null, ['', c.name || '—'], c.address ? ['', c.address] : null, c.email ? ['Email', c.email, mail(c.email)] : null].filter(Boolean) },
+      meta: [['Invoice Number', inv.number], ['Date', fmtD(inv.issued)], terms ? ['Terms', terms] : null,
+        inv.due && inv.due !== inv.issued ? ['Due Date', fmtD(inv.due)] : null, st === 'paid' && inv.paidAt ? ['Paid On', fmtD(inv.paidAt)] : null].filter(Boolean),
+      rows: (inv.items || []).map(it => [it.desc || '', String(num(it.qty)), money(it.rate, cur), money(num(it.qty) * num(it.rate), cur)]),
+      totals,
+      pay: payLines(inv.payTo).map(x => [x.label, x.value, x.url]),
+      notes: inv.notes || '',
+      docTitle: `Invoice ${inv.number}`, author: p.name || p.business || '',
+      fileName: CleanPDF.safeName(`Invoice ${inv.number} - ${clientName(inv)}`) + '.pdf',
+    };
+  }
+  async function downloadInvoicePdf(inv, btn) {
+    if (!window.CleanPDF) { toast('PDF tool not loaded. Check your connection.'); return; }
+    try {
+      if (btn) { btn.disabled = true; btn.setAttribute('aria-busy', 'true'); }
+      if (!CleanPDF.isReady()) await CleanPDF.ready();
+      const m = invoiceModel(inv);
+      const r = await CleanPDF.deliver(CleanPDF.invoice(m), m.fileName);
+      if (r === 'downloaded') toast('PDF downloaded');
+    } catch { toast('Could not make the PDF. Try again.'); }
+    finally { if (btn) { btn.disabled = false; btn.removeAttribute('aria-busy'); } }
   }
   function openInvoice(id) {
     const inv = byId('invoices', id);
     if (!inv) return;
+    if (window.CleanPDF) CleanPDF.ready().catch(() => {});
     const st = invStatus(inv);
     const [tone, label] = INV_BADGE[st];
     const tool = (ic, text, fn, cls) => h('button', { class: 'btn ' + (cls || ''), type: 'button', onclick: fn }, icon(ic), text);
@@ -1066,7 +1122,7 @@
       body: h('div', { class: 'stack' },
         h('div', { class: 'chipset' }, h('span', { class: 'badge ' + tone, text: label }),
           h('span', { class: 'muted', text: `${clientName(inv)} · ${money(invTotals(inv).total, inv.currency)}` })),
-        h('div', { class: 'adds' }, tool('printer', 'PDF', () => printInvoice(inv)), tool('copy', 'Duplicate', () => openInvoiceEditor(null, inv.id)), tool('edit', 'Edit', () => openInvoiceEditor(inv.id))),
+        h('div', { class: 'adds' }, tool('download', 'PDF', e => downloadInvoicePdf(inv, e.currentTarget)), tool('copy', 'Duplicate', () => openInvoiceEditor(null, inv.id)), tool('edit', 'Edit', () => openInvoiceEditor(inv.id))),
         invDoc(inv)),
       foot: [h('button', { class: 'btn ghost-danger shrink', type: 'button', 'aria-label': 'Delete invoice', onclick: () => confirmSheet('Delete this invoice?', `${inv.number} will be deleted.${inv.txnId ? ' Its payment stays in your income.' : ''}`, 'Delete', async () => { remove('invoices', id); if (await commit('Invoice deleted')) closeSheet(); }, () => openInvoice(id)) }, icon('trash')), primary],
     });
@@ -1118,7 +1174,9 @@
     const isNew = !id;
     const inv = src ? clone(src) : { items: [{ desc: '', qty: 1, rate: '' }], currency: p.currency || 'USD', discount: '', taxRate: '', notes: p.terms || '', payTo: p.payTo || '' };
     if (isNew) {
-      Object.assign(inv, { id: uid(), number: nextInvoiceNo(), issued: today(), due: addDays(today(), +p.dueDays || 15), status: 'draft', paidAt: '', txnId: '', sentAt: '', created: Date.now() });
+      Object.assign(inv, { id: uid(), number: nextInvoiceNo(), issued: today(), status: 'draft', paidAt: '', txnId: '', sentAt: '', created: Date.now() });
+      if (!dupFrom || inv.termsDays == null || inv.termsDays === '') { inv.termsDays = p.dueDays ?? 5; inv.termsBiz = p.dueBiz !== false; }
+      inv.due = dueFrom(inv.issued, inv.termsDays, inv.termsBiz);
       if (dupFrom) inv.items = inv.items.map(x => ({ ...x }));
     }
     const clients = live('clients').sort((a, b) => a.name.localeCompare(b.name));
@@ -1130,6 +1188,8 @@
     const number = inp({ value: inv.number, maxlength: '40' });
     const issued = inp({ type: 'date', value: inv.issued });
     const due = inp({ type: 'date', value: inv.due });
+    const termsEl = termsInput(inv.termsDays ?? '', inv.termsBiz !== false, () => { const r = termsEl.read(); if (r.days !== '' && isDate(issued.value)) due.value = dueFrom(issued.value, r.days, r.biz); });
+    issued.addEventListener('change', () => { const r = termsEl.read(); if (r.days !== '' && isDate(issued.value)) due.value = dueFrom(issued.value, r.days, r.biz); });
     const cur = sel(CURRENCIES, inv.currency);
     const lines = h('div', { class: 'lines' });
     const disc = amountInput(inv.discount);
@@ -1143,6 +1203,7 @@
       ...inv, number: number.value.trim() || inv.number, issued: issued.value, due: due.value, currency: cur.value,
       items: $$('.line', lines).map(l => l.read()).filter(x => x.desc || num(x.rate)),
       discount: num(disc.value) || '', taxRate: num(tax.value) || '', notes: notes.value.trim(), payTo: payTo.value.trim(),
+      termsDays: termsEl.read().days, termsBiz: termsEl.read().biz,
     });
     const paintTotals = () => {
       const t = invTotals(read());
@@ -1201,14 +1262,13 @@
       upsert('invoices', next);
       if (await commit(isNew ? 'Invoice saved as draft' : 'Invoice saved')) openInvoice(next.id);
     });
-    const net = n => h('button', { class: 'chip', type: 'button', onclick: () => { due.value = addDays(issued.value || today(), n); } }, `${n} days`);
     openSheet({
       title: isNew ? (dupFrom ? 'Duplicate invoice' : 'New invoice') : 'Edit invoice',
       body: h('div', { class: 'form' },
         lab('Client', clientSel), newBox,
         h('div', { class: 'grid2' }, lab('Invoice no.', number), lab('Currency', cur)),
+        grp('Payment terms', termsEl, 'Sets the due date from the issue date. Weekends are skipped for business days.'),
         h('div', { class: 'grid2' }, lab('Issue date', issued), lab('Due date', due)),
-        h('div', { class: 'chipset' }, net(7), net(15), net(30)),
         grp('Items', h('div', {}, lines, h('div', { class: 'adds' }, h('button', { class: 'btn', type: 'button', onclick: () => addLine({ qty: 1 }).focus() }, icon('plus'), 'Add line'))), 'Quantity can be hours, days or 1 for a fixed fee.'),
         h('div', { class: 'grid2' }, lab('Discount (amount)', disc), lab('Tax (%)', tax)),
         totals,
@@ -1796,10 +1856,11 @@
     const f = {};
     const field = (k, label, props, hint) => { f[k] = props.rows ? h('textarea', { class: 'in', maxlength: '1000', ...props }) : inp({ value: p[k] || '', maxlength: '160', ...props }); if (props.rows) f[k].value = p[k] || ''; return lab(label, f[k], hint); };
     const cur = sel(CURRENCIES, p.currency || 'USD');
-    const due = sel([['7', '7 days'], ['15', '15 days'], ['30', '30 days'], ['45', '45 days']], String(p.dueDays || 15));
+    const due = termsInput(p.dueDays ?? 5, p.dueBiz !== false);
     const save = h('button', { class: 'btn primary', type: 'button' }, 'Save');
     save.addEventListener('click', async () => {
-      const next = { ...p, updated: Date.now(), currency: cur.value, dueDays: +due.value };
+      const tr = due.read();
+      const next = { ...p, updated: Date.now(), currency: cur.value, dueDays: tr.days === '' ? 5 : tr.days, dueBiz: tr.biz };
       for (const [k, el] of Object.entries(f)) next[k] = el.value.trim();
       if (!next.prefix) next.prefix = 'INV';
       S.doc.profile = next;
@@ -1817,7 +1878,8 @@
         field('tin', 'TIN', { placeholder: 'Optional' }),
         field('payTo', 'Payment details', { rows: '4', placeholder: 'For example: Wise account, bank name, account name and number' }, 'Added to every new invoice.'),
         field('terms', 'Default invoice note', { rows: '2' }),
-        h('div', { class: 'grid2' }, lab('Default currency', cur), lab('Payment due in', due)),
+        lab('Default currency', cur),
+        grp('Payment terms', due, 'Used for new invoices. You can change it on any invoice.'),
         field('prefix', 'Invoice number prefix', { placeholder: 'INV', maxlength: '12' }, `Next number: ${nextInvoiceNo()}`)),
       foot: [h('button', { class: 'btn', type: 'button', onclick: () => closeSheet() }, 'Cancel'), save],
     });
@@ -1959,7 +2021,9 @@
       for (const i of fresh) {
         const client = byId('clients', clientIds[i.client]) || {};
         const inv = {
-          id: uid(), number: String(i.number), issued: i.issued, due: isDate(i.due) ? i.due : i.issued, currency: i.currency || 'PHP',
+          id: uid(), number: String(i.number), issued: i.issued, currency: i.currency || 'PHP',
+          termsDays: i.termsDays ?? '', termsBiz: i.termsBiz !== false,
+          due: isDate(i.due) ? i.due : i.termsDays !== undefined ? dueFrom(i.issued, i.termsDays, i.termsBiz !== false) : i.issued,
           items: i.items.map(x => ({ desc: String(x.desc || ''), qty: num(x.qty) || 1, rate: round2(num(x.rate)) })),
           discount: num(i.discount) || '', taxRate: num(i.taxRate) || '', notes: String(i.notes || ''), payTo: String(i.payTo || ''),
           clientId: client.id || '', client: { name: client.name || '', contact: client.contact || '', email: client.email || '', address: client.address || '' },

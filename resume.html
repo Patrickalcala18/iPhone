@@ -169,7 +169,8 @@
   [hidden] { display: none !important; }
 
   @media print {
-    @page { margin: 14mm; }
+    @page { margin: 0; }
+    body { padding: 14mm !important; }
     html, body { background: #fff !important; color: #000 !important; }
     .topbar, .gate, .note, #toast, .chev, .link { display: none !important; }
     .resume { padding: 0; }
@@ -214,6 +215,7 @@
   <section class="resume shell" id="resume" hidden></section>
 </main>
 <div id="toast" role="status" aria-live="polite"></div>
+<script src="pdf.js" defer></script>
 
 <script>
 const $ = (s, r = document) => r.querySelector(s);
@@ -330,6 +332,36 @@ const months = (a, b) => (b ? idx(b) : nowIdx()) - idx(a) + 1;
 const dur = (n) => { const y = Math.floor(n / 12), m = n % 12; return [y && `${y} yr${y > 1 ? "s" : ""}`, m && `${m} mo${m > 1 ? "s" : ""}`].filter(Boolean).join(" ") || "1 mo"; };
 const initials = (n) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("");
 
+/* Clean PDF: drawn directly, so no browser header, footer, date or address appears on the page. */
+function photoJpeg() {
+  const img = $("#resume img.mono");
+  if (!img || !img.complete || !img.naturalWidth) return null;
+  try {
+    const n = 360, c = document.createElement("canvas"); c.width = c.height = n;
+    const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, n, n);
+    const s = Math.min(img.naturalWidth, img.naturalHeight);
+    g.drawImage(img, (img.naturalWidth - s) / 2, (img.naturalHeight - s) / 2, s, s, 0, 0, n, n);
+    return c.toDataURL("image/jpeg", 0.9);
+  } catch { return null; }
+}
+async function savePdf(r, btn) {
+  if (!window.CleanPDF) { document.querySelectorAll(".job").forEach((j) => j.classList.add("open")); setTimeout(print, 50); return; }
+  btn.disabled = true; btn.setAttribute("aria-busy", "true");
+  try {
+    await CleanPDF.ready();
+    const m = {
+      name: r.name, headline: r.headline || "", photo: photoJpeg(), docTitle: `${r.name} - Résumé`,
+      contacts: [r.email ? [r.email, "mailto:" + r.email] : null, r.phone ? [r.phone, null] : null, r.location ? [r.location, null] : null].filter(Boolean),
+      objective: r.objective || "",
+      experience: (r.experience || []).map((j) => ({ role: j.role, org: j.company + (j.meta ? " · " + j.meta : ""), when: `${fmt(j.start)} – ${fmt(j.end)}`, dur: dur(months(j.start, j.end)), bullets: j.bullets || [] })),
+      education: (r.education || []).map((e) => ({ title: e.degree, org: e.school + (e.note ? " · " + e.note : ""), when: `${fmt(e.start)} – ${fmt(e.end)}` })),
+      skills: Object.entries(r.skills || {}),
+    };
+    await CleanPDF.deliver(CleanPDF.resume(m), CleanPDF.safeName(`${r.name} - Resume`) + ".pdf");
+  } catch { toast("Couldn't make the PDF. Try again."); }
+  finally { btn.disabled = false; btn.removeAttribute("aria-busy"); }
+}
+
 function render(r) {
   document.title = `${r.name} · Résumé`;
   const exp = r.experience || [];
@@ -372,7 +404,8 @@ function render(r) {
 
   const el = $("#resume"); el.innerHTML = h; el.hidden = false; $("#gate").hidden = true;
   $("#barActions").innerHTML = `<span style="display:inline-flex;gap:8px"><button class="btn" id="printBtn">${I.print}<span class="lbl">Save as PDF</span></button><button class="btn" id="lockBtn">${I.lock}<span class="lbl">Lock</span></button></span>`;
-  $("#printBtn").addEventListener("click", () => { $$(".job").forEach((j) => j.classList.add("open")); setTimeout(print, 50); });
+  $("#printBtn").addEventListener("click", (e) => savePdf(r, e.currentTarget));
+  if (window.CleanPDF) CleanPDF.ready().catch(() => {});
   $("#lockBtn").addEventListener("click", lock);
   el.querySelectorAll(".jobbtn").forEach((b) => b.addEventListener("click", () => {
     const j = b.parentElement; const open = j.classList.toggle("open"); b.setAttribute("aria-expanded", open);
