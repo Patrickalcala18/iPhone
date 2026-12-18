@@ -1000,7 +1000,6 @@
     return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   }
   const dueFrom = (issued, days, biz) => (biz ? addBizDays(issued, days) : addDays(issued, Math.round(+days || 0)));
-  const termsText = (days, biz) => { const n = Math.round(+days); return n > 0 ? `${n} ${biz ? 'business ' : ''}day${n === 1 ? '' : 's'}` : n === 0 && days !== '' && days != null ? 'Due on receipt' : ''; };
   function termsInput(days, biz, onChange) {
     const n = inp({ type: 'number', inputmode: 'numeric', min: '0', max: '365', step: '1', value: String(days ?? ''), 'aria-label': 'Number of days' });
     const kind = seg([['biz', 'Business days'], ['cal', 'Calendar days']], biz ? 'biz' : 'cal', () => onChange && onChange());
@@ -1031,7 +1030,6 @@
       const val = url ? h('a', { href: url, text: value.replace(/^https?:\/\//, '') }) : h('span', { text: value });
       return label ? [h('dt', { text: label }), h('dd', {}, val)] : [h('dd', { class: 'full' }, val)];
     });
-    const terms = termsText(inv.termsDays, inv.termsBiz);
     const fromName = p.business || p.name || 'Your name';
     return h('article', { class: 'invdoc' },
       h('header', { class: 'ih' },
@@ -1054,7 +1052,6 @@
         h('dl', { class: 'kv' },
           h('dt', { text: 'Invoice Number' }), h('dd', { text: inv.number }),
           h('dt', { text: 'Date' }), h('dd', { text: fmtD(inv.issued) }),
-          terms ? [h('dt', { text: 'Terms' }), h('dd', { text: terms })] : null,
           inv.due && inv.due !== inv.issued ? [h('dt', { text: 'Due Date' }), h('dd', { text: fmtD(inv.due) })] : null,
           st === 'paid' && inv.paidAt ? [h('dt', { text: 'Paid On' }), h('dd', { text: fmtD(inv.paidAt) })] : null)),
       h('table', { class: 'items' },
@@ -1073,7 +1070,6 @@
   function invoiceModel(inv) {
     const p = S.doc.profile, c = inv.client || {}, st = invStatus(inv), t = invTotals(inv), cur = inv.currency;
     const mail = v => (/^[^\s@]+@[^\s@]+$/.test(v || '') ? 'mailto:' + v : null);
-    const terms = termsText(inv.termsDays, inv.termsBiz);
     const totals = [];
     if (t.disc || t.tax) totals.push(['Subtotal', money(t.sub, cur)]);
     if (t.disc) totals.push(['Discount', '−' + money(t.disc, cur)]);
@@ -1085,7 +1081,7 @@
       from: { name: p.business || p.name || 'Your name', sub: p.business && p.name ? p.name : '',
         lines: [p.address ? ['', p.address] : null, p.phone ? ['Phone', p.phone] : null, p.email ? ['Email', p.email, mail(p.email)] : null, p.tin ? ['TIN', p.tin] : null].filter(Boolean) },
       billTo: { lines: [c.contact ? ['', c.contact] : null, ['', c.name || '—'], c.address ? ['', c.address] : null, c.email ? ['Email', c.email, mail(c.email)] : null].filter(Boolean) },
-      meta: [['Invoice Number', inv.number], ['Date', fmtD(inv.issued)], terms ? ['Terms', terms] : null,
+      meta: [['Invoice Number', inv.number], ['Date', fmtD(inv.issued)],
         inv.due && inv.due !== inv.issued ? ['Due Date', fmtD(inv.due)] : null, st === 'paid' && inv.paidAt ? ['Paid On', fmtD(inv.paidAt)] : null].filter(Boolean),
       rows: (inv.items || []).map(it => [it.desc || '', String(num(it.qty)), money(it.rate, cur), money(num(it.qty) * num(it.rate), cur)]),
       totals,
