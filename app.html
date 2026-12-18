@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Workspace">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<title>Workspace</title>
+<link rel="manifest" href="/app.webmanifest">
+<link rel="apple-touch-icon" href="/app-icon-180.png">
+<link rel="icon" type="image/png" href="/app-icon-180.png">
+<link rel="stylesheet" href="/app.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+
+<main id="v-boot" class="view center"><div class="spin" aria-label="Loading"></div></main>
+
+<main id="v-gate" class="view center" hidden>
+  <section class="panel">
+    <div class="lockmark" data-icon="briefcase"></div>
+    <h1 id="g-title">Workspace</h1>
+    <p class="lead" id="g-lead"></p>
+    <form id="f-gate" novalidate>
+      <input class="vh" type="text" name="username" autocomplete="username" value="Workspace" readonly tabindex="-1" aria-hidden="true">
+      <label class="fld"><span id="g-l1">Passphrase</span>
+        <input id="g-p1" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false"></label>
+      <div class="meter" id="g-meter" hidden aria-hidden="true"><i id="g-bar"></i></div>
+      <p class="hint" id="g-hint" hidden></p>
+      <label class="fld" id="g-p2w" hidden><span>Type it again</span>
+        <input id="g-p2" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false"></label>
+      <label class="check" id="g-ackw" hidden><input id="g-ack" type="checkbox"><span>I understand there is no reset. If I forget this passphrase, nobody can open my workspace.</span></label>
+      <p class="err" id="g-err" role="alert"></p>
+      <button class="btn primary wide" id="g-btn" type="submit">Unlock</button>
+    </form>
+    <div class="row-links" id="g-links"></div>
+  </section>
+</main>
+
+<div id="v-app" class="view shell" hidden>
+  <aside class="side" id="side"></aside>
+  <div class="main">
+    <header class="top">
+      <div class="brand"><span class="mark" data-icon="briefcase"></span><div><b id="t-title">Home</b><small id="t-sub"></small></div></div>
+      <div class="tools">
+        <button class="sync" type="button" id="sync-pill" data-act="sync-now"><i></i><span>Sync</span></button>
+        <button class="ib" type="button" data-act="lock" aria-label="Lock" title="Lock" data-icon="lock"></button>
+      </div>
+    </header>
+    <div class="wrap" id="page"></div>
+  </div>
+  <nav class="tabbar" id="tabbar" aria-label="Sections"></nav>
+  <button class="fab" type="button" id="fab" data-act="fab" hidden><span data-icon="plus"></span><b>Add</b></button>
+</div>
+
+<div id="sheet" class="sheet" hidden><div class="scrim" data-act="close"></div><div class="card" id="sheet-card" role="dialog" aria-modal="true"></div></div>
+<div id="viewer" class="viewer" hidden><img alt="Attached photo"><button class="ib" type="button" data-act="close-viewer" aria-label="Close photo" data-icon="x"></button></div>
+<div id="print-root"></div>
+<input id="file-in" type="file" hidden>
+<div id="tip" class="viz-tip" role="tooltip" hidden></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div class="shield" aria-hidden="true"><span data-icon="lock"></span></div>
+</body>
+</html>

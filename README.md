@@ -31,3 +31,13 @@ An owner-only page for IDs, passport, family and personal details. It is not lin
 - On iPhone: open `/vault` in Safari, Share → Add to Home Screen, and create the vault from the Home Screen app.
 - Back up from Settings → Back up vault, and keep the file in iCloud Drive. Restoring it on another device needs the same passphrase.
 - There is no passphrase reset.
+
+## Workspace (`/app`)
+
+A private app for running an independent contracting business: invoices (with PDF), clients, income, expenses, receipts, bills, tax set-aside, and the IDs vault. It is not linked from the card.
+
+- **End-to-end encrypted.** The passphrase never leaves the device. PBKDF2-SHA256 (600,000 rounds) and HKDF derive a key that unwraps a random AES-256-GCM data key, plus a sync token. The data and every photo are encrypted on the device before they are stored or synced.
+- **Sync** goes through `api/sync.js`, a Vercel function. It stores only ciphertext and the SHA-256 of the sync token in an Upstash Redis database connected to the Vercel project (`KV_REST_API_URL` / `KV_REST_API_TOKEN`). Saving uses compare-and-set, and edits from different devices are merged record by record. Failed sign-ins are rate-limited.
+- **Without the database** the app still works, keeping everything on the device. The first sync after the database is connected uploads it.
+- **Offline:** the app shell is cached by `app-sw.js`, and data lives in IndexedDB.
+- **Backups:** Settings → Download encrypted backup. The file opens only with the passphrase.
