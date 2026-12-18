@@ -235,7 +235,7 @@
   }
   async function serverMeta() {
     try { return await api('meta', {}, false); }
-    catch (e) { return { configured: false, unreachable: e.status === 0 }; }
+    catch (e) { return { configured: false, unreachable: e.status === 0, noService: e.status !== 0 }; }
   }
 
   /* ======================= state + model ======================= */
@@ -381,7 +381,11 @@
     if (s.s === 'ok') return `Synced ${new Date(s.at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}`;
     if (s.s === 'syncing') return 'Syncing…';
     if (s.s === 'offline') return 'Offline. Changes are saved here and sync when you are back online.';
-    if (s.s === 'off') return 'Sync storage is not connected yet. Everything is saved on this device.';
+    if (s.s === 'off') return {
+      service: 'The sync service isn’t on this site yet. Everything is saved on this device.',
+      storage: 'The sync database didn’t respond. Everything is saved on this device; it will retry.',
+      db: 'No sync database is connected to this site yet. Everything is saved on this device.',
+    }[S.syncWhy] || 'Not synced yet. Everything is saved on this device.';
     return s.msg || 'Sync error. Will retry.';
   }
   async function sync() {
@@ -391,7 +395,11 @@
       setSync('syncing');
       try {
         const m = await serverMeta();
-        if (!m.configured) { setSync(m.unreachable ? 'offline' : 'off'); return; }
+        if (!m.configured) {
+          S.syncWhy = m.unreachable ? '' : m.noService ? 'service' : m.storageError ? 'storage' : 'db';
+          setSync(m.unreachable ? 'offline' : 'off');
+          return;
+        }
         if (!S.meta.remote.init) {
           if (m.exists) { setSync('error', 'Another workspace already exists on the server. Sign in to it on this device to use it.'); return; }
           const r = await api('init', { token: S.token, salt: S.meta.salt, iter: S.meta.iter, wrap: S.meta.wrap, doc: await sealDoc(S.doc) }, false);

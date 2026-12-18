@@ -11,8 +11,30 @@
 'use strict';
 const crypto = require('crypto');
 
-const DB_URL = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
-const DB_TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+// Find the Upstash database however the Vercel integration named its variables
+// (KV_REST_API_*, UPSTASH_REDIS_REST_*, a custom prefix, or only a rediss:// URL).
+function findDb(env = process.env) {
+  for (const [u, t] of [['KV_REST_API_URL', 'KV_REST_API_TOKEN'], ['UPSTASH_REDIS_REST_URL', 'UPSTASH_REDIS_REST_TOKEN']]) {
+    if (env[u] && env[t]) return { url: env[u], token: env[t] };
+  }
+  for (const k of Object.keys(env).sort()) {
+    let m = /^(.*)REST_API_URL$/.exec(k);
+    if (m && env[m[1] + 'REST_API_TOKEN'] && /^https:\/\//.test(env[k])) return { url: env[k], token: env[m[1] + 'REST_API_TOKEN'] };
+    m = /^(.*)REDIS_REST_URL$/.exec(k);
+    if (m && env[m[1] + 'REDIS_REST_TOKEN'] && /^https:\/\//.test(env[k])) return { url: env[k], token: env[m[1] + 'REDIS_REST_TOKEN'] };
+  }
+  for (const k of Object.keys(env).sort()) {
+    if (!/(REDIS_URL|KV_URL)$/.test(k) || !/^rediss?:\/\//.test(env[k] || '')) continue;
+    try {
+      const u = new URL(env[k]);
+      if (u.hostname.endsWith('.upstash.io') && u.password) return { url: 'https://' + u.hostname, token: decodeURIComponent(u.password) };
+    } catch { /* not a URL */ }
+  }
+  return null;
+}
+const DB = findDb();
+const DB_URL = DB && DB.url;
+const DB_TOKEN = DB && DB.token;
 const P = 'hq:';
 const MAX_DOC = 3_500_000;   // chars of base64 ciphertext per document
 const MAX_ATT = 3_500_000;   // chars of base64 ciphertext per attachment
@@ -54,14 +76,14 @@ module.exports = async (req, res) => {
   if (!body || typeof body !== 'object') return send(400, { error: 'body' });
   const op = body.op;
 
-  if (!DB_URL || !DB_TOKEN) return op === 'meta' ? send(200, { configured: false }) : send(503, { error: 'not-configured' });
+  if (!DB_URL || !DB_TOKEN) return op === 'meta' ? send(200, { configured: false, service: true }) : send(503, { error: 'not-configured' });
 
   try {
     if (op === 'meta') {
       const m = await redis('GET', P + 'meta');
       if (!m) return send(200, { configured: true, exists: false });
       const meta = JSON.parse(m);
-      return send(200, { configured: true, exists: true, salt: meta.salt, iter: meta.iter });
+      return send(200, { configured: true, service: true, exists: true, salt: meta.salt, iter: meta.iter });
     }
 
     if (op === 'init') {
@@ -126,6 +148,8 @@ module.exports = async (req, res) => {
         return send(400, { error: 'op' });
     }
   } catch (e) {
-    return send(502, { error: 'storage' });
+    return send(op === 'meta' ? 200 : 502, op === 'meta' ? { configured: false, service: true, storageError: true } : { error: 'storage' });
   }
 };
+
+module.exports.findDb = findDb;
