@@ -355,9 +355,9 @@
   }
   function pickFiles(accept, multiple) {
     return new Promise(res => {
-      const old = $('#file-in');
-      const inp = old.cloneNode();
-      old.replaceWith(inp);
+      // a brand-new input each time, so choosing the same file twice still fires "change"
+      const inp = h('input', { id: 'file-in', type: 'file', hidden: true });
+      $('#file-in').replaceWith(inp);
       inp.accept = accept;
       inp.multiple = !!multiple;
       inp.addEventListener('change', () => res([...inp.files]), { once: true });
@@ -805,6 +805,11 @@
   const INV_BADGE = { draft: ['muted', 'Draft'], sent: ['info', 'Unpaid'], overdue: ['bad', 'Overdue'], paid: ['ok', 'Paid'], void: ['muted', 'Void'] };
   const clientName = inv => (inv.client && inv.client.name) || (byId('clients', inv.clientId) || {}).name || 'No client';
   function nextInvoiceNo(year = today().slice(0, 4)) {
+    const numeric = live('invoices').filter(i => /^\d{1,9}$/.test(i.number || '')).sort((a, b) => (b.created || 0) - (a.created || 0) || (b.issued > a.issued ? 1 : -1));
+    if (numeric.length) {
+      const max = Math.max(...numeric.map(i => +i.number));
+      return String(max + 1).padStart(numeric[0].number.length, '0');
+    }
     const prefix = (S.doc.profile.prefix || 'INV').trim() || 'INV';
     const re = new RegExp('^' + prefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '-' + year + '-(\\d+)$');
     let max = 0;
@@ -980,7 +985,7 @@
         h('button', { class: 'chip' + (f === k ? ' on' : ''), type: 'button', 'aria-pressed': String(f === k), onclick: () => { S.invFilter = k; render(); } }, l, h('span', { class: 'n', text: counts[k] })))),
       all.length
         ? panel(null, null, shown.length ? h('div', { class: 'rows' }, shown.map(invRow)) : h('p', { class: 'muted', text: 'No invoices here.' }))
-        : emptyHint('invoice', 'No invoices yet', 'Create an invoice, save it as a PDF and send it to your client. When they pay, mark it paid and it’s added to your income.', 'New invoice', () => openInvoiceEditor()),
+        : (() => { const e = emptyHint('invoice', 'No invoices yet', 'Create an invoice, save it as a PDF and send it to your client. When they pay, mark it paid and it’s added to your income.', 'New invoice', () => openInvoiceEditor()); e.append(h('button', { class: 'btn', type: 'button', onclick: importInvoices }, icon('upload'), 'Import past invoices')); return e; })(),
     ];
   };
 
@@ -989,32 +994,53 @@
     const t = invTotals(inv);
     const c = inv.client || {};
     const st = invStatus(inv);
-    const fromLines = [p.address, [p.email, p.phone].filter(Boolean).join(' · '), p.tin ? 'TIN ' + p.tin : ''].filter(Boolean).join('\n');
     const cur = inv.currency;
+    const line = (label, value, link) => value ? h('div', {}, label ? label + ': ' : '', link ? h('a', { href: link, text: value }) : value) : null;
+    const mailto = v => /^[^\s@]+@[^\s@]+$/.test(v) ? 'mailto:' + v : null;
+    // "Label: value" lines of the payment details become a two-column list; links stay clickable in the PDF
+    const payRows = String(inv.payTo || '').split('\n').map(s => s.trim()).filter(Boolean).map(s => {
+      const m = /^([^:]{1,40}):\s*(.+)$/.exec(s);
+      const v = m ? m[2] : s;
+      const url = /^https?:\/\/\S+$/i.test(v) ? v : null;
+      const val = url ? h('a', { href: url, text: v.replace(/^https?:\/\//, '') }) : h('span', { text: v });
+      return m && !/^https?$/i.test(m[1]) ? [h('dt', { text: m[1] }), h('dd', {}, val)] : [h('dd', { class: 'full' }, val)];
+    });
+    const fromName = p.business || p.name || 'Your name';
     return h('article', { class: 'invdoc' },
-      h('div', { class: 'ih' },
-        h('div', { class: 'who' }, h('b', { text: p.business || p.name || 'Your name' }), p.business && p.name ? h('div', { text: p.name }) : null, h('div', { text: fromLines })),
-        h('div', { class: 'ttl' }, h('h1', { text: 'INVOICE' }), h('div', { text: inv.number }),
+      h('header', { class: 'ih' },
+        h('div', { class: 'who' },
+          h('div', { class: 'nm', text: fromName }),
+          p.business && p.name ? h('div', { text: p.name }) : null,
+          p.address ? h('div', { class: 'addr', text: p.address }) : null,
+          line('Phone', p.phone),
+          line('Email', p.email, mailto(p.email)),
+          p.tin ? line('TIN', p.tin) : null),
+        h('div', { class: 'ttl' }, h('h1', { text: 'Invoice' }),
           st === 'paid' ? h('div', { class: 'stamp', text: 'PAID' }) : st === 'void' ? h('div', { class: 'stamp void', text: 'VOID' }) : null)),
-      h('div', { class: 'imeta' },
-        h('div', {}, h('div', { class: 'lbl', text: 'Bill to' }), h('div', {}, h('b', { text: c.name || '—' })), h('div', { class: 'who' }, h('div', { text: [c.address, c.email].filter(Boolean).join('\n') }))),
-        h('div', { class: 'kv' },
-          h('span', { text: 'Issue date' }), h('b', { text: fmtD(inv.issued) }),
-          h('span', { text: 'Due date' }), h('b', { text: fmtD(inv.due) }),
-          st === 'paid' ? [h('span', { text: 'Paid on' }), h('b', { text: fmtD(inv.paidAt) })] : null,
-          h('span', { text: 'Amount due' }), h('b', { text: money(st === 'paid' ? 0 : t.total, cur) }))),
-      h('table', {},
-        h('thead', {}, h('tr', {}, h('th', { text: 'Description' }), h('th', { class: 'r', text: 'Qty' }), h('th', { class: 'r', text: 'Rate' }), h('th', { class: 'r', text: 'Amount' }))),
+      h('section', { class: 'imeta' },
+        h('div', { class: 'billto' }, h('div', { class: 'lbl', text: 'Bill To' }),
+          h('div', {},
+            c.contact ? h('div', { text: c.contact }) : null,
+            h('div', { text: c.name || '—' }),
+            c.address ? h('div', { class: 'addr', text: c.address }) : null,
+            line('Email', c.email, mailto(c.email)))),
+        h('dl', { class: 'kv' },
+          h('dt', { text: 'Invoice Number' }), h('dd', { text: inv.number }),
+          h('dt', { text: 'Date' }), h('dd', { text: fmtD(inv.issued) }),
+          inv.due && inv.due !== inv.issued ? [h('dt', { text: 'Due Date' }), h('dd', { text: fmtD(inv.due) })] : null,
+          st === 'paid' && inv.paidAt ? [h('dt', { text: 'Paid On' }), h('dd', { text: fmtD(inv.paidAt) })] : null)),
+      h('table', { class: 'items' },
+        h('thead', {}, h('tr', {}, h('th', { text: 'Description' }), h('th', { class: 'r q', text: 'Quantity' }), h('th', { class: 'r', text: 'Unit Price' }), h('th', { class: 'r', text: 'Amount' }))),
         h('tbody', {}, (inv.items || []).map(it => h('tr', {},
-          h('td', { text: it.desc || '' }), h('td', { class: 'r', text: String(num(it.qty)) }), h('td', { class: 'r', text: money(it.rate, cur) }), h('td', { class: 'r', text: money(num(it.qty) * num(it.rate), cur) }))))),
+          h('td', { text: it.desc || '' }), h('td', { class: 'r q', text: String(num(it.qty)) }), h('td', { class: 'r', text: money(it.rate, cur) }), h('td', { class: 'r', text: money(num(it.qty) * num(it.rate), cur) }))))),
       h('div', { class: 'sum' },
-        h('div', {}, h('span', { text: 'Subtotal' }), h('span', { text: money(t.sub, cur) })),
+        t.disc || t.tax ? h('div', {}, h('span', { text: 'Subtotal' }), h('span', { text: money(t.sub, cur) })) : null,
         t.disc ? h('div', {}, h('span', { text: 'Discount' }), h('span', { text: '−' + money(t.disc, cur) })) : null,
         t.tax ? h('div', {}, h('span', { text: `Tax (${num(inv.taxRate)}%)` }), h('span', { text: money(t.tax, cur) })) : null,
-        h('div', { class: 'due' }, h('span', { text: 'Total' }), h('span', { text: money(t.total, cur) }))),
-      h('div', { class: 'foot' },
-        inv.payTo ? h('div', {}, h('div', { class: 'lbl', text: 'Payment details' }), h('div', { text: inv.payTo })) : null,
-        inv.notes ? h('div', {}, h('div', { class: 'lbl', text: 'Notes' }), h('div', { text: inv.notes })) : null));
+        h('div', { class: 'tot' }, h('span', { text: 'Total' }), h('span', { text: money(t.total, cur) })),
+        st === 'paid' ? h('div', { class: 'bal' }, h('span', { text: 'Balance Due' }), h('span', { text: money(0, cur) })) : null),
+      payRows.length ? h('section', { class: 'pay' }, h('div', { class: 'lbl', text: 'Payment Method' }), h('dl', {}, payRows)) : null,
+      inv.notes ? h('footer', { class: 'foot', text: inv.notes }) : null);
   }
   function printInvoice(inv) {
     $('#print-root').replaceChildren(invDoc(inv));
@@ -1171,7 +1197,7 @@
       if (!next.items.length) { errEl.textContent = 'Add at least one line.'; return; }
       if (!isDate(next.issued) || !isDate(next.due)) { errEl.textContent = 'Set the issue and due dates.'; return; }
       next.clientId = client.id;
-      next.client = { name: client.name, email: client.email || '', address: client.address || '' };
+      next.client = { name: client.name, contact: client.contact || '', email: client.email || '', address: client.address || '' };
       upsert('invoices', next);
       if (await commit(isNew ? 'Invoice saved as draft' : 'Invoice saved')) openInvoice(next.id);
     });
@@ -1756,6 +1782,7 @@
       h('div', { class: 'menu' }, h('button', { class: 'mi', type: 'button', 'data-act': 'sync-now' }, icon('cloud'), h('span', {}, 'Sync now', h('small', { id: 'sync-status', text: syncText() })))),
       h('div', { class: 'sec', text: 'Your data' }),
       h('div', { class: 'menu' },
+        mi('upload', 'Import invoices', 'Add past invoices from an import file', importInvoices),
         mi('download', 'Download encrypted backup', 'Everything, including photos. Opens only with your passphrase.', exportBackup),
         mi('download', 'Export entries as spreadsheet', 'CSV of income and expenses. Not encrypted.', () => exportCsv('txns')),
         mi('download', 'Export invoices as spreadsheet', 'CSV list of invoices. Not encrypted.', () => exportCsv('invoices'))),
@@ -1895,6 +1922,80 @@
       toast('Removed from this device');
     });
   }
+  /* ---- import invoices from a file (made outside the app, e.g. from old PDF invoices) ---- */
+  async function importInvoices() {
+    const [f] = await pickFiles('.json,application/json');
+    if (!f) return;
+    let d;
+    try { d = JSON.parse(await f.text()); } catch { d = null; }
+    if (!d || d.app !== 'workspace-import' || !Array.isArray(d.invoices)) { toast('That is not an invoice import file'); return; }
+    const have = new Set(live('invoices').map(i => String(i.number)));
+    const rows = d.invoices.filter(i => i && i.number && isDate(i.issued) && Array.isArray(i.items) && i.items.length);
+    const fresh = rows.filter(i => !have.has(String(i.number)));
+    const recent = addDays(today(), -14);
+    const accounts = S.doc.settings.accounts;
+    const checks = new Map();
+    const list = h('div', { class: 'menu' }, rows.map(i => {
+      const dup = have.has(String(i.number));
+      const cb = h('input', { type: 'checkbox', 'aria-label': `Invoice ${i.number} already paid` });
+      cb.checked = !dup && (i.status === 'paid' || (i.status !== 'sent' && i.issued < recent));
+      cb.disabled = dup;
+      checks.set(i, cb);
+      const total = invTotals({ items: i.items, discount: i.discount, taxRate: i.taxRate }).total;
+      return h('label', { class: 'mi imp' + (dup ? ' dup' : '') },
+        h('span', {}, `${i.number} · ${money(total, i.currency || 'PHP')}`, h('small', { text: dup ? 'Already in your workspace, skipped' : `${fmtD(i.issued)} · ${(d.clients || []).find(c => c.key === i.client)?.name || ''}` })),
+        dup ? null : h('span', { class: 'imp-paid' }, cb, 'Paid'));
+    }));
+    const acc = chipset(accounts, accounts.includes('Wise') ? 'Wise' : accounts[0]);
+    const prof = h('input', { type: 'checkbox' }); prof.checked = true;
+    const go_ = h('button', { class: 'btn primary', type: 'button', disabled: !fresh.length }, fresh.length ? `Import ${plural(fresh.length, 'invoice', 'invoices')}` : 'Nothing new');
+    go_.addEventListener('click', async () => {
+      const clientIds = {};
+      for (const c of d.clients || []) {
+        if (!c || !c.key || !c.name) continue;
+        const found = live('clients').find(x => x.name.trim().toLowerCase() === String(c.name).trim().toLowerCase());
+        clientIds[c.key] = found ? found.id : upsert('clients', { id: uid(), name: String(c.name), contact: String(c.contact || ''), email: String(c.email || ''), address: String(c.address || ''), currency: c.currency || 'PHP', rate: num(c.rate) || '', notes: '', created: Date.now() }).id;
+      }
+      for (const i of fresh) {
+        const client = byId('clients', clientIds[i.client]) || {};
+        const inv = {
+          id: uid(), number: String(i.number), issued: i.issued, due: isDate(i.due) ? i.due : i.issued, currency: i.currency || 'PHP',
+          items: i.items.map(x => ({ desc: String(x.desc || ''), qty: num(x.qty) || 1, rate: round2(num(x.rate)) })),
+          discount: num(i.discount) || '', taxRate: num(i.taxRate) || '', notes: String(i.notes || ''), payTo: String(i.payTo || ''),
+          clientId: client.id || '', client: { name: client.name || '', contact: client.contact || '', email: client.email || '', address: client.address || '' },
+          status: 'sent', sentAt: i.issued, paidAt: '', txnId: '', created: Date.now(),
+        };
+        if (checks.get(i).checked) {
+          const total = invTotals(inv).total;
+          const tx = upsert('txns', {
+            id: uid(), type: 'income', date: inv.issued, amount: total, currency: inv.currency, php: inv.currency === 'PHP' ? total : '',
+            category: 'Client payment', account: acc.value || '', scope: 'business', note: `${inv.client.name || 'Client'} · ${inv.number}`, invoiceId: inv.id, created: Date.now(),
+          });
+          Object.assign(inv, { status: 'paid', paidAt: inv.issued, txnId: tx.id });
+        }
+        upsert('invoices', inv);
+      }
+      if (prof.checked && d.profile && typeof d.profile === 'object') {
+        const p = { ...S.doc.profile };
+        let changed = false;
+        for (const k of ['name', 'business', 'email', 'phone', 'address', 'tin', 'payTo', 'currency']) {
+          const v = d.profile[k];
+          if (typeof v === 'string' && v.trim() && (!p[k] || (k === 'currency' && !live('invoices').length))) { p[k] = v.trim(); changed = true; }
+        }
+        if (changed) { p.updated = Date.now(); S.doc.profile = p; }
+      }
+      if (await commit(`Imported ${plural(fresh.length, 'invoice', 'invoices')}`)) { closeSheet(); go('invoices'); }
+    });
+    openSheet({
+      title: 'Import invoices',
+      body: h('div', { class: 'form' },
+        h('p', { class: 'muted', text: 'Tick the invoices your client already paid. Paid ones are added to your income on their invoice date; you can change the date later.' }),
+        list,
+        grp('Paid into', acc),
+        d.profile ? h('label', { class: 'check' }, prof, h('span', { text: 'Also fill in my business details from these invoices (only fields that are empty)' })) : null),
+      foot: [h('button', { class: 'btn', type: 'button', onclick: () => closeSheet() }, 'Cancel'), go_],
+    });
+  }
   async function restoreBackup() {
     const [f] = await pickFiles('.json,application/json');
     if (!f) return;
@@ -1945,6 +2046,7 @@
       { g: 'Create', ic: 'shield', t: 'Add to vault', run: () => { go('vault'); openVaultPicker(); } },
       { g: 'Workspace', ic: 'refresh', t: 'Sync now', k: 'S', run: () => ACTIONS['sync-now']() },
       { g: 'Workspace', ic: 'download', t: 'Download encrypted backup', run: () => exportBackup() },
+      { g: 'Workspace', ic: 'upload', t: 'Import invoices', run: () => importInvoices() },
       { g: 'Workspace', ic: 'user', t: 'Edit business details', run: () => openProfileEditor() },
       { g: 'Workspace', ic: 'key', t: 'Keyboard shortcuts', k: '?', run: () => showKeys() },
       { g: 'Workspace', ic: 'lock', t: 'Lock', k: 'L', run: () => lock() },
