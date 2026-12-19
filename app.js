@@ -38,6 +38,7 @@
     lock: '<rect x="4.5" y="10.5" width="15" height="10.5" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><path d="M12 15v2"/>',
     sliders: '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
     plus: '<path d="M12 5v14M5 12h14"/>',
+    shuffle: '<path d="M16 4h4v4M4 18.5h3.2a4 4 0 0 0 3.3-1.7l3-4.6a4 4 0 0 1 3.3-1.7H20M20 4l-4.5 4.5M16 20h4v-4M4 5.5h3.2a4 4 0 0 1 3.1 1.5M20 20l-3.2-3.2"/>',
     search: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
     eye: '<path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/>',
     eyeoff: '<path d="M3 3l18 18"/><path d="M10.6 5.6A9.7 9.7 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a16 16 0 0 1-3.1 3.9M6.4 6.9A15.7 15.7 0 0 0 2.5 12s3.5 6.5 9.5 6.5a9.3 9.3 0 0 0 4.3-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
@@ -611,6 +612,7 @@
     clearTimeout(toastT);
     $('#toast').classList.remove('show');
     closeCmdk();
+    PICK.hist = [];
     setSync('off');
     gate(S.meta ? 'unlock' : 'setup', msg);
   }
@@ -622,6 +624,7 @@
     money: { label: 'Money', icon: 'wallet', key: 'M' },
     bills: { label: 'Bills', icon: 'bill', key: 'B' },
     clients: { label: 'Clients', icon: 'family', key: 'C' },
+    pick: { label: 'Picker', icon: 'shuffle', key: 'P' },
     vault: { label: 'Vault', icon: 'shield', key: 'V' },
     settings: { label: 'Settings', icon: 'sliders', key: 'S' },
     more: { label: 'More', icon: 'more', key: 'O' },
@@ -641,12 +644,13 @@
     if (!unlocked()) return;
     hideTip();
     const v = S.view;
-    const navActive = x => x === v || (x === 'more' && ['clients', 'vault', 'settings'].includes(v));
+    const navActive = x => x === v || (x === 'more' && ['clients', 'vault', 'settings', 'pick'].includes(v));
     const navA = x => h('a', { class: 'nav' + (x === v ? ' on' : ''), href: '#/' + x, 'aria-current': x === v ? 'page' : null }, icon(VIEWS[x].icon), VIEWS[x].label, h('kbd', { text: 'G ' + VIEWS[x].key }));
     $('#side').replaceChildren(
       h('div', { class: 'brand' }, h('span', { class: 'mark' }, icon('briefcase')), h('div', {}, h('b', { text: 'Workspace' }), h('small', { text: (S.doc.profile.business || S.doc.profile.name || 'Private') }))),
       h('div', { class: 'sec', text: 'Work' }), ...['home', 'invoices', 'clients'].map(navA),
       h('div', { class: 'sec', text: 'Money' }), ...['money', 'bills'].map(navA),
+      h('div', { class: 'sec', text: 'Tools' }), navA('pick'),
       h('div', { class: 'sec', text: 'Private' }), ...['vault', 'settings'].map(navA),
       h('div', { class: 'grow' }),
       h('button', { class: 'nav', type: 'button', 'data-act': 'cmdk' }, icon('search'), 'Search', h('kbd', { text: MOD + 'K' })),
@@ -1809,10 +1813,69 @@
   }
 
   /* ---- more + settings ---- */
+
+  /* ======================= picker: Dragon or Tiger ======================= */
+  const PICK = { hist: [], busy: false };
+  const SIDES = { D: 'Dragon', T: 'Tiger' };
+  // a fair coin from the browser's cryptographic random source
+  const coin = () => (crypto.getRandomValues(new Uint32Array(1))[0] & 1 ? 'T' : 'D');
+  function pickNow() {
+    if (PICK.busy || S.view !== 'pick') return;
+    const stage = $('#pk-stage'), btn = $('#pk-btn');
+    if (!stage) return;
+    const result = coin();
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const steps = reduce ? 0 : 9;
+    PICK.busy = true; btn.disabled = true;
+    stage.dataset.r = ''; stage.classList.add('rolling');
+    $('#pk-out').textContent = '…';
+    let i = 0, cur = Math.random() < .5 ? 'D' : 'T';
+    const tick = () => {
+      if (i < steps) { cur = cur === 'D' ? 'T' : 'D'; stage.dataset.r = cur; i++; setTimeout(tick, 45 + i * 12); return; }
+      stage.classList.remove('rolling');
+      stage.dataset.r = result;
+      $('#pk-out').textContent = SIDES[result];
+      PICK.hist.unshift(result); if (PICK.hist.length > 60) PICK.hist.length = 60;
+      paintPickStats();
+      if (navigator.vibrate) navigator.vibrate(18);
+      PICK.busy = false; btn.disabled = false; btn.focus({ preventScroll: true });
+    };
+    tick();
+  }
+  function paintPickStats() {
+    const hs = PICK.hist, d = hs.filter(x => x === 'D').length, t = hs.length - d;
+    let run = 0; while (run < hs.length && hs[run] === hs[0]) run++;
+    $('#pk-stats').replaceChildren(
+      h('div', {}, h('small', { text: 'Picks' }), h('b', { text: String(hs.length) })),
+      h('div', {}, h('small', { text: 'Dragon' }), h('b', { class: 'pk-d', text: String(d) })),
+      h('div', {}, h('small', { text: 'Tiger' }), h('b', { class: 'pk-t', text: String(t) })),
+      h('div', {}, h('small', { text: 'Streak' }), h('b', { text: hs.length ? `${run} ${SIDES[hs[0]]}` : '—' })));
+    $('#pk-hist').replaceChildren(...(hs.length ? hs.map((x, k) => h('span', { class: 'pk-m ' + (x === 'D' ? 'pk-d' : 'pk-t') + (k ? '' : ' last'), title: SIDES[x], text: x })) : [h('em', { text: 'Your picks show here, newest first.' })]));
+    $('#pk-clear').disabled = !hs.length;
+  }
+  PAGES.pick = () => {
+    const last = PICK.hist[0] || '';
+    const half = k => h('div', { class: 'pk-half pk-' + k.toLowerCase() }, h('span', { class: 'pk-k', text: k }), h('b', { text: SIDES[k] }));
+    const els = [
+      h('div', { class: 'ph-head' }, h('div', {}, h('div', { class: 'eyebrow', text: 'Randomizer' }), h('h2', { text: 'Dragon or Tiger' }), h('p', { text: 'Tap Pick for a random side.' }))),
+      h('section', { class: 'panel2 pk' },
+        h('div', { class: 'pk-stage', id: 'pk-stage', 'data-r': last }, half('D'), half('T')),
+        h('div', { class: 'pk-out', id: 'pk-out', role: 'status', 'aria-live': 'polite', text: last ? SIDES[last] : 'Ready' }),
+        h('button', { class: 'btn primary pk-btn', id: 'pk-btn', type: 'button', onclick: pickNow }, icon('shuffle'), 'Pick', h('kbd', { text: 'Space' })),
+        h('p', { class: 'pk-note', text: 'Each pick is a fair 50/50. It can’t predict the next card, and a tie can still happen.' })),
+      h('section', { class: 'panel2' },
+        h('h3', {}, 'This session', h('button', { class: 'btn sm', id: 'pk-clear', type: 'button', onclick: () => { PICK.hist = []; const st = $('#pk-stage'); st.dataset.r = ''; $('#pk-out').textContent = 'Ready'; paintPickStats(); } }, 'Clear')),
+        h('div', { class: 'pk-stats', id: 'pk-stats' }),
+        h('div', { class: 'pk-hist', id: 'pk-hist' })),
+    ];
+    queueMicrotask(paintPickStats);
+    return els;
+  };
   PAGES.more = () => [
     h('div', { class: 'menu' },
       h('a', { class: 'mi', href: '#/clients' }, icon('family'), h('span', {}, 'Clients', h('small', { text: `${live('clients').length} saved` })), icon('chevron', 'chev')),
       h('a', { class: 'mi', href: '#/vault' }, icon('shield'), h('span', {}, 'Vault', h('small', { text: 'IDs, passport, family details' })), icon('chevron', 'chev')),
+      h('a', { class: 'mi', href: '#/pick' }, icon('shuffle'), h('span', {}, 'Picker', h('small', { text: 'Dragon or Tiger, picked at random' })), icon('chevron', 'chev')),
       h('a', { class: 'mi', href: '#/settings' }, icon('sliders'), h('span', {}, 'Settings', h('small', { text: 'Business details, accounts, security, backup' })), icon('chevron', 'chev'))),
     h('div', { class: 'sec', text: 'Sync' }),
     h('div', { class: 'menu' }, h('button', { class: 'mi', type: 'button', 'data-act': 'sync-now' }, icon('cloud'), h('span', {}, 'Sync now', h('small', { id: 'sync-status', text: syncText() })))),
@@ -2205,6 +2268,7 @@
       if ($('#sheet .quickgrid') && 'ERIB'.includes(key) && key.length === 1) { e.preventDefault(); closeSheet(true); map[key](); }
       return;
     }
+    if (S.view === 'pick' && (e.key === ' ' || (e.key === 'Enter' && !(t && t.closest && t.closest('button, a'))))) { e.preventDefault(); pickNow(); return; }
     if (map[key]) { e.preventDefault(); map[key](); }
   });
 
