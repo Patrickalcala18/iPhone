@@ -168,7 +168,7 @@
       const commas = m[2].includes(',') || to >= 1000;
       const fmt = v => m[1] + (commas ? v.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }) : v.toFixed(dec)) + m[3];
       const final = b.textContent, t0 = performance.now();
-      const dur = 650 + Math.min(550, Math.log10(Math.abs(to - from) + 1) * 90);
+      const dur = 360 + Math.min(300, Math.log10(Math.abs(to - from) + 1) * 50);
       const step = now => {
         if (!b.isConnected) return;
         const k = Math.min(1, (now - t0) / dur);
@@ -695,7 +695,7 @@
     const panel = $('#v-gate .panel');
     if (!$('#v-gate').hidden && panel && !calm()) {
       panel.classList.add('opening');
-      setTimeout(() => { panel.classList.remove('opening'); if (unlocked()) { MO.view = null; show('app'); route(); } }, 300);
+      setTimeout(() => { panel.classList.remove('opening'); if (unlocked()) { MO.view = null; show('app'); route(); } }, 170);
       sync();
       return;
     }
@@ -909,7 +909,7 @@
       $('#sheet-card').replaceChildren();
       document.body.classList.remove('noscroll');
     };
-    if (now) done(); else setTimeout(done, 260);
+    if (now) done(); else setTimeout(done, 170);
   }
   // phones: pull the sheet down by its handle or header to close it
   (() => {
@@ -1999,13 +1999,13 @@
     if (!stage) return;
     const result = coin();
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const steps = reduce ? 0 : 9;
+    const steps = reduce ? 0 : 7;
     PICK.busy = true; btn.disabled = true;
     stage.dataset.r = ''; stage.classList.remove('won'); stage.classList.add('rolling');
     $('#pk-out').textContent = '…';
     let i = 0, cur = Math.random() < .5 ? 'D' : 'T';
     const tick = () => {
-      if (i < steps) { cur = cur === 'D' ? 'T' : 'D'; stage.dataset.r = cur; i++; setTimeout(tick, 45 + i * 12); return; }
+      if (i < steps) { cur = cur === 'D' ? 'T' : 'D'; stage.dataset.r = cur; i++; setTimeout(tick, 28 + i * 7); return; }
       stage.classList.remove('rolling');
       stage.dataset.r = result;
       if (!reduce) { replay(stage, 'won'); replay($('#pk-out'), 'pop'); }
@@ -2410,7 +2410,7 @@
     $('#cmdk-q').value = ''; CMDK.sel = 0; cmdkPaint();
     $('#cmdk-q').focus();
     requestAnimationFrame(() => c.classList.add('open'));
-    MO.ckT = setTimeout(() => $('#cmdk-list').classList.remove('intro'), 500);
+    MO.ckT = setTimeout(() => $('#cmdk-list').classList.remove('intro'), 300);
   }
   function closeCmdk() {
     const c = $('#cmdk');
@@ -2419,7 +2419,7 @@
     c.classList.remove('open');
     if ($('#sheet').hidden) document.body.classList.remove('noscroll');
     if (calm()) c.hidden = true;
-    else MO.ckT = setTimeout(() => { if (!c.classList.contains('open')) c.hidden = true; }, 170);
+    else MO.ckT = setTimeout(() => { if (!c.classList.contains('open')) c.hidden = true; }, 100);
   }
   $('#cmdk-q').addEventListener('input', () => { CMDK.sel = 0; cmdkPaint(); });
   $('#cmdk-q').addEventListener('keydown', e => {

@@ -331,14 +331,14 @@ const PROFILE = {
   @keyframes fade { from { opacity: 0; } }
   @keyframes drain { from { transform: scaleX(1); } to { transform: scaleX(0); } }
   button:not(:disabled):active, a.method:active, a.social:active, .method:active, .social:active { scale: .97; }
-  .reveal { animation: rise .7s var(--out) backwards; animation-delay: calc(var(--d, 0) * 70ms + 40ms); }
-  .reveal .item, .reveal .method, .reveal .social { animation: rise-sm .55s var(--out) backwards; animation-delay: calc(var(--d, 0) * 70ms + 180ms + var(--j, 0) * 35ms); }
-  .qr-wrap svg { animation: fade .8s ease backwards .3s; }
-  .dock button[aria-current="true"] svg { animation: pop .5s var(--spring); }
-  .dock button[aria-current="true"]::after { animation: pop .4s var(--spring); }
-  .method .chev, .social .out { transition: transform .3s var(--spring), color .12s; }
-  #toast { transition: transform .45s var(--spring), opacity .2s, visibility 0s .45s; overflow: hidden; }
-  #toast.show { transition: transform .45s var(--spring), opacity .2s; }
+  .reveal { animation: rise .39s var(--out) backwards; animation-delay: calc(var(--d, 0) * 38ms + 22ms); }
+  .reveal .item, .reveal .method, .reveal .social { animation: rise-sm .3s var(--out) backwards; animation-delay: calc(var(--d, 0) * 38ms + 99ms + var(--j, 0) * 19ms); }
+  .qr-wrap svg { animation: fade .44s ease backwards .17s; }
+  .dock button[aria-current="true"] svg { animation: pop .28s var(--spring); }
+  .dock button[aria-current="true"]::after { animation: pop .22s var(--spring); }
+  .method .chev, .social .out { transition: transform .17s var(--spring), color .07s; }
+  #toast { transition: transform .25s var(--spring), opacity .11s, visibility 0s .25s; overflow: hidden; }
+  #toast.show { transition: transform .25s var(--spring), opacity .11s; }
   #toast::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: currentColor; opacity: .3; transform-origin: 0 50%; transform: scaleX(0); }
   #toast.show::after { animation: drain 2.2s linear forwards; }
   @media (prefers-reduced-motion: reduce) {

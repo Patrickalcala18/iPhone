@@ -190,17 +190,17 @@
   @keyframes fade { from { opacity: 0; } }
   @keyframes drain { from { transform: scaleX(1); } to { transform: scaleX(0); } }
   button:not(:disabled):active, a.method:active, a.social:active, .method:active, .social:active { scale: .97; }
-  .rise { animation: rise .7s var(--out) backwards; animation-delay: calc(var(--d, 0) * 70ms + 40ms); }
-  .lockcard { animation: rise .7s var(--out) backwards; }
-  .lockcard > * { animation: rise-sm .6s var(--out) backwards; }
-  .lockcard > :nth-child(2) { animation-delay: .06s; } .lockcard > :nth-child(3) { animation-delay: .1s; } .lockcard > :nth-child(4) { animation-delay: .14s; }
-  .lockcard > :nth-child(5) { animation-delay: .18s; } .lockcard > :nth-child(6) { animation-delay: .22s; } .lockcard > :nth-child(7) { animation-delay: .26s; }
-  .job.open .body li { animation: rise-sm .45s var(--out) backwards; }
-  .job.open .body li:nth-child(2) { animation-delay: .03s; } .job.open .body li:nth-child(3) { animation-delay: .06s; } .job.open .body li:nth-child(4) { animation-delay: .09s; }
-  .job.open .body li:nth-child(5) { animation-delay: .12s; } .job.open .body li:nth-child(6) { animation-delay: .15s; } .job.open .body li:nth-child(n+7) { animation-delay: .18s; }
-  .job.open::before { animation: pop .45s var(--spring); }
-  .chip { transition: background .15s, border-color .15s, transform .2s var(--spring); }
-  .skillgroup .chip { animation: rise-sm .5s var(--out) backwards; }
+  .rise { animation: rise .39s var(--out) backwards; animation-delay: calc(var(--d, 0) * 38ms + 22ms); }
+  .lockcard { animation: rise .39s var(--out) backwards; }
+  .lockcard > * { animation: rise-sm .33s var(--out) backwards; }
+  .lockcard > :nth-child(2) { animation-delay: .03s; } .lockcard > :nth-child(3) { animation-delay: .06s; } .lockcard > :nth-child(4) { animation-delay: .08s; }
+  .lockcard > :nth-child(5) { animation-delay: .1s; } .lockcard > :nth-child(6) { animation-delay: .12s; } .lockcard > :nth-child(7) { animation-delay: .14s; }
+  .job.open .body li { animation: rise-sm .25s var(--out) backwards; }
+  .job.open .body li:nth-child(2) { animation-delay: .02s; } .job.open .body li:nth-child(3) { animation-delay: .03s; } .job.open .body li:nth-child(4) { animation-delay: .05s; }
+  .job.open .body li:nth-child(5) { animation-delay: .07s; } .job.open .body li:nth-child(6) { animation-delay: .08s; } .job.open .body li:nth-child(n+7) { animation-delay: .1s; }
+  .job.open::before { animation: pop .25s var(--spring); }
+  .chip { transition: background .08s, border-color .08s, transform .11s var(--spring); }
+  .skillgroup .chip { animation: rise-sm .28s var(--out) backwards; }
   @media (hover: hover) { .chip:hover { transform: translateY(-1px); } }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
