@@ -181,6 +181,27 @@
     .mono { background: #000 !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .jobbtn:hover { background: none; }
   }
+
+  /* ---------- motion ---------- */
+  :root { --out: cubic-bezier(.16, 1, .3, 1); --spring: cubic-bezier(.34, 1.36, .64, 1); --sheet-ease: cubic-bezier(.32, .72, 0, 1); }
+  @keyframes rise { from { opacity: 0; transform: translate3d(0, 12px, 0); } }
+  @keyframes rise-sm { from { opacity: 0; transform: translate3d(0, 6px, 0); } }
+  @keyframes pop { 0% { transform: scale(.6); opacity: 0; } 60% { transform: scale(1.08); opacity: 1; } 100% { transform: none; } }
+  @keyframes fade { from { opacity: 0; } }
+  @keyframes drain { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+  button:not(:disabled):active, a.method:active, a.social:active, .method:active, .social:active { scale: .97; }
+  .rise { animation: rise .7s var(--out) backwards; animation-delay: calc(var(--d, 0) * 70ms + 40ms); }
+  .lockcard { animation: rise .7s var(--out) backwards; }
+  .lockcard > * { animation: rise-sm .6s var(--out) backwards; }
+  .lockcard > :nth-child(2) { animation-delay: .06s; } .lockcard > :nth-child(3) { animation-delay: .1s; } .lockcard > :nth-child(4) { animation-delay: .14s; }
+  .lockcard > :nth-child(5) { animation-delay: .18s; } .lockcard > :nth-child(6) { animation-delay: .22s; } .lockcard > :nth-child(7) { animation-delay: .26s; }
+  .job.open .body li { animation: rise-sm .45s var(--out) backwards; }
+  .job.open .body li:nth-child(2) { animation-delay: .03s; } .job.open .body li:nth-child(3) { animation-delay: .06s; } .job.open .body li:nth-child(4) { animation-delay: .09s; }
+  .job.open .body li:nth-child(5) { animation-delay: .12s; } .job.open .body li:nth-child(6) { animation-delay: .15s; } .job.open .body li:nth-child(n+7) { animation-delay: .18s; }
+  .job.open::before { animation: pop .45s var(--spring); }
+  .chip { transition: background .15s, border-color .15s, transform .2s var(--spring); }
+  .skillgroup .chip { animation: rise-sm .5s var(--out) backwards; }
+  @media (hover: hover) { .chip:hover { transform: translateY(-1px); } }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>

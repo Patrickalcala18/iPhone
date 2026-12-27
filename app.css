@@ -646,3 +646,207 @@ b.pk-d { color: #b42318; } b.pk-t { color: #9a6200; }
 .pk-m.last { outline: 2px solid var(--text); outline-offset: 1px; }
 @media (max-width: 520px) { .pk-half { min-height: 140px; } .pk-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pk-stats > div:nth-child(3) { border-left: 0; } .pk-stats > div:nth-child(n+3) { border-top: 1px solid var(--border); } .pk-btn kbd { display: none; } }
 .panel2 h3 .btn.sm { height: 28px; padding: 0 10px; font-size: 12.5px; }
+
+/* =====================================================================
+   Motion layer. Transform and opacity only; everything respects
+   reduced-motion (see the rule near the top). Square geometry stays.
+   ===================================================================== */
+:root {
+  --out: cubic-bezier(.16, 1, .3, 1);          /* fast start, long settle */
+  --spring: cubic-bezier(.34, 1.36, .64, 1);   /* small overshoot */
+  --sheet: cubic-bezier(.32, .72, 0, 1);       /* iOS-style sheet */
+}
+@keyframes rise { from { opacity: 0; transform: translate3d(0, 10px, 0); } }
+@keyframes rise-sm { from { opacity: 0; transform: translate3d(0, 5px, 0); } }
+@keyframes from-r { from { opacity: 0; transform: translate3d(18px, 0, 0); } }
+@keyframes from-l { from { opacity: 0; transform: translate3d(-18px, 0, 0); } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes grow-y { from { transform: scaleY(0); } }
+@keyframes grow-x { from { transform: scaleX(0); } }
+@keyframes pop { 0% { transform: scale(.6); opacity: 0; } 60% { transform: scale(1.08); opacity: 1; } 100% { transform: none; } }
+@keyframes bump { 0% { transform: none; } 40% { transform: scale(1.14) translateY(-1px); } 100% { transform: none; } }
+@keyframes stamp { 0% { opacity: 0; transform: scale(2.2) rotate(-10deg); } 65% { opacity: 1; transform: scale(.94) rotate(1deg); } 100% { transform: none; } }
+@keyframes drain { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+@keyframes sweep { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+@keyframes turn { from { transform: rotate(0); } to { transform: rotate(180deg); } }
+@keyframes slam { 0% { transform: scale(.94); } 55% { transform: scale(1.03); } 100% { transform: none; } }
+@keyframes away { to { opacity: 0; transform: scale(.96) translateY(-6px); } }
+
+/* ---- page transitions ---- */
+.pg-in > *,
+.pg-in .rows > *, .pg-in .menu > .mi, .pg-in .kpis > .kpi > *, .pg-in .bargrp,
+.pg-in .brk-row, .pg-in .quickgrid > *, .pg-in .tpls > *, .pg-in .grid > .item {
+  animation: rise .6s var(--out) backwards; animation-delay: calc(var(--i, 0) * 30ms);
+}
+.pg-in .bars .bar { animation: grow-y .9s var(--out) backwards; animation-delay: calc(160ms + var(--i, 0) * 45ms); transform-origin: 50% 100%; }
+.pg-in .brk-row .fill { animation: grow-x 1s var(--out) backwards; animation-delay: calc(220ms + var(--i, 0) * 40ms); transform-origin: 0 50%; }
+.pg-in .gridy div { animation: fade .8s ease backwards .1s; }
+.pg-r .rows > *, .pg-r .kpis > .kpi > *, .pg-r .panel2 .kpi { animation: from-r .5s var(--out) backwards; animation-delay: calc(var(--i, 0) * 22ms); }
+.pg-l .rows > *, .pg-l .kpis > .kpi > *, .pg-l .panel2 .kpi { animation: from-l .5s var(--out) backwards; animation-delay: calc(var(--i, 0) * 22ms); }
+.pg-swap .rows > *, .pg-swap .grid > .item, .pg-swap .group { animation: rise-sm .42s var(--out) backwards; animation-delay: calc(var(--i, 0) * 20ms); }
+.pg-r .monthnav b, .pg-l .monthnav b { animation: fade .35s ease backwards; }
+
+/* ---- sliding markers ---- */
+.glide { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 0; will-change: transform;
+  transition: transform .5s var(--out), width .5s var(--out), height .5s var(--out); }
+.glide.still, .seg-thumb.still, .cmdk-hl.still { transition: none !important; }
+@media (min-width: 960px) {
+  .nav { z-index: 1; }
+  .nav.on { background: transparent; }
+  .nav.on::before { display: none; }
+  .glide.g-side { background: var(--surface-2); border-radius: var(--r-sm); }
+  .glide.g-side::before { content: ""; position: absolute; left: -10px; top: 7px; bottom: 7px; width: 2px; background: var(--text); }
+}
+.tab.on::before { display: none; }
+.glide.g-tab { background: var(--text); }
+.chips { position: relative; }
+.chips:has(> .g-chip) .chip.on { box-shadow: none; }
+.chips .chip { position: relative; z-index: 1; }
+.glide.g-chip { background: var(--text); }
+
+/* segmented control: one thumb slides under the labels */
+.seg { position: relative; isolation: isolate; }
+.seg button { position: relative; z-index: 1; transition: color .25s, background .15s, transform .18s var(--spring); }
+.seg.has-thumb button.on { background: transparent; }
+.seg-thumb { position: absolute; left: 0; top: 0; bottom: 0; background: var(--text); z-index: 0; pointer-events: none; will-change: transform;
+  transition: transform .45s var(--out), width .45s var(--out); }
+.seg:not(.has-thumb) .seg-thumb { opacity: 0; }
+
+/* ---- press feedback ---- */
+.btn, .ib, .chip, .mi, .qbtn, .tpl, .item, .tab, .nav, .cmdbtn, .sync, .fab, .addph, .row, .bargrp, .cmdk-i, .monthnav .ib {
+  -webkit-tap-highlight-color: transparent;
+}
+.btn { position: relative; overflow: hidden; transition: background .15s, border-color .15s, color .15s, opacity .2s, transform .2s var(--spring); }
+.ib { transition: color .15s, border-color .15s, background .15s, transform .2s var(--spring); }
+.chip { transition: color .2s, background .2s, border-color .2s, transform .2s var(--spring); }
+.mi, .qbtn, .tpl { transition: background .15s, border-color .15s, transform .22s var(--spring); }
+.item { transition: border-color .15s, background .15s, transform .22s var(--spring); }
+.row { transition: background .15s, transform .22s var(--spring); }
+.tab, .nav { transition: color .2s, background .15s, transform .2s var(--spring); }
+.btn:active, .ib:active, .chip:active, .seg button:active, .sync:active { transform: scale(.96); transition-duration: .08s; }
+.mi:active, .qbtn:active, .tpl:active, .item:active, .row:active, .nav:active, .cmdk-i:active { transform: scale(.985); transition-duration: .08s; }
+.tab:active { transform: scale(.92); transition-duration: .08s; }
+.chipset .chip.on { animation: bump .32s var(--spring); }
+
+/* icons answer the pointer */
+svg[data-i], svg[data-i] path, svg[data-i] rect { transition: transform .3s var(--spring); transform-box: fill-box; transform-origin: center; }
+@media (hover: hover) {
+  .btn:hover svg[data-i="plus"], .fab:hover svg[data-i="plus"], .hdr-action:hover svg[data-i="plus"] { transform: rotate(90deg); }
+  .btn:hover svg[data-i="download"], .mi:hover svg[data-i="download"] { transform: translateY(2px); }
+  .btn:hover svg[data-i="upload"], .mi:hover svg[data-i="upload"] { transform: translateY(-2px); }
+  .btn:hover svg[data-i="send"] { transform: translate(2px, -2px); }
+  .btn:hover svg[data-i="check"] { transform: scale(1.15); }
+  .btn:hover svg[data-i="shuffle"] { transform: scaleX(-1); }
+  .ib:hover svg[data-i="search"], .cmdbtn:hover svg[data-i="search"], .nav:hover svg[data-i="search"] { transform: scale(1.12) rotate(-8deg); }
+  .ib:hover svg[data-i="lock"] path:first-of-type, .nav:hover svg[data-i="lock"] path:first-of-type, .mi:hover svg[data-i="lock"] path:first-of-type { transform: translateY(-2px); }
+  .ib:hover svg[data-i="x"] { transform: rotate(90deg); }
+  .mi:hover .chev, .row:hover .chev, .item:hover .chev, a:hover > .chev { transform: translateX(3px); }
+  .monthnav .ib:hover svg[data-i="chevron"] { transform: translateX(2px); }
+  .monthnav .ib:hover svg[data-i="left"] { transform: translateX(-2px); }
+  .nav:hover svg[data-i] { transform: scale(1.08); }
+  .mi:hover > svg:first-child { transform: scale(1.1); }
+  .kpis .kpi:hover small svg { transform: scale(1.15); }
+}
+.nav.on.just svg[data-i], .tab.on.just svg[data-i] { animation: pop .5s var(--spring); }
+
+/* loading buttons: a thin bar sweeps along the bottom */
+.btn.loading { opacity: .85 !important; }
+.btn.loading::after { content: ""; position: absolute; left: 0; bottom: 0; width: 40%; height: 2px; background: currentColor; opacity: .6; animation: sweep 1s var(--sheet) infinite; }
+
+/* ---- sheet: spring in, quick out, drag down to close on phones ---- */
+.scrim { transition: opacity .3s ease; }
+.sheet.open .scrim { -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+.sheet .card { transition: transform .26s cubic-bezier(.4, 0, .8, .4); will-change: transform; }
+.sheet.open .card { transition: transform .55s var(--sheet); }
+.sheet.dragging .card, .sheet.dragging .scrim { transition: none !important; }
+.sh-in .sb > *, .sh-in .sb .form > *, .sh-in .sb .rows > *, .sh-in .sb .menu > .mi, .sh-in .sb .quickgrid > *,
+.sh-in .sb .fields > .frow, .sh-in .sb .tpls > *, .sh-in .sb .keys > div, .sh-in .sb .lines > * {
+  animation: rise .55s var(--out) backwards; animation-delay: calc(90ms + var(--i, 0) * 26ms);
+}
+.sh-in .sf { animation: fade .4s ease backwards .18s; }
+@media (max-width: 699px) {
+  .sheet .grab, .sheet .sh { touch-action: none; cursor: grab; }
+  .grab { position: relative; }
+  .grab::after { content: ""; position: absolute; inset: -12px -80px; }
+}
+
+/* ---- invoice paper ---- */
+.invdoc .stamp { animation: stamp .6s var(--spring) backwards .35s; }
+.sh-in .invdoc .items tbody tr { animation: rise-sm .5s var(--out) backwards; animation-delay: .25s; }
+.sh-in .invdoc .sum > div { animation: rise-sm .5s var(--out) backwards; animation-delay: .32s; }
+
+/* ---- toast: springs up, a hairline drains while it is shown ---- */
+.toast { transition: opacity .2s, transform .45s var(--spring); }
+.toast::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: currentColor; opacity: .3; transform-origin: 0 50%; transform: scaleX(0); }
+.toast.show::after { animation: drain 2.4s linear forwards; }
+.toast:not(.show) { transform: translate(-50%, 14px) scale(.96); }
+@media (min-width: 960px) {
+  .toast:not(.show), body:has(#v-app:not([hidden])) .toast:not(.show) { transform: translateY(14px) scale(.96); }
+}
+
+/* ---- command palette ---- */
+.cmdk .scrim { opacity: 0; transition: opacity .2s ease; }
+.cmdk.open .scrim { opacity: 1; -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+.cmdk-box { opacity: 0; transform: translateY(-8px) scale(.985); transition: opacity .16s ease, transform .3s var(--out); }
+.cmdk.open .cmdk-box { opacity: 1; transform: none; transition: opacity .18s ease, transform .45s var(--spring); }
+.cmdk-list { position: relative; }
+.cmdk-i { position: relative; z-index: 1; transition: transform .2s var(--spring); }
+.cmdk-i[aria-selected="true"] { background: transparent; box-shadow: none; }
+.cmdk-hl { position: absolute; left: 6px; right: 6px; top: 0; background: var(--surface-2); border-radius: var(--r-sm); box-shadow: inset 2px 0 0 var(--text); pointer-events: none;
+  transition: transform .28s var(--out), height .28s var(--out); }
+.cmdk-list.intro .cmdk-i, .cmdk-list.intro .cmdk-g { animation: rise-sm .4s var(--out) backwards; animation-delay: calc(var(--i, 0) * 18ms); }
+
+/* ---- header, sync, fab ---- */
+.shell .top { background: color-mix(in srgb, var(--bg) 82%, transparent); -webkit-backdrop-filter: saturate(1.4) blur(14px); backdrop-filter: saturate(1.4) blur(14px); transition: box-shadow .25s; }
+.shell .top.scrolled { box-shadow: 0 8px 24px -18px rgba(0,0,0,.35); }
+
+.t-swap { animation: rise-sm .4s var(--out) backwards; }
+.sync i { transition: background .3s; }
+.sync[data-s="syncing"] i { animation: turn .9s var(--sheet) infinite; }
+.sync[data-s="ok"] i { animation: pop .5s var(--spring); }
+.sync[data-s="error"] i { animation: bump .4s ease 2; }
+.fab { transition: background .15s, transform .45s var(--spring), opacity .25s; }
+.fab.tuck { transform: translateY(calc(100% + 96px)); opacity: 0; }
+.fab.pop { animation: pop .5s var(--spring); }
+.fab:active { transform: scale(.95); }
+
+/* ---- chart, tooltip, kpis ---- */
+.bar { transition: height .45s var(--out), opacity .2s; }
+@media (hover: hover) { .bars:hover .bargrp:not(:hover) .bar { opacity: .35; } }
+.viz-tip:not([hidden]) { animation: rise-sm .18s var(--out); }
+.kpi b, .pk-stats b { will-change: contents; }
+.f > span { transition: color .2s; }
+.f:focus-within > span, .fld:focus-within > span { color: var(--text); }
+
+/* ---- lock screen ---- */
+.view.center .panel { animation: rise .7s var(--out) backwards; }
+.view.center .panel > * { animation: rise .6s var(--out) backwards; }
+.view.center .panel > :nth-child(1) { animation-delay: .06s; } .view.center .panel > :nth-child(2) { animation-delay: .1s; }
+.view.center .panel > :nth-child(3) { animation-delay: .14s; } .view.center .panel > :nth-child(4) { animation-delay: .18s; }
+.view.center .panel > :nth-child(5) { animation-delay: .22s; }
+.lockmark { transition: transform .4s var(--spring); }
+.panel:focus-within .lockmark { transform: rotate(-6deg) scale(1.06); }
+.panel.opening { animation: away .32s ease-in forwards !important; }
+.panel.opening .lockmark { transform: scale(1.2); }
+.spin { border-radius: 0; animation: turn .9s var(--sheet) infinite; border: 0; width: 14px; height: 14px; background: var(--text); }
+
+/* ---- vault list ---- */
+.item { animation: rise .55s var(--out) backwards; }
+.group h3 { animation: fade .5s ease backwards; }
+
+/* ---- picker ---- */
+.pk-half { transition: background .12s, color .12s, opacity .25s; }
+.pk-half b { transition: letter-spacing .5s var(--out); }
+.pk-stage.won[data-r="D"] .pk-d, .pk-stage.won[data-r="T"] .pk-t { animation: slam .55s var(--spring); }
+.pk-stage.won[data-r="D"] .pk-d b, .pk-stage.won[data-r="T"] .pk-t b { letter-spacing: .2em; }
+.pk-stage:not(.rolling)[data-r="D"] .pk-d::after, .pk-stage:not(.rolling)[data-r="T"] .pk-t::after { animation: fade .4s ease backwards .1s; }
+.pk-stage.rolling .pk-half { transition-duration: .05s; }
+.pk-out.pop { animation: rise-sm .4s var(--out); }
+.pk-btn[disabled] { opacity: 1; }
+.pk-btn[disabled] svg { animation: turn .5s var(--sheet) infinite; }
+.pk-m.last { animation: pop .45s var(--spring); }
+.pk-stats b.bump { animation: bump .4s var(--spring); }
+@media (min-width: 960px) {
+  .kpis:has(> .kpi:nth-child(2):last-child) { grid-template-columns: repeat(2, 1fr); }
+  .kpis:has(> .kpi:nth-child(3):last-child) { grid-template-columns: repeat(3, 1fr); }
+}
