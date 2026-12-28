@@ -628,7 +628,6 @@ button.row:hover { background: var(--surface-2); }
 .pk-stage[data-r="T"] .pk-t { background: #a86c00; color: #fff; }
 .pk-stage[data-r="D"] .pk-t, .pk-stage[data-r="T"] .pk-d { opacity: .55; }
 .pk-stage:not(.rolling)[data-r="D"] .pk-d::after, .pk-stage:not(.rolling)[data-r="T"] .pk-t::after { content: ""; position: absolute; inset: 6px; border: 1px solid rgba(255,255,255,.55); border-radius: 3px; }
-.pk-out { text-align: center; font-size: 15px; font-weight: 600; letter-spacing: .02em; color: var(--muted); min-height: 20px; }
 .pk-btn { height: 52px; font-size: 16px; justify-content: center; width: 100%; }
 .pk-btn kbd { margin-left: 8px; }
 .pk-note { margin: 0; color: var(--faint); font-size: 12.5px; text-align: center; }
@@ -861,7 +860,6 @@ svg[data-i], svg[data-i] path, svg[data-i] rect { transition: transform .17s var
 .pk-stage.won[data-r="D"] .pk-d b, .pk-stage.won[data-r="T"] .pk-t b { letter-spacing: .2em; }
 .pk-stage:not(.rolling)[data-r="D"] .pk-d::after, .pk-stage:not(.rolling)[data-r="T"] .pk-t::after { animation: fade .22s ease backwards .06s; }
 .pk-stage.rolling .pk-half { transition-duration: .03s; }
-.pk-out.pop { animation: rise-sm .22s var(--out); }
 .cg-board.done .cg-tile.win { animation: slam .3s var(--spring); }
 .cg-tile.win::after { animation: fade .22s ease backwards .06s; }
 .pk-btn[disabled] { opacity: 1; }

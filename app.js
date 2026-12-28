@@ -2036,6 +2036,36 @@
     $('.call-t', d).textContent = state === 'shuffling' ? 'Shuffling' : name ? `${name}!` : 'Tap to deal';
     if (color) call.style.setProperty('--res', color);
     if (anim && !calm()) { replay(call, 'pop'); if (state === 'result') replay(d, 'hit'); }
+    stageShow(state, name, color, anim);
+  }
+  /* the show: the chibi dances while picking and celebrates the result next to the name plate */
+  const DANCE = '/chibi-dance.webp', STILL = '/chibi-still.webp', CHEER_MS = 3000;
+  let cheerT = 0;
+  const inkFor = hex => { const n = parseInt(hex.slice(1), 16); return ((n >> 16) * .299 + (n >> 8 & 255) * .587 + (n & 255) * .114) > 160 ? '#1a1a1a' : '#fff'; };
+  function plateTint(color) {
+    const pl = $('#pk-plate'); if (!pl) return;
+    if (!color) { pl.classList.remove('tinted'); return; }
+    pl.style.setProperty('--res', color); pl.style.setProperty('--ink', inkFor(color));
+    pl.classList.add('tinted');
+  }
+  function chibiDance(on) {
+    const c = $('#pk-chibi'); if (!c) return;
+    const want = on && !calm() ? DANCE : STILL;
+    if (!c.src.endsWith(want)) c.src = want;
+  }
+  function stageShow(state, name, color, anim) {
+    const sh = $('#pk-show'); if (!sh) return;
+    clearTimeout(cheerT);
+    sh.dataset.state = state;
+    $('#pk-eye').textContent = state === 'shuffling' ? 'Shuffling' : state === 'result' ? 'Dealer picks' : 'Your dealer';
+    $('#pk-key').textContent = state === 'result' && name ? name[0] : '';
+    plateTint(state === 'result' ? color : null);
+    if (state === 'shuffling') chibiDance(true);
+    else if (state === 'result' && anim) {
+      chibiDance(true);
+      if (!calm()) replay(sh, 'hit');
+      cheerT = setTimeout(() => chibiDance(false), CHEER_MS); // dance a little longer, then rest
+    } else chibiDance(false);
   }
   // runs one 2-second pick: the highlight slows down and lands at exactly CG_MS
   function spin(steps, bar, onStep, onEnd) {
@@ -2061,7 +2091,7 @@
     stage.dataset.r = ''; stage.classList.remove('won'); stage.classList.add('rolling');
     out.textContent = 'Picking…';
     dealerSays('shuffling', '', '', true);
-    spin(N, $('#pk-bar i'), st => { stage.dataset.r = (N - st) % 2 ? other : result; }, reduce => {
+    spin(N, $('#pk-bar i'), st => { const side = (N - st) % 2 ? other : result; stage.dataset.r = side; plateTint(SIDE_COLOR[side]); }, reduce => {
       stage.classList.remove('rolling');
       stage.dataset.r = result;
       if (!reduce) { replay(stage, 'won'); replay(out, 'pop'); }
@@ -2086,7 +2116,7 @@
     tiles.forEach(t => t.classList.remove('hot', 'win'));
     out.textContent = 'Picking…';
     dealerSays('shuffling', '', '', true);
-    spin(N, $('#cg-bar i'), st => { const on = at(st); tiles.forEach((t, j) => t.classList.toggle('hot', j === on)); }, reduce => {
+    spin(N, $('#cg-bar i'), st => { const on = at(st); tiles.forEach((t, j) => t.classList.toggle('hot', j === on)); plateTint(COLORS[on].c); }, reduce => {
       tiles.forEach((t, j) => { t.classList.toggle('hot', j === result); t.classList.toggle('win', j === result); });
       board.classList.add('done');
       const col = COLORS[result];
@@ -2167,7 +2197,11 @@
       head,
       h('section', { class: 'panel2 pk' },
         stage,
-        h('div', { class: 'pk-out', id: 'pk-out', role: 'status', 'aria-live': 'polite', text: lastText }),
+        h('div', { class: 'show', id: 'pk-show', 'data-state': 'idle' },
+          h('div', { class: 'floor', 'aria-hidden': 'true' }, h('img', { class: 'chibi', id: 'pk-chibi', src: STILL, alt: '', width: '200', height: '360', decoding: 'async' })),
+          h('div', { class: 'plate', id: 'pk-plate', role: 'status', 'aria-live': 'polite' },
+            h('span', { class: 'pl-eye' }, h('span', { class: 'k', id: 'pk-key' }), h('span', { id: 'pk-eye', text: 'Your dealer' })),
+            h('b', { class: 'pl-name', id: 'pk-out', text: lastText }))),
         h('button', { class: 'btn primary pk-btn', id: 'pk-btn', type: 'button', onclick: pickNow }, icon('shuffle'), 'Pick', h('kbd', { text: 'Space' })),
         h('p', { class: 'pk-note', text: note })),
       h('section', { class: 'panel2' },

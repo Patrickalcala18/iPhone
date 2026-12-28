@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="/dealer.css">
 <link rel="apple-touch-icon" href="/picker-icon.png">
 <link rel="preload" href="/dealer.webp" as="image">
+<link rel="preload" href="/chibi-dance.webp" as="image">
 <script src="/picker.js" defer></script>
 </head>
 <body>
@@ -58,7 +59,13 @@
     <div class="board dt" id="board-dt"></div>
     <div class="board cg" id="board-cg"></div>
     <div class="bar" aria-hidden="true"><i id="bar"></i></div>
-    <div class="out" id="out" role="status" aria-live="polite">Ready</div>
+    <div class="show" id="show" data-state="idle">
+      <div class="floor" aria-hidden="true"><img class="chibi" id="chibi" src="/chibi-still.webp" alt="" width="200" height="360" decoding="async"></div>
+      <div class="plate" id="plate" role="status" aria-live="polite">
+        <span class="pl-eye"><span class="k" id="plKey"></span><span id="plEye">Your dealer</span></span>
+        <b class="pl-name" id="out">Ready</b>
+      </div>
+    </div>
     <button class="btn primary pick" id="pick" type="button">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4h4v4M4 18.5h3.2a4 4 0 0 0 3.3-1.7l3-4.6a4 4 0 0 1 3.3-1.7H20M20 4l-4.5 4.5M16 20h4v-4M4 5.5h3.2a4 4 0 0 1 3.1 1.5M20 20l-3.2-3.2"/></svg>
       Pick<kbd class="desk">Space</kbd>

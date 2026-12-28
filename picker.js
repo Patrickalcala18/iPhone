@@ -12,14 +12,14 @@
       hash: 'dragon-tiger', title: 'Dragon or Tiger',
       sub: 'Tap Pick for a random side. Each pick takes 2 seconds.',
       note: 'Each pick is a fair 50/50. It can’t predict the next card, and a tie can still happen.',
-      opts: [{ k: 'D', name: 'Dragon', c: '#9e1b1b' }, { k: 'T', name: 'Tiger', c: '#a86c00' }],
+      opts: [{ k: 'D', name: 'Dragon', c: '#9e1b1b', ink: '#fff' }, { k: 'T', name: 'Tiger', c: '#a86c00', ink: '#fff' }],
       steps: 14, ring: [0, 1],
     },
     cg: {
       hash: 'color-game', title: 'Color Game',
       sub: 'Tap Pick for a random color. Each pick takes 2 seconds.',
       note: 'Each color has an equal 1 in 6 chance. It can’t predict the next roll.',
-      opts: [{ k: 'Y', name: 'Yellow', c: '#f2c300' }, { k: 'W', name: 'White', c: '#ffffff' }, { k: 'P', name: 'Pink', c: '#e0559a' }, { k: 'B', name: 'Blue', c: '#1f5fd1' }, { k: 'R', name: 'Red', c: '#c62828' }, { k: 'G', name: 'Green', c: '#1d8a4a' }],
+      opts: [{ k: 'Y', name: 'Yellow', c: '#f2c300', ink: '#1a1a1a' }, { k: 'W', name: 'White', c: '#ffffff', ink: '#1a1a1a' }, { k: 'P', name: 'Pink', c: '#e0559a', ink: '#fff' }, { k: 'B', name: 'Blue', c: '#1f5fd1', ink: '#fff' }, { k: 'R', name: 'Red', c: '#c62828', ink: '#fff' }, { k: 'G', name: 'Green', c: '#1d8a4a', ink: '#fff' }],
       steps: 26, ring: [0, 1, 2, 5, 4, 3], // the highlight travels around the 3 x 2 board
     },
   };
@@ -62,6 +62,35 @@
     d.addEventListener('pointerleave', () => { tilt.style.setProperty('--ry', '0deg'); tilt.style.setProperty('--rx', '0deg'); });
   }
 
+  /* ---------- the show: the chibi dances while picking and celebrates the result ---------- */
+  const DANCE = '/chibi-dance.webp', STILL = '/chibi-still.webp', CHEER_MS = 3000;
+  new Image().src = DANCE; // warm the cache so the first dance starts at once
+  let cheerT = 0;
+  function dance(on) {
+    const c = $('#chibi'), want = on && !calm() ? DANCE : STILL;
+    if (!c.src.endsWith(want)) c.src = want;
+  }
+  function tint(opt) {
+    const pl = $('#plate');
+    if (!opt) { pl.classList.remove('tinted'); return; }
+    pl.style.setProperty('--res', opt.c); pl.style.setProperty('--ink', opt.ink);
+    pl.classList.add('tinted');
+  }
+  function stageShow(state, opt, anim) {
+    const sh = $('#show');
+    clearTimeout(cheerT);
+    sh.dataset.state = state;
+    $('#plEye').textContent = state === 'shuffling' ? 'Shuffling' : state === 'result' ? 'Dealer picks' : 'Your dealer';
+    $('#plKey').textContent = opt ? opt.k : '';
+    tint(state === 'result' ? opt : null);
+    if (state === 'shuffling') dance(true);
+    else if (state === 'result' && anim) {
+      dance(true);
+      if (!calm()) replay(sh, 'hit');
+      cheerT = setTimeout(() => dance(false), CHEER_MS); // dance a little longer, then rest
+    } else dance(false);
+  }
+
   /* ---------- boards ---------- */
   function buildBoards() {
     for (const g of ['dt', 'cg']) {
@@ -80,8 +109,8 @@
     b.classList.toggle('live', idx >= 0); b.classList.toggle('done', idx >= 0);
     $$('.opt', b).forEach((t, j) => { t.classList.toggle('hot', j === idx); t.classList.toggle('win', j === idx); });
     $('#bar').style.transform = `scaleX(${idx >= 0 ? 1 : 0})`;
-    const out = $('#out'); out.classList.remove('pop');
-    out.textContent = idx >= 0 ? GAMES[g].opts[idx].name : 'Ready';
+    $('#out').textContent = idx >= 0 ? GAMES[g].opts[idx].name : 'Ready';
+    stageShow(idx >= 0 ? 'result' : 'idle', idx >= 0 ? GAMES[g].opts[idx] : null, false);
     dealerSays(idx >= 0 ? 'result' : 'idle', idx >= 0 ? GAMES[g].opts[idx] : null, false);
   }
 
@@ -96,7 +125,8 @@
     S.busy = true; btn.disabled = true; $('#clear').disabled = true;
     b.classList.add('live'); b.classList.remove('done');
     tiles.forEach(t => t.classList.remove('hot', 'win'));
-    out.classList.remove('pop'); out.textContent = 'Picking…';
+    out.textContent = 'Picking…';
+    stageShow('shuffling', null, true);
     dealerSays('shuffling', null, true);
     const frame = now => {
       if (run !== S.run) return; // switched game mid-pick
@@ -104,13 +134,13 @@
       bar.style.transform = `scaleX(${k})`;
       if (!reduce) {
         const s = Math.min(N, Math.floor((1 - Math.pow(1 - k, 2.6)) * N)); // fast at first, slowing to a stop
-        if (s !== last) { last = s; const on = at(s); tiles.forEach((t, j) => t.classList.toggle('hot', j === on)); }
+        if (s !== last) { last = s; const on = at(s); tiles.forEach((t, j) => t.classList.toggle('hot', j === on)); tint(G.opts[on]); }
       }
       if (k < 1) { requestAnimationFrame(frame); return; }
       tiles.forEach((t, j) => { t.classList.toggle('hot', j === result); t.classList.toggle('win', j === result); });
       b.classList.add('done');
       out.textContent = G.opts[result].name;
-      if (!reduce) replay(out, 'pop');
+      stageShow('result', G.opts[result], true);
       dealerSays('result', G.opts[result], true);
       S.hist[g].unshift(G.opts[result].k); if (S.hist[g].length > 60) S.hist[g].length = 60;
       save(); paintStats(true);
