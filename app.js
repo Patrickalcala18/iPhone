@@ -717,7 +717,7 @@
     clearTimeout(toastT);
     $('#toast').classList.remove('show');
     closeCmdk();
-    PICK.hist = []; PICK.cg = []; stopPick();
+    PICK.hist = []; PICK.cg = []; PICK.rl = []; PICK.wheel = null; stopPick();
     setSync('off');
     gate(S.meta ? 'unlock' : 'setup', msg);
   }
@@ -1988,13 +1988,16 @@
 
   /* ---- more + settings ---- */
 
-  /* ======================= picker: Dragon or Tiger / Color Game ======================= */
-  const PICK = { hist: [], busy: false, mode: 'dt', cg: [], run: 0 };
+  /* ======================= picker: Dragon or Tiger / Color Game / Roulette ======================= */
+  const PICK = { hist: [], busy: false, mode: 'dt', cg: [], rl: [], wheel: null, run: 0 };
   const SIDES = { D: 'Dragon', T: 'Tiger' };
   // a fair coin from the browser's cryptographic random source
   const coin = () => (crypto.getRandomValues(new Uint32Array(1))[0] & 1 ? 'T' : 'D');
   // a fair 1-in-6 (rejection sampling keeps every color exactly equal)
   const die6 = () => { const a = new Uint32Array(1); do crypto.getRandomValues(a); while (a[0] >= 4294967292); return a[0] % 6; };
+  // a fair roulette number, 0 to 36 (same rejection sampling, so all 37 are equally likely)
+  const spin37 = () => { const a = new Uint32Array(1), lim = 4294967296 - (4294967296 % 37); do crypto.getRandomValues(a); while (a[0] >= lim); return a[0] % 37; };
+  const RL = window.Roulette;
   const COLORS = [
     { k: 'Y', name: 'Yellow', c: '#f2c300', ink: '#1a1a1a' },
     { k: 'W', name: 'White', c: '#ffffff', ink: '#1a1a1a' },
@@ -2033,7 +2036,7 @@
     const call = $('.call', d);
     d.dataset.state = state;
     d.disabled = state === 'shuffling';
-    $('.call-t', d).textContent = state === 'shuffling' ? 'Shuffling' : name ? `${name}!` : 'Tap to deal';
+    $('.call-t', d).textContent = state === 'shuffling' ? (PICK.mode === 'rl' ? 'Spinning' : 'Shuffling') : name ? `${name}!` : 'Tap to deal';
     if (color) call.style.setProperty('--res', color);
     if (anim && !calm()) { replay(call, 'pop'); if (state === 'result') replay(d, 'hit'); }
   }
@@ -2081,6 +2084,7 @@
   function pickNow() {
     if (PICK.busy || S.view !== 'pick') return;
     if (PICK.mode === 'cg') return pickColor();
+    if (PICK.mode === 'rl') return pickRoulette();
     const stage = $('#pk-stage'), btn = $('#pk-btn'), out = $('#pk-out');
     if (!stage) return;
     const result = coin(), other = result === 'D' ? 'T' : 'D', N = 14;
@@ -2130,10 +2134,37 @@
       PICK.busy = false; btn.disabled = false; btn.focus({ preventScroll: true });
     });
   }
+  function pickRoulette() {
+    const w = PICK.wheel, btn = $('#pk-btn'), out = $('#pk-out'), board = $('#rl-board');
+    if (!w || !board) return;
+    const n = spin37(), run = ++PICK.run;
+    PICK.busy = true; btn.disabled = true;
+    board.classList.remove('done');
+    out.textContent = 'Spinning…';
+    ride(w.hub);
+    dealerSays('shuffling', '', '', true);
+    const bar = $('#rl-bar i');
+    w.spin(n, CG_MS, {
+      alive: () => run === PICK.run,
+      progress: k => { bar.style.transform = `scaleX(${k})`; },
+      done: () => {
+        const r = RL.info(n);
+        board.classList.add('done');
+        out.textContent = `${r.name}. ${r.tags.join(', ')}`;
+        ride(w.tile, 'jump');
+        dealerSays('result', r.name, r.c, true);
+        PICK.rl.unshift(n); if (PICK.rl.length > 60) PICK.rl.length = 60;
+        paintPickStats();
+        if (navigator.vibrate) navigator.vibrate(18);
+        PICK.busy = false; btn.disabled = false; btn.focus({ preventScroll: true });
+      },
+    });
+  }
   function stopPick() { PICK.run++; PICK.busy = false; }
   function paintPickStats() {
     if (!$('#pk-stats')) return;
     if (PICK.mode === 'cg') return paintColorStats();
+    if (PICK.mode === 'rl') return paintRouletteStats();
     const hs = PICK.hist, d = hs.filter(x => x === 'D').length, t = hs.length - d;
     let run = 0; while (run < hs.length && hs[run] === hs[0]) run++;
     $('#pk-stats').replaceChildren(
@@ -2161,10 +2192,36 @@
     $('#pk-clear').disabled = !hs.length;
     countUp($('#pk-stats'), false);
   }
+  function paintRouletteStats() {
+    const hs = PICK.rl, tone = RL.tone;
+    let run = 0; while (run < hs.length && tone(hs[run]) === tone(hs[0])) run++;
+    const freq = new Map(); hs.forEach(n => freq.set(n, (freq.get(n) || 0) + 1));
+    const top = Math.max(0, ...freq.values()), hot = [...freq].filter(([, c]) => c === top);
+    $('#pk-stats').replaceChildren(
+      h('div', {}, h('small', { text: 'Spins' }), h('b', { text: String(hs.length) })),
+      h('div', {}, h('small', { text: 'Streak' }), h('b', { text: hs.length ? `${run} ${RL.TONES[tone(hs[0])].name}` : '—' })),
+      h('div', {}, h('small', { text: 'Hot number' }), h('b', { text: top < 2 ? '—' : hot.length > 1 ? 'Tie' : String(hot[0][0]) })),
+      h('div', {}, h('small', { text: 'Last' }), h('b', { text: hs.length ? RL.info(hs[0]).name : '—' })));
+    const groups = [
+      ['Red', n => tone(n) === 'red', 'c-rred s4'], ['Black', n => tone(n) === 'black', 'c-rblack s4'], ['Zero', n => n === 0, 'c-rgreen s4'],
+      ['Odd', n => n > 0 && n % 2 === 1, 'c-n s3'], ['Even', n => n > 0 && n % 2 === 0, 'c-n s3'], ['1–18', n => n >= 1 && n <= 18, 'c-n s3'], ['19–36', n => n >= 19, 'c-n s3'],
+    ];
+    const counts = groups.map(([, f]) => hs.filter(f).length), lead = Math.max(0, ...counts.slice(0, 3));
+    $('#cg-counts').replaceChildren(...groups.map(([name, , cls], i) => h('div', { class: `cg-count ${cls}` + (i < 3 && lead && counts[i] === lead ? ' cg-lead' : '') },
+      h('i', { 'aria-hidden': 'true' }), h('small', { text: name }), h('b', { text: String(counts[i]) }))));
+    $('#pk-hist').replaceChildren(...(hs.length ? hs.map((n, k) => h('span', { class: `pk-m cg-m c-r${tone(n)}` + (k ? '' : ' last'), title: RL.info(n).name, text: String(n) })) : [h('em', { text: 'Your spins show here, newest first.' })]));
+    $('#pk-clear').disabled = !hs.length;
+    countUp($('#pk-stats'), false);
+  }
   function clearPicks() {
     if (PICK.busy) return;
     ride(null);
-    if (PICK.mode === 'cg') {
+    if (PICK.mode === 'rl') {
+      PICK.rl = [];
+      if (PICK.wheel) PICK.wheel.rest(null);
+      const b = $('#rl-board'); if (b) b.classList.remove('done');
+      const bar = $('#rl-bar i'); if (bar) bar.style.transform = 'scaleX(0)';
+    } else if (PICK.mode === 'cg') {
       PICK.cg = [];
       const b = $('#cg-board'); if (b) { b.classList.remove('live', 'done'); $$('.cg-tile', b).forEach(t => t.classList.remove('hot', 'win')); $('#cg-bar i').style.transform = 'scaleX(0)'; }
     } else { PICK.hist = []; const st = $('#pk-stage'); if (st) { st.dataset.r = ''; $('#pk-bar i').style.transform = 'scaleX(0)'; } }
@@ -2175,11 +2232,22 @@
   PAGES.pick = () => {
     stopPick();
     const cg = PICK.mode === 'cg';
-    const mode = seg([['dt', 'Dragon Tiger'], ['cg', 'Color Game']], PICK.mode, v => { if (v === PICK.mode) return; stopPick(); PICK.mode = v; render(); }, 'big');
+    const rl = PICK.mode === 'rl';
+    const mode = seg([['dt', 'Dragon Tiger'], ['cg', 'Color Game'], ['rl', 'Roulette']], PICK.mode, v => { if (v === PICK.mode) return; stopPick(); PICK.mode = v; render(); }, 'big');
     const dealer = dealerCard();
-    const head = h('div', { class: 'ph-head pk-head' }, h('div', { class: 'dealer-hero' }, dealer, h('div', {}, h('div', { class: 'eyebrow', text: 'Your dealer · Randomizer' }), h('h2', { text: cg ? 'Color Game' : 'Dragon or Tiger' }), h('p', { text: cg ? 'Tap Pick for a random color. Each pick takes 2 seconds.' : 'Tap Pick for a random side. Each pick takes 2 seconds.' }))), mode);
+    const head = h('div', { class: 'ph-head pk-head' }, h('div', { class: 'dealer-hero' }, dealer, h('div', {}, h('div', { class: 'eyebrow', text: 'Your dealer · Randomizer' }), h('h2', { text: rl ? 'Roulette' : cg ? 'Color Game' : 'Dragon or Tiger' }), h('p', { text: rl ? 'Tap Spin for a random number. Each spin takes 2 seconds.' : cg ? 'Tap Pick for a random color. Each pick takes 2 seconds.' : 'Tap Pick for a random side. Each pick takes 2 seconds.' }))), mode);
     let stage, note;
-    if (cg) {
+    PICK.wheel = null;
+    if (rl) {
+      const w = PICK.wheel = RL.create({ tile: 'cg-tile', key: 'pk-k' });
+      w.el.id = 'rl-board';
+      const last = PICK.rl.length ? PICK.rl[0] : null;
+      w.rest(last);
+      if (last != null) w.el.classList.add('done');
+      stage = h('div', { class: 'cg cg-rl' }, w.el, h('div', { class: 'cg-bar', id: 'rl-bar', 'aria-hidden': 'true' }, h('i')));
+      if (last != null) $('.cg-bar i', stage).style.transform = 'scaleX(1)';
+      note = 'Single-zero wheel: each of the 37 numbers has an equal 1 in 37 chance. It can’t predict the next spin.';
+    } else if (cg) {
       const lastK = PICK.cg[0], lastI = COLORS.findIndex(c => c.k === lastK);
       stage = h('div', { class: 'cg' },
         h('div', { class: 'cg-board' + (lastK ? ' live done' : ''), id: 'cg-board' }, ...COLORS.map((c, i) => paintColor(h('div', { class: 'cg-tile' + (i === lastI ? ' hot win' : '') }, h('span', { class: 'pk-k', text: c.k }), h('b', { text: c.name })), c))),
@@ -2196,23 +2264,24 @@
       if (last) $('.cg-bar i', stage).style.transform = 'scaleX(1)';
       note = 'Each pick is a fair 50/50. It can’t predict the next card, and a tie can still happen.';
     }
-    const lastText = cg ? (PICK.cg[0] ? COLORS.find(c => c.k === PICK.cg[0]).name : 'Ready') : (PICK.hist[0] ? SIDES[PICK.hist[0]] : 'Ready');
+    const lastText = rl ? (PICK.rl.length ? RL.info(PICK.rl[0]).name : 'Ready') : cg ? (PICK.cg[0] ? COLORS.find(c => c.k === PICK.cg[0]).name : 'Ready') : (PICK.hist[0] ? SIDES[PICK.hist[0]] : 'Ready');
     const els = [
       head,
       h('section', { class: 'panel2 pk' },
         stage,
         h('p', { class: 'vh', id: 'pk-out', role: 'status', 'aria-live': 'polite', text: lastText }),
-        h('button', { class: 'btn primary pk-btn', id: 'pk-btn', type: 'button', onclick: pickNow }, icon('shuffle'), 'Pick', h('kbd', { text: 'Space' })),
+        h('button', { class: 'btn primary pk-btn', id: 'pk-btn', type: 'button', onclick: pickNow }, icon('shuffle'), rl ? 'Spin' : 'Pick', h('kbd', { text: 'Space' })),
         h('p', { class: 'pk-note', text: note })),
       h('section', { class: 'panel2' },
         h('h3', {}, 'This session', h('button', { class: 'btn sm', id: 'pk-clear', type: 'button', onclick: clearPicks }, 'Clear')),
         h('div', { class: 'pk-stats', id: 'pk-stats' }),
-        cg ? h('div', { class: 'cg-counts', id: 'cg-counts' }) : null,
+        cg || rl ? h('div', { class: 'cg-counts' + (rl ? ' rl-counts' : ''), id: 'cg-counts' }) : null,
         h('div', { class: 'pk-hist', id: 'pk-hist' })),
     ];
     queueMicrotask(() => {
       paintPickStats();
-      if (cg && PICK.cg[0]) { const c = COLORS.find(x => x.k === PICK.cg[0]); dealerSays('result', c.name, c.c, false); ride($$('.cg-tile')[COLORS.indexOf(c)]); }
+      if (rl && PICK.rl.length) { const r = RL.info(PICK.rl[0]); dealerSays('result', r.name, r.c, false); ride(PICK.wheel.tile); }
+      else if (cg && PICK.cg[0]) { const c = COLORS.find(x => x.k === PICK.cg[0]); dealerSays('result', c.name, c.c, false); ride($$('.cg-tile')[COLORS.indexOf(c)]); }
       else if (!cg && PICK.hist[0]) { dealerSays('result', SIDES[PICK.hist[0]], SIDE_COLOR[PICK.hist[0]], false); ride($('.pk-' + PICK.hist[0].toLowerCase())); }
     });
     return els;
@@ -2221,7 +2290,7 @@
     h('div', { class: 'menu' },
       h('a', { class: 'mi', href: '#/clients' }, icon('family'), h('span', {}, 'Clients', h('small', { text: `${live('clients').length} saved` })), icon('chevron', 'chev')),
       h('a', { class: 'mi', href: '#/vault' }, icon('shield'), h('span', {}, 'Vault', h('small', { text: 'IDs, passport, family details' })), icon('chevron', 'chev')),
-      h('a', { class: 'mi', href: '#/pick' }, h('img', { class: 'mi-face', src: '/picker-icon.png', alt: '', width: '24', height: '24' }), h('span', {}, 'Picker', h('small', { text: 'Dragon Tiger or Color Game, picked at random' })), icon('chevron', 'chev')),
+      h('a', { class: 'mi', href: '#/pick' }, h('img', { class: 'mi-face', src: '/picker-icon.png', alt: '', width: '24', height: '24' }), h('span', {}, 'Picker', h('small', { text: 'Dragon Tiger, Color Game or Roulette, picked at random' })), icon('chevron', 'chev')),
       h('a', { class: 'mi', href: '#/settings' }, icon('sliders'), h('span', {}, 'Settings', h('small', { text: 'Business details, accounts, security, backup' })), icon('chevron', 'chev'))),
     h('div', { class: 'sec', text: 'Sync' }),
     h('div', { class: 'menu' }, h('button', { class: 'mi', type: 'button', 'data-act': 'sync-now' }, icon('cloud'), h('span', {}, 'Sync now', h('small', { id: 'sync-status', text: syncText() })))),

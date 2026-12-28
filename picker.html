@@ -8,9 +8,9 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f7f7f5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f0f0e" media="(prefers-color-scheme: dark)">
-<meta name="description" content="A fair random picker for Dragon Tiger and Color Game.">
-<title>Picker · Dragon Tiger &amp; Color Game</title>
-<meta property="og:title" content="Picker · Dragon Tiger & Color Game">
+<meta name="description" content="A fair random picker for Dragon Tiger, Color Game and Roulette.">
+<title>Picker · Dragon Tiger, Color Game &amp; Roulette</title>
+<meta property="og:title" content="Picker · Dragon Tiger, Color Game & Roulette">
 <meta property="og:description" content="Tap Pick for a fair random result. Each pick takes 2 seconds.">
 <link rel="icon" type="image/png" href="/picker-icon.png">
 <link rel="alternate icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23121211'/%3E%3Crect x='14' y='14' width='16' height='16' fill='%23c62828'/%3E%3Crect x='34' y='14' width='16' height='16' fill='%23f2c300'/%3E%3Crect x='14' y='34' width='16' height='16' fill='%231f5fd1'/%3E%3Crect x='34' y='34' width='16' height='16' fill='%231d8a4a'/%3E%3C/svg%3E">
@@ -20,6 +20,7 @@
 <link rel="apple-touch-icon" href="/picker-icon.png">
 <link rel="preload" href="/dealer.webp" as="image">
 <link rel="preload" href="/chibi-dance.webp" as="image">
+<script src="/roulette.js" defer></script>
 <script src="/picker.js" defer></script>
 </head>
 <body>
@@ -27,7 +28,7 @@
   <div class="wrap">
     <a class="brand" href="/picker">
       <span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-      <span>Picker<small>Dragon Tiger · Color Game</small></span>
+      <span>Picker<small>Dragon Tiger · Color Game · Roulette</small></span>
     </a>
     <button class="ib" id="theme" type="button" aria-label="Switch light or dark mode"></button>
   </div>
@@ -53,19 +54,21 @@
     <i class="thumb" aria-hidden="true"></i>
     <button type="button" role="tab" data-m="dt" id="tab-dt" aria-controls="stage">Dragon Tiger</button>
     <button type="button" role="tab" data-m="cg" id="tab-cg" aria-controls="stage">Color Game</button>
+    <button type="button" role="tab" data-m="rl" id="tab-rl" aria-controls="stage">Roulette</button>
   </div>
 
   <section class="panel stage r" id="stage" role="tabpanel">
     <div class="table">
       <div class="board dt" id="board-dt"></div>
       <div class="board cg" id="board-cg"></div>
+      <div class="board rl" id="board-rl"></div>
       <div class="fly" id="fly" aria-hidden="true"></div>
     </div>
     <div class="bar" aria-hidden="true"><i id="bar"></i></div>
     <p class="vh" id="out" role="status" aria-live="polite">Ready</p>
     <button class="btn primary pick" id="pick" type="button">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4h4v4M4 18.5h3.2a4 4 0 0 0 3.3-1.7l3-4.6a4 4 0 0 1 3.3-1.7H20M20 4l-4.5 4.5M16 20h4v-4M4 5.5h3.2a4 4 0 0 1 3.1 1.5M20 20l-3.2-3.2"/></svg>
-      Pick<kbd class="desk">Space</kbd>
+      <span id="pickLabel">Pick</span><kbd class="desk">Space</kbd>
     </button>
     <p class="note" id="note"></p>
   </section>

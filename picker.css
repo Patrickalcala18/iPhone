@@ -79,20 +79,20 @@ main { padding: 22px 0 calc(40px + env(safe-area-inset-bottom)); display: grid; 
 .head p { font-size: 14.5px; }
 @media (max-width: 380px) { .dealer.lg { --dw: 92px; } }
 
-.seg { position: relative; isolation: isolate; display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--border-strong); border-radius: var(--r-sm); overflow: hidden; background: var(--surface); }
+.seg { position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--border-strong); border-radius: var(--r-sm); overflow: hidden; background: var(--surface); }
 .seg button { position: relative; z-index: 1; height: 44px; font-weight: 500; font-size: 15px; color: var(--muted); transition: color .18s; }
 .seg button + button { border-left: 1px solid var(--border-strong); }
 .seg button[aria-selected="true"] { color: var(--bg); }
 .seg button:active { transform: scale(.98); }
-.seg .thumb { position: absolute; z-index: 0; top: 0; bottom: 0; left: 0; width: 50%; background: var(--text); transition: transform .32s var(--out); }
-main[data-mode="cg"] .seg .thumb { transform: translateX(100%); }
+.seg .thumb { position: absolute; z-index: 0; top: 0; bottom: 0; left: 0; width: calc(100% / 3); background: var(--text); transition: transform .32s var(--out); }
+main[data-mode="cg"] .seg .thumb { transform: translateX(100%); } main[data-mode="rl"] .seg .thumb { transform: translateX(200%); }
 
 /* panels */
 .panel { border: 1px solid var(--border); background: var(--surface); border-radius: var(--r); padding: 16px; }
 .stage { display: grid; gap: 12px; }
 .stage.swap .board { animation: rise-sm .32s var(--out) backwards; }
 .board { display: none; }
-main[data-mode="dt"] .board.dt, main[data-mode="cg"] .board.cg { display: grid; }
+main[data-mode="dt"] .board.dt, main[data-mode="cg"] .board.cg, main[data-mode="rl"] .board.rl { display: grid; }
 
 .opt { position: relative; display: grid; place-items: center; align-content: center; gap: 8px; text-align: center; }
 .opt b { font-weight: 600; text-transform: uppercase; letter-spacing: .14em; transition: letter-spacing .28s var(--out); }
@@ -186,3 +186,9 @@ main[data-mode="dt"] .counts { grid-template-columns: 1fr 1fr; }
 .table { position: relative; --big: 270px; }
 main[data-mode="dt"] .table { --big: 250px; }
 @media (max-width: 520px) { .table { --big: 224px; } main[data-mode="dt"] .table { --big: 196px; } }
+
+/* Roulette session counts: three colours on top, four bet types below */
+main[data-mode="rl"] .counts { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+.count.s4 { grid-column: span 4; } .count.s3 { grid-column: span 3; }
+.c-n { --c: var(--surface-3); --ink: var(--text); }
+@media (max-width: 400px) { .seg button { font-size: 14px; } }

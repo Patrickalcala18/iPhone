@@ -90,3 +90,33 @@
 .fly .rider { height: var(--big, 220px); filter: drop-shadow(0 14px 18px rgba(0, 0, 0, .3)); animation: c-in .4s var(--spring, cubic-bezier(.34, 1.4, .64, 1)) backwards; }
 @keyframes c-in { from { opacity: 0; transform: translateY(28px) scale(.55); } }
 @media (prefers-reduced-motion: reduce) { .fly .rider { animation: none; } }
+
+/* ---------- roulette: the wheel and its result card ---------- */
+.rl-board { container-type: inline-size; --rh: 84px; }
+.rl-in { display: grid; gap: 14px; align-items: center; }
+@container (min-width: 560px) { .rl-in { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 20px; } }
+@media (max-width: 520px) { .rl-board { --rh: 68px; } }
+.wheel { position: relative; width: min(100%, 360px); aspect-ratio: 1; margin: 0 auto; container-type: inline-size; }
+.wheel svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.wheel .hub .rider { height: 50cqw; }
+.w-rim { fill: #1d1712; stroke: #8f7440; stroke-width: .8; }
+.w-track { fill: #2b241d; }
+.w-p { stroke: #c8a659; stroke-width: .55; }
+.w-red { fill: #b3241f; } .w-black { fill: #191918; } .w-green { fill: #1a7a42; }
+.w-p.won { stroke: #fff; stroke-width: 1.8; }
+.w-num text { fill: #fff; font: 600 7.6px var(--mono, ui-monospace, monospace); }
+.w-bowl { fill: #2a1f16; stroke: #c8a659; stroke-width: .9; }
+.w-cone { fill: #35281c; stroke: rgba(255, 255, 255, .07); stroke-width: .8; }
+.w-arm { stroke: #c8a659; stroke-width: 2.6; stroke-linecap: round; }
+.w-knob { fill: #d9b867; }
+.w-ball circle { fill: #f2f1ec; stroke: rgba(0, 0, 0, .45); stroke-width: .6; }
+.w-ball .w-shine { fill: #fff; stroke: none; }
+.w-mark { fill: #d9b867; }
+.rl-res { --c: var(--surface-2); --ink: var(--muted); position: relative; display: grid; grid-template-rows: var(--rh) auto auto; place-items: center; align-content: center; gap: 6px;
+  min-height: 190px; padding: 16px 12px; text-align: center; border-radius: var(--r, 6px); background: var(--c); color: var(--ink); border: 1px solid var(--border, #e3e3de); transition: background .14s, color .14s; }
+.rl-res.on { border-color: rgba(0, 0, 0, .14); }
+.rl-board .rl-in .rl-res b { font-size: clamp(40px, 11vw, 60px); line-height: 1; font-weight: 600; letter-spacing: -.02em; text-transform: none; }
+.rl-res .tags { font: 500 11px/1.4 var(--mono, ui-monospace, monospace); text-transform: uppercase; letter-spacing: .1em; opacity: .85; }
+.rl-res.win::after { content: ""; position: absolute; inset: 6px; border: 1px solid currentColor; border-radius: 3px; opacity: .5; }
+.c-rred { --c: #b3241f; --ink: #fff; } .c-rblack { --c: #191918; --ink: #fff; } .c-rgreen { --c: #1a7a42; --ink: #fff; }
+.c-rblack i, .m.c-rblack, .pk-m.c-rblack { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22); }

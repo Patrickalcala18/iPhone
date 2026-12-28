@@ -885,3 +885,7 @@ svg[data-i], svg[data-i] path, svg[data-i] rect { transition: transform .17s var
 @media (max-width: 520px) { .cg-board { --rh: 68px; } .pk-stage { --rh: 104px; } }
 .cg { position: relative; --big: 270px; } .cg.cg-dt { --big: 250px; }
 @media (max-width: 520px) { .cg { --big: 224px; } .cg.cg-dt { --big: 196px; } }
+.cg-counts.rl-counts { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+.cg-count.s4 { grid-column: span 4; } .cg-count.s3 { grid-column: span 3; }
+.cg-count.c-n { --c: var(--surface-3); --ink: var(--text); }
+.rl-board.done .rl-res.win { animation: slam .3s var(--spring); }

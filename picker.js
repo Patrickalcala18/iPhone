@@ -1,4 +1,4 @@
-/* Picker: Dragon Tiger and Color Game. Public page, no account, nothing leaves the device. */
+/* Picker: Dragon Tiger, Color Game and Roulette. Public page, no account, nothing leaves the device. */
 (() => {
   'use strict';
   const $ = (s, r = document) => r.querySelector(s);
@@ -22,7 +22,15 @@
       opts: [{ k: 'Y', name: 'Yellow', c: '#f2c300', ink: '#1a1a1a' }, { k: 'W', name: 'White', c: '#ffffff', ink: '#1a1a1a' }, { k: 'P', name: 'Pink', c: '#e0559a', ink: '#fff' }, { k: 'B', name: 'Blue', c: '#1f5fd1', ink: '#fff' }, { k: 'R', name: 'Red', c: '#c62828', ink: '#fff' }, { k: 'G', name: 'Green', c: '#1d8a4a', ink: '#fff' }],
       steps: 26, ring: [0, 1, 2, 5, 4, 3], // the highlight travels around the 3 x 2 board
     },
+    rl: {
+      hash: 'roulette', title: 'Roulette', button: 'Spin', busy: 'Spinning',
+      sub: 'Tap Spin for a random number. Each spin takes 2 seconds.',
+      note: 'Single-zero wheel: each of the 37 numbers has an equal 1 in 37 chance. It can’t predict the next spin.',
+      opts: [],
+    },
   };
+  const ORDER = ['dt', 'cg', 'rl'];
+  const RL = window.Roulette;
 
   // a fair whole number below n from the browser's cryptographic random source (rejection sampling, no bias)
   const fair = n => {
@@ -32,8 +40,8 @@
   };
 
   const KEY = 'picker:v1';
-  const S = { mode: 'dt', hist: { dt: [], cg: [] }, busy: false, run: 0 };
-  try { const saved = JSON.parse(sessionStorage.getItem(KEY) || 'null'); if (saved && saved.hist) { S.hist.dt = (saved.hist.dt || []).slice(0, 60); S.hist.cg = (saved.hist.cg || []).slice(0, 60); } } catch {}
+  const S = { mode: 'dt', hist: { dt: [], cg: [], rl: [] }, busy: false, run: 0 };
+  try { const saved = JSON.parse(sessionStorage.getItem(KEY) || 'null'); if (saved && saved.hist) { S.hist.dt = (saved.hist.dt || []).slice(0, 60); S.hist.cg = (saved.hist.cg || []).slice(0, 60); S.hist.rl = (saved.hist.rl || []).filter(n => Number.isInteger(n) && n >= 0 && n <= 36).slice(0, 60); } } catch {}
   const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify({ hist: S.hist })); } catch {} };
   const byK = (g, k) => GAMES[g].opts.find(o => o.k === k);
 
@@ -45,7 +53,7 @@
     const d = $('#dealer'), call = $('#call');
     d.dataset.state = state;
     d.disabled = state === 'shuffling';
-    $('#callText').textContent = state === 'shuffling' ? 'Shuffling' : opt ? `${opt.name}!` : 'Tap to deal';
+    $('#callText').textContent = state === 'shuffling' ? (GAMES[S.mode].busy || 'Shuffling') : opt ? `${opt.name}!` : 'Tap to deal';
     if (opt) call.style.setProperty('--res', opt.c);
     if (anim && !calm()) { replay(call, 'pop'); if (state === 'result') replay(d, 'hit'); }
   }
@@ -103,7 +111,13 @@
       });
     }
   }
+  let wheel;
+  function buildRoulette() {
+    wheel = RL.create({ tile: 'opt', key: 'k' });
+    $('#board-rl').append(wheel.el);
+  }
   function showLast(g) {
+    if (g === 'rl') return showLastRL();
     const b = $('#board-' + g), last = S.hist[g][0];
     const idx = last ? GAMES[g].opts.findIndex(o => o.k === last) : -1;
     b.classList.toggle('live', idx >= 0); b.classList.toggle('done', idx >= 0);
@@ -114,9 +128,44 @@
     dealerSays(idx >= 0 ? 'result' : 'idle', idx >= 0 ? GAMES[g].opts[idx] : null, false);
   }
 
+  function showLastRL() {
+    const n = S.hist.rl.length ? S.hist.rl[0] : null;
+    $('#board-rl').classList.toggle('done', n != null);
+    wheel.rest(n);
+    $('#bar').style.transform = `scaleX(${n != null ? 1 : 0})`;
+    $('#out').textContent = n != null ? RL.info(n).name : 'Ready';
+    ride(n != null ? wheel.tile : null);
+    dealerSays(n != null ? 'result' : 'idle', n != null ? RL.info(n) : null, false);
+  }
+
   /* ---------- picking ---------- */
+  function spinRL() {
+    const b = $('#board-rl'), btn = $('#pick'), out = $('#out'), bar = $('#bar');
+    const n = fair(37), run = ++S.run; // each of the 37 numbers equally likely
+    S.busy = true; btn.disabled = true; $('#clear').disabled = true;
+    b.classList.remove('done');
+    out.textContent = 'Spinning…';
+    ride(wheel.hub);
+    dealerSays('shuffling', null, true);
+    wheel.spin(n, MS, {
+      alive: () => run === S.run,
+      progress: k => { bar.style.transform = `scaleX(${k})`; },
+      done: () => {
+        const r = RL.info(n);
+        b.classList.add('done');
+        out.textContent = `${r.name}. ${r.tags.join(', ')}`;
+        ride(wheel.tile, 'jump');
+        dealerSays('result', r, true);
+        S.hist.rl.unshift(n); if (S.hist.rl.length > 60) S.hist.rl.length = 60;
+        S.busy = false; btn.disabled = false;
+        save(); paintStats(true);
+        if (navigator.vibrate) navigator.vibrate(18);
+      },
+    });
+  }
   function pick() {
     if (S.busy) return;
+    if (S.mode === 'rl') return spinRL();
     const g = S.mode, G = GAMES[g], b = $('#board-' + g), tiles = $$('.opt', b), btn = $('#pick'), out = $('#out'), bar = $('#bar');
     const result = fair(G.opts.length), N = G.steps, L = G.ring.length, endPos = G.ring.indexOf(result);
     const at = s => G.ring[(((endPos - N + s) % L) + L) % L];
@@ -152,7 +201,38 @@
   function stop() { S.run++; S.busy = false; $('#pick').disabled = false; $('#dealer').disabled = false; $('#clear').disabled = !S.hist[S.mode].length; }
 
   /* ---------- session stats ---------- */
+  function paintStatsRL(bump) {
+    const hs = S.hist.rl, info = RL.info;
+    let streak = 0; while (streak < hs.length && RL.tone(hs[streak]) === RL.tone(hs[0])) streak++;
+    const freq = new Map(); hs.forEach(n => freq.set(n, (freq.get(n) || 0) + 1));
+    const top = Math.max(0, ...freq.values()), hot = [...freq].filter(([, c]) => c === top);
+    const cell = (label, value) => { const d = el('div'); d.append(el('small', null, label), el('b', null, value)); return d; };
+    $('#stats').replaceChildren(
+      cell('Spins', String(hs.length)),
+      cell('Streak', hs.length ? `${streak} ${RL.TONES[RL.tone(hs[0])].name}` : '—'),
+      cell('Hot number', top < 2 ? '—' : hot.length > 1 ? 'Tie' : String(hot[0][0])),
+      cell('Last', hs.length ? info(hs[0]).name : '—'));
+    const groups = [
+      ['Red', n => RL.tone(n) === 'red', 'c-rred s4'], ['Black', n => RL.tone(n) === 'black', 'c-rblack s4'], ['Zero', n => n === 0, 'c-rgreen s4'],
+      ['Odd', n => n > 0 && n % 2 === 1, 'c-n s3'], ['Even', n => n > 0 && n % 2 === 0, 'c-n s3'], ['1–18', n => n >= 1 && n <= 18, 'c-n s3'], ['19–36', n => n >= 19, 'c-n s3'],
+    ];
+    const counts = groups.map(([, f]) => hs.filter(f).length), lead = Math.max(0, ...counts.slice(0, 3));
+    $('#counts').replaceChildren(...groups.map(([name, , cls], i) => {
+      const d = el('div', `count ${cls}` + (i < 3 && lead && counts[i] === lead ? ' lead-c' : ''));
+      d.append(el('i'), el('small', null, name), el('b', null, String(counts[i])));
+      return d;
+    }));
+    $('#hist').replaceChildren(...(hs.length
+      ? hs.map((n, i) => { const m = el('span', `m c-r${RL.tone(n)}` + (i ? '' : ' last'), String(n)); m.title = info(n).name; return m; })
+      : [el('em', null, 'Your spins show here, newest first.')]));
+    $('#clear').disabled = !hs.length || S.busy;
+    if (bump && !calm() && hs.length) {
+      $$('#stats b').forEach(b => replay(b, 'bump'));
+      groups.forEach(([, f], i) => { if (f(hs[0])) replay($$('#counts b')[i], 'bump'); });
+    }
+  }
   function paintStats(bump) {
+    if (S.mode === 'rl') return paintStatsRL(bump);
     const g = S.mode, G = GAMES[g], hs = S.hist[g];
     let streak = 0; while (streak < hs.length && hs[streak] === hs[0]) streak++;
     const counts = G.opts.map(o => hs.filter(x => x === o.k).length);
@@ -189,6 +269,7 @@
     main.dataset.mode = g;
     $$('#mode button').forEach(b => { const on = b.dataset.m === g; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
     $('#title').textContent = G.title; $('#sub').textContent = G.sub; $('#note').textContent = G.note;
+    $('#pickLabel').textContent = G.button || 'Pick';
     document.title = `${G.title} · Picker`;
     if (!first) {
       history.replaceState(null, '', '#' + G.hash);
@@ -217,6 +298,7 @@
   /* ---------- boot ---------- */
   try { const t = localStorage.getItem('theme'); if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t; } catch {}
   buildBoards();
+  buildRoulette();
   initDealer();
   const fromHash = Object.keys(GAMES).find(g => GAMES[g].hash === location.hash.slice(1));
   setMode(fromHash || 'dt', true);
@@ -231,7 +313,7 @@
   $('#mode').addEventListener('keydown', e => {
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
     e.preventDefault();
-    const g = S.mode === 'dt' ? 'cg' : 'dt'; setMode(g); $('#tab-' + g).focus();
+    const g = ORDER[(ORDER.indexOf(S.mode) + (e.key === 'ArrowRight' ? 1 : ORDER.length - 1)) % ORDER.length]; setMode(g); $('#tab-' + g).focus();
   });
   $('#theme').addEventListener('click', toggleTheme);
   addEventListener('hashchange', () => { const g = Object.keys(GAMES).find(k => GAMES[k].hash === location.hash.slice(1)); if (g) setMode(g); });
