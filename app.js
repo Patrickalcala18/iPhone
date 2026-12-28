@@ -717,7 +717,7 @@
     clearTimeout(toastT);
     $('#toast').classList.remove('show');
     closeCmdk();
-    PICK.hist = [];
+    PICK.hist = []; PICK.cg = []; stopPick();
     setSync('off');
     gate(S.meta ? 'unlock' : 'setup', msg);
   }
@@ -1988,13 +1988,27 @@
 
   /* ---- more + settings ---- */
 
-  /* ======================= picker: Dragon or Tiger ======================= */
-  const PICK = { hist: [], busy: false };
+  /* ======================= picker: Dragon or Tiger / Color Game ======================= */
+  const PICK = { hist: [], busy: false, mode: 'dt', cg: [], run: 0 };
   const SIDES = { D: 'Dragon', T: 'Tiger' };
   // a fair coin from the browser's cryptographic random source
   const coin = () => (crypto.getRandomValues(new Uint32Array(1))[0] & 1 ? 'T' : 'D');
+  // a fair 1-in-6 (rejection sampling keeps every color exactly equal)
+  const die6 = () => { const a = new Uint32Array(1); do crypto.getRandomValues(a); while (a[0] >= 4294967292); return a[0] % 6; };
+  const COLORS = [
+    { k: 'Y', name: 'Yellow', c: '#f2c300', ink: '#1a1a1a' },
+    { k: 'W', name: 'White', c: '#ffffff', ink: '#1a1a1a' },
+    { k: 'P', name: 'Pink', c: '#e0559a', ink: '#ffffff' },
+    { k: 'B', name: 'Blue', c: '#1f5fd1', ink: '#ffffff' },
+    { k: 'R', name: 'Red', c: '#c62828', ink: '#ffffff' },
+    { k: 'G', name: 'Green', c: '#1d8a4a', ink: '#ffffff' },
+  ];
+  const CG_MS = 2000;                 // a Color Game pick always takes exactly 2 seconds
+  const CG_RING = [0, 1, 2, 5, 4, 3]; // the highlight travels around the 3 x 2 board
+  const paintColor = (el, col) => { el.style.setProperty('--c', col.c); el.style.setProperty('--ink', col.ink); return el; };
   function pickNow() {
     if (PICK.busy || S.view !== 'pick') return;
+    if (PICK.mode === 'cg') return pickColor();
     const stage = $('#pk-stage'), btn = $('#pk-btn');
     if (!stage) return;
     const result = coin();
@@ -2017,7 +2031,46 @@
     };
     tick();
   }
+  function pickColor() {
+    const board = $('#cg-board'), btn = $('#pk-btn'), bar = $('#cg-bar i'), out = $('#pk-out');
+    if (!board) return;
+    const result = die6();
+    const tiles = $$('.cg-tile', board);
+    const reduce = calm();
+    const N = 26;                                   // highlight moves, slowing down toward the end
+    const endPos = CG_RING.indexOf(result);
+    const at = s => CG_RING[(((endPos - N + s) % 6) + 6) % 6];
+    const run = ++PICK.run, t0 = performance.now();
+    PICK.busy = true; btn.disabled = true;
+    board.classList.add('live'); board.classList.remove('done');
+    tiles.forEach(t => t.classList.remove('hot', 'win'));
+    out.textContent = 'Picking…';
+    let last = -1;
+    const frame = now => {
+      if (run !== PICK.run) return;                 // left the page or switched game
+      const k = Math.min(1, (now - t0) / CG_MS);
+      bar.style.transform = `scaleX(${k})`;
+      if (!reduce) {
+        const s = Math.min(N, Math.floor((1 - Math.pow(1 - k, 2.6)) * N));
+        if (s !== last) { last = s; const on = at(s); tiles.forEach((t, j) => t.classList.toggle('hot', j === on)); }
+      }
+      if (k < 1) { requestAnimationFrame(frame); return; }
+      tiles.forEach((t, j) => { t.classList.toggle('hot', j === result); t.classList.toggle('win', j === result); });
+      board.classList.add('done');
+      const col = COLORS[result];
+      out.textContent = col.name;
+      if (!reduce) replay(out, 'pop');
+      PICK.cg.unshift(col.k); if (PICK.cg.length > 60) PICK.cg.length = 60;
+      paintPickStats();
+      if (navigator.vibrate) navigator.vibrate(18);
+      PICK.busy = false; btn.disabled = false; btn.focus({ preventScroll: true });
+    };
+    requestAnimationFrame(frame);
+  }
+  function stopPick() { PICK.run++; PICK.busy = false; }
   function paintPickStats() {
+    if (!$('#pk-stats')) return;
+    if (PICK.mode === 'cg') return paintColorStats();
     const hs = PICK.hist, d = hs.filter(x => x === 'D').length, t = hs.length - d;
     let run = 0; while (run < hs.length && hs[run] === hs[0]) run++;
     $('#pk-stats').replaceChildren(
@@ -2029,19 +2082,62 @@
     $('#pk-clear').disabled = !hs.length;
     countUp($('#pk-stats'), false);
   }
+  function paintColorStats() {
+    const hs = PICK.cg, byK = k => COLORS.find(c => c.k === k);
+    let run = 0; while (run < hs.length && hs[run] === hs[0]) run++;
+    const counts = COLORS.map(c => hs.filter(x => x === c.k).length);
+    const top = Math.max(0, ...counts);
+    $('#pk-stats').replaceChildren(
+      h('div', {}, h('small', { text: 'Picks' }), h('b', { text: String(hs.length) })),
+      h('div', {}, h('small', { text: 'Streak' }), h('b', { text: hs.length ? `${run} ${byK(hs[0]).name}` : '—' })),
+      h('div', {}, h('small', { text: 'Most' }), h('b', { text: !top ? '—' : (lead => lead.length > 1 ? 'Tie' : lead[0].name)(COLORS.filter((c, i) => counts[i] === top)) })),
+      h('div', {}, h('small', { text: 'Last' }), h('b', { text: hs.length ? byK(hs[0]).name : '—' })));
+    $('#cg-counts').replaceChildren(...COLORS.map((c, i) => h('div', { class: 'cg-count' + (counts[i] && counts[i] === top ? ' cg-lead' : '') },
+      paintColor(h('i', { 'aria-hidden': 'true' }), c), h('small', { text: c.name }), h('b', { text: String(counts[i]) }))));
+    $('#pk-hist').replaceChildren(...(hs.length ? hs.map((x, k) => paintColor(h('span', { class: 'pk-m cg-m' + (k ? '' : ' last'), title: byK(x).name, text: x }), byK(x))) : [h('em', { text: 'Your picks show here, newest first.' })]));
+    $('#pk-clear').disabled = !hs.length;
+    countUp($('#pk-stats'), false);
+  }
+  function clearPicks() {
+    if (PICK.busy) return;
+    if (PICK.mode === 'cg') {
+      PICK.cg = [];
+      const b = $('#cg-board'); if (b) { b.classList.remove('live', 'done'); $$('.cg-tile', b).forEach(t => t.classList.remove('hot', 'win')); $('#cg-bar i').style.transform = 'scaleX(0)'; }
+    } else { PICK.hist = []; const st = $('#pk-stage'); if (st) st.dataset.r = ''; }
+    $('#pk-out').textContent = 'Ready';
+    paintPickStats();
+  }
   PAGES.pick = () => {
-    const last = PICK.hist[0] || '';
-    const half = k => h('div', { class: 'pk-half pk-' + k.toLowerCase() }, h('span', { class: 'pk-k', text: k }), h('b', { text: SIDES[k] }));
+    stopPick();
+    const cg = PICK.mode === 'cg';
+    const mode = seg([['dt', 'Dragon Tiger'], ['cg', 'Color Game']], PICK.mode, v => { if (v === PICK.mode) return; stopPick(); PICK.mode = v; render(); }, 'big');
+    const head = h('div', { class: 'ph-head' }, h('div', {}, h('div', { class: 'eyebrow', text: 'Randomizer' }), h('h2', { text: cg ? 'Color Game' : 'Dragon or Tiger' }), h('p', { text: cg ? 'Tap Pick for a random color. Each pick takes 2 seconds.' : 'Tap Pick for a random side.' })), mode);
+    let stage, note;
+    if (cg) {
+      const lastK = PICK.cg[0], lastI = COLORS.findIndex(c => c.k === lastK);
+      stage = h('div', { class: 'cg' },
+        h('div', { class: 'cg-board' + (lastK ? ' live done' : ''), id: 'cg-board' }, ...COLORS.map((c, i) => paintColor(h('div', { class: 'cg-tile' + (i === lastI ? ' hot win' : '') }, h('span', { class: 'pk-k', text: c.k }), h('b', { text: c.name })), c))),
+        h('div', { class: 'cg-bar', id: 'cg-bar', 'aria-hidden': 'true' }, h('i')));
+      if (lastK) $('i', stage.lastChild).style.transform = 'scaleX(1)';
+      note = 'Each color has an equal 1 in 6 chance. It can’t predict the next roll.';
+    } else {
+      const last = PICK.hist[0] || '';
+      const half = k => h('div', { class: 'pk-half pk-' + k.toLowerCase() }, h('span', { class: 'pk-k', text: k }), h('b', { text: SIDES[k] }));
+      stage = h('div', { class: 'pk-stage', id: 'pk-stage', 'data-r': last }, half('D'), half('T'));
+      note = 'Each pick is a fair 50/50. It can’t predict the next card, and a tie can still happen.';
+    }
+    const lastText = cg ? (PICK.cg[0] ? COLORS.find(c => c.k === PICK.cg[0]).name : 'Ready') : (PICK.hist[0] ? SIDES[PICK.hist[0]] : 'Ready');
     const els = [
-      h('div', { class: 'ph-head' }, h('div', {}, h('div', { class: 'eyebrow', text: 'Randomizer' }), h('h2', { text: 'Dragon or Tiger' }), h('p', { text: 'Tap Pick for a random side.' }))),
+      head,
       h('section', { class: 'panel2 pk' },
-        h('div', { class: 'pk-stage', id: 'pk-stage', 'data-r': last }, half('D'), half('T')),
-        h('div', { class: 'pk-out', id: 'pk-out', role: 'status', 'aria-live': 'polite', text: last ? SIDES[last] : 'Ready' }),
+        stage,
+        h('div', { class: 'pk-out', id: 'pk-out', role: 'status', 'aria-live': 'polite', text: lastText }),
         h('button', { class: 'btn primary pk-btn', id: 'pk-btn', type: 'button', onclick: pickNow }, icon('shuffle'), 'Pick', h('kbd', { text: 'Space' })),
-        h('p', { class: 'pk-note', text: 'Each pick is a fair 50/50. It can’t predict the next card, and a tie can still happen.' })),
+        h('p', { class: 'pk-note', text: note })),
       h('section', { class: 'panel2' },
-        h('h3', {}, 'This session', h('button', { class: 'btn sm', id: 'pk-clear', type: 'button', onclick: () => { PICK.hist = []; const st = $('#pk-stage'); st.dataset.r = ''; $('#pk-out').textContent = 'Ready'; paintPickStats(); } }, 'Clear')),
+        h('h3', {}, 'This session', h('button', { class: 'btn sm', id: 'pk-clear', type: 'button', onclick: clearPicks }, 'Clear')),
         h('div', { class: 'pk-stats', id: 'pk-stats' }),
+        cg ? h('div', { class: 'cg-counts', id: 'cg-counts' }) : null,
         h('div', { class: 'pk-hist', id: 'pk-hist' })),
     ];
     queueMicrotask(paintPickStats);
@@ -2051,7 +2147,7 @@
     h('div', { class: 'menu' },
       h('a', { class: 'mi', href: '#/clients' }, icon('family'), h('span', {}, 'Clients', h('small', { text: `${live('clients').length} saved` })), icon('chevron', 'chev')),
       h('a', { class: 'mi', href: '#/vault' }, icon('shield'), h('span', {}, 'Vault', h('small', { text: 'IDs, passport, family details' })), icon('chevron', 'chev')),
-      h('a', { class: 'mi', href: '#/pick' }, icon('shuffle'), h('span', {}, 'Picker', h('small', { text: 'Dragon or Tiger, picked at random' })), icon('chevron', 'chev')),
+      h('a', { class: 'mi', href: '#/pick' }, icon('shuffle'), h('span', {}, 'Picker', h('small', { text: 'Dragon Tiger or Color Game, picked at random' })), icon('chevron', 'chev')),
       h('a', { class: 'mi', href: '#/settings' }, icon('sliders'), h('span', {}, 'Settings', h('small', { text: 'Business details, accounts, security, backup' })), icon('chevron', 'chev'))),
     h('div', { class: 'sec', text: 'Sync' }),
     h('div', { class: 'menu' }, h('button', { class: 'mi', type: 'button', 'data-act': 'sync-now' }, icon('cloud'), h('span', {}, 'Sync now', h('small', { id: 'sync-status', text: syncText() })))),
