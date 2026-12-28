@@ -2037,16 +2037,32 @@
     if (color) call.style.setProperty('--res', color);
     if (anim && !calm()) { replay(call, 'pop'); if (state === 'result') replay(d, 'hit'); }
   }
-  /* the rider: the chibi hops along with the highlight and keeps dancing on the pick */
+  /* the chibi: dances big over the table while picking, then jumps onto the pick and keeps dancing there */
   const DANCE = '/chibi-dance.webp', STILL = '/chibi-still.webp';
   const rider = document.createElement('img');
-  rider.className = 'rider'; rider.alt = ''; rider.width = 200; rider.height = 360; rider.decoding = 'async'; rider.setAttribute('aria-hidden', 'true');
-  function ride(tile, land) {
-    if (!tile) { rider.remove(); $$('.ridden').forEach(t => t.classList.remove('ridden')); return; }
+  rider.className = 'rider'; rider.alt = ''; rider.width = 336; rider.height = 508; rider.decoding = 'async'; rider.setAttribute('aria-hidden', 'true');
+  const unride = () => $$('.ridden').forEach(t => t.classList.remove('ridden'));
+  // spot: the overlay over the table, a tile, or null. how === 'jump' animates the move from where he stands now.
+  function ride(spot, how) {
+    rider.getAnimations().forEach(a => a.cancel());
+    if (!spot) { rider.remove(); unride(); return; }
     const want = calm() ? STILL : DANCE;
     if (!rider.src.endsWith(want)) rider.src = want;
-    if (rider.parentNode !== tile) { $$('.ridden').forEach(t => t.classList.remove('ridden')); tile.classList.add('ridden'); tile.prepend(rider); }
-    if (land && !calm()) replay(rider, 'land');
+    const from = how === 'jump' && !calm() && rider.isConnected ? rider.getBoundingClientRect() : null;
+    if (rider.parentNode !== spot) { unride(); if (!spot.classList.contains('fly')) spot.classList.add('ridden'); spot.prepend(rider); }
+    if (!from) return;
+    const to = rider.getBoundingClientRect();
+    if (!to.height || !from.height) return;
+    // FLIP: start drawn where he was (big, over the table), crouch, arc up and over, squash on landing
+    const s = from.height / to.height, dx = from.left + from.width / 2 - (to.left + to.width / 2), dy = from.bottom - to.bottom;
+    const lift = Math.max(70, Math.abs(dx) * .25 + 60), mid = (s + 1) / 2;
+    rider.animate([
+      { transform: `translate(${dx}px, ${dy}px) scale(${s})`, easing: 'cubic-bezier(.3, 0, .6, 1)' },
+      { transform: `translate(${dx}px, ${dy + 10}px) scale(${s * 1.06}, ${s * .88})`, offset: .16, easing: 'cubic-bezier(.2, .8, .4, 1)' },
+      { transform: `translate(${dx * .45}px, ${dy * .45 - lift}px) scale(${mid * .98}, ${mid * 1.04})`, offset: .52, easing: 'cubic-bezier(.6, 0, .9, .6)' },
+      { transform: 'translate(0, 0) scale(1.16, .82)', offset: .84, easing: 'cubic-bezier(.2, .8, .4, 1)' },
+      { transform: 'none' },
+    ], { duration: 860 });
   }
   // runs one 2-second pick: the highlight slows down and lands at exactly CG_MS
   function spin(steps, bar, onStep, onEnd) {
@@ -2071,12 +2087,12 @@
     PICK.busy = true; btn.disabled = true;
     stage.dataset.r = ''; stage.classList.remove('won'); stage.classList.add('rolling');
     out.textContent = 'Picking…';
-    ride(null);
+    ride($('#pk-fly'));
     dealerSays('shuffling', '', '', true);
-    spin(N, $('#pk-bar i'), st => { const side = (N - st) % 2 ? other : result; stage.dataset.r = side; ride($('.pk-' + side.toLowerCase(), stage)); }, reduce => {
+    spin(N, $('#pk-bar i'), st => { const side = (N - st) % 2 ? other : result; stage.dataset.r = side; }, reduce => {
       stage.classList.remove('rolling');
       stage.dataset.r = result;
-      ride($('.pk-' + result.toLowerCase(), stage), true);
+      ride($('.pk-' + result.toLowerCase(), stage), 'jump');
       if (!reduce) { replay(stage, 'won'); replay(out, 'pop'); }
       out.textContent = SIDES[result];
       dealerSays('result', SIDES[result], SIDE_COLOR[result], true);
@@ -2098,12 +2114,12 @@
     board.classList.add('live'); board.classList.remove('done');
     tiles.forEach(t => t.classList.remove('hot', 'win'));
     out.textContent = 'Picking…';
-    ride(null);
+    ride($('#pk-fly'));
     dealerSays('shuffling', '', '', true);
-    spin(N, $('#cg-bar i'), st => { const on = at(st); tiles.forEach((t, j) => t.classList.toggle('hot', j === on)); ride(tiles[on]); }, reduce => {
+    spin(N, $('#cg-bar i'), st => { const on = at(st); tiles.forEach((t, j) => t.classList.toggle('hot', j === on)); }, reduce => {
       tiles.forEach((t, j) => { t.classList.toggle('hot', j === result); t.classList.toggle('win', j === result); });
       board.classList.add('done');
-      ride(tiles[result], true);
+      ride(tiles[result], 'jump');
       const col = COLORS[result];
       out.textContent = col.name;
       if (!reduce) replay(out, 'pop');
@@ -2167,15 +2183,17 @@
       const lastK = PICK.cg[0], lastI = COLORS.findIndex(c => c.k === lastK);
       stage = h('div', { class: 'cg' },
         h('div', { class: 'cg-board' + (lastK ? ' live done' : ''), id: 'cg-board' }, ...COLORS.map((c, i) => paintColor(h('div', { class: 'cg-tile' + (i === lastI ? ' hot win' : '') }, h('span', { class: 'pk-k', text: c.k }), h('b', { text: c.name })), c))),
-        h('div', { class: 'cg-bar', id: 'cg-bar', 'aria-hidden': 'true' }, h('i')));
-      if (lastK) $('i', stage.lastChild).style.transform = 'scaleX(1)';
+        h('div', { class: 'cg-bar', id: 'cg-bar', 'aria-hidden': 'true' }, h('i')),
+        h('div', { class: 'fly', id: 'pk-fly', 'aria-hidden': 'true' }));
+      if (lastK) $('.cg-bar i', stage).style.transform = 'scaleX(1)';
       note = 'Each color has an equal 1 in 6 chance. It can’t predict the next roll.';
     } else {
       const last = PICK.hist[0] || '';
       const half = k => h('div', { class: 'pk-half pk-' + k.toLowerCase() }, h('span', { class: 'pk-k', text: k }), h('b', { text: SIDES[k] }));
-      stage = h('div', { class: 'cg' }, h('div', { class: 'pk-stage', id: 'pk-stage', 'data-r': last }, half('D'), half('T')),
-        h('div', { class: 'cg-bar', id: 'pk-bar', 'aria-hidden': 'true' }, h('i')));
-      if (last) $('i', stage.lastChild).style.transform = 'scaleX(1)';
+      stage = h('div', { class: 'cg cg-dt' }, h('div', { class: 'pk-stage', id: 'pk-stage', 'data-r': last }, half('D'), half('T')),
+        h('div', { class: 'cg-bar', id: 'pk-bar', 'aria-hidden': 'true' }, h('i')),
+        h('div', { class: 'fly', id: 'pk-fly', 'aria-hidden': 'true' }));
+      if (last) $('.cg-bar i', stage).style.transform = 'scaleX(1)';
       note = 'Each pick is a fair 50/50. It can’t predict the next card, and a tie can still happen.';
     }
     const lastText = cg ? (PICK.cg[0] ? COLORS.find(c => c.k === PICK.cg[0]).name : 'Ready') : (PICK.hist[0] ? SIDES[PICK.hist[0]] : 'Ready');

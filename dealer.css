@@ -81,10 +81,12 @@
   .dealer *, .dealer *::before { animation: none !important; transition: none !important; }
 }
 
-/* ---------- the rider: the dancing chibi stands on the lit option and keeps dancing on the pick ----------
-   tiles reserve a slot (--rh) for him so nothing moves when he arrives; his key badge steps aside */
-.rider { display: block; height: var(--rh, 56px); width: auto; max-width: none; pointer-events: none; user-select: none; -webkit-user-drag: none; transform-origin: 50% 100%; }
+/* ---------- the chibi: big over the table while picking, then standing on the pick ----------
+   tiles reserve a slot (--rh) for him so nothing moves when he lands; his key badge steps aside */
+.rider { display: block; height: var(--rh, 56px); width: auto; max-width: none; pointer-events: none; user-select: none; -webkit-user-drag: none; transform-origin: 50% 100%; will-change: transform; }
+.ridden { z-index: 2; }
 .ridden > .k, .ridden > .pk-k { display: none; }
-.rider.land { animation: c-land .5s var(--spring, cubic-bezier(.34, 1.4, .64, 1)); }
-@keyframes c-land { 0% { transform: translateY(-10px) scale(.9); } 45% { transform: translateY(0) scale(1.08, .94); } 100% { transform: none; } }
-@media (prefers-reduced-motion: reduce) { .rider.land { animation: none; } }
+.fly { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; pointer-events: none; }
+.fly .rider { height: var(--big, 220px); filter: drop-shadow(0 14px 18px rgba(0, 0, 0, .3)); animation: c-in .4s var(--spring, cubic-bezier(.34, 1.4, .64, 1)) backwards; }
+@keyframes c-in { from { opacity: 0; transform: translateY(28px) scale(.55); } }
+@media (prefers-reduced-motion: reduce) { .fly .rider { animation: none; } }

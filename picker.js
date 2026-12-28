@@ -62,18 +62,34 @@
     d.addEventListener('pointerleave', () => { tilt.style.setProperty('--ry', '0deg'); tilt.style.setProperty('--rx', '0deg'); });
   }
 
-  /* ---------- the rider: the chibi hops along with the highlight and keeps dancing on the pick ---------- */
+  /* the chibi: dances big over the table while picking, then jumps onto the pick and keeps dancing there */
   const DANCE = '/chibi-dance.webp', STILL = '/chibi-still.webp';
-  new Image().src = DANCE; // warm the cache so the first dance starts at once
   const rider = el('img', 'rider');
-  rider.alt = ''; rider.width = 200; rider.height = 360; rider.decoding = 'async'; rider.setAttribute('aria-hidden', 'true');
-  function ride(tile, land) {
-    if (!tile) { rider.remove(); $$('.ridden').forEach(t => t.classList.remove('ridden')); return; }
+  rider.alt = ''; rider.width = 336; rider.height = 508; rider.decoding = 'async'; rider.setAttribute('aria-hidden', 'true');
+  const unride = () => $$('.ridden').forEach(t => t.classList.remove('ridden'));
+  // spot: the overlay over the table, a tile, or null. how === 'jump' animates the move from where he stands now.
+  function ride(spot, how) {
+    rider.getAnimations().forEach(a => a.cancel());
+    if (!spot) { rider.remove(); unride(); return; }
     const want = calm() ? STILL : DANCE;
     if (!rider.src.endsWith(want)) rider.src = want;
-    if (rider.parentNode !== tile) { $$('.ridden').forEach(t => t.classList.remove('ridden')); tile.classList.add('ridden'); tile.prepend(rider); }
-    if (land && !calm()) replay(rider, 'land');
+    const from = how === 'jump' && !calm() && rider.isConnected ? rider.getBoundingClientRect() : null;
+    if (rider.parentNode !== spot) { unride(); if (!spot.classList.contains('fly')) spot.classList.add('ridden'); spot.prepend(rider); }
+    if (!from) return;
+    const to = rider.getBoundingClientRect();
+    if (!to.height || !from.height) return;
+    // FLIP: start drawn where he was (big, over the table), crouch, arc up and over, squash on landing
+    const s = from.height / to.height, dx = from.left + from.width / 2 - (to.left + to.width / 2), dy = from.bottom - to.bottom;
+    const lift = Math.max(70, Math.abs(dx) * .25 + 60), mid = (s + 1) / 2;
+    rider.animate([
+      { transform: `translate(${dx}px, ${dy}px) scale(${s})`, easing: 'cubic-bezier(.3, 0, .6, 1)' },
+      { transform: `translate(${dx}px, ${dy + 10}px) scale(${s * 1.06}, ${s * .88})`, offset: .16, easing: 'cubic-bezier(.2, .8, .4, 1)' },
+      { transform: `translate(${dx * .45}px, ${dy * .45 - lift}px) scale(${mid * .98}, ${mid * 1.04})`, offset: .52, easing: 'cubic-bezier(.6, 0, .9, .6)' },
+      { transform: 'translate(0, 0) scale(1.16, .82)', offset: .84, easing: 'cubic-bezier(.2, .8, .4, 1)' },
+      { transform: 'none' },
+    ], { duration: 860 });
   }
+  new Image().src = DANCE; // warm the cache so the first dance starts at once
 
   /* ---------- boards ---------- */
   function buildBoards() {
@@ -110,7 +126,7 @@
     b.classList.add('live'); b.classList.remove('done');
     tiles.forEach(t => t.classList.remove('hot', 'win'));
     out.textContent = 'Picking…';
-    ride(null);
+    ride($('#fly'));
     dealerSays('shuffling', null, true);
     const frame = now => {
       if (run !== S.run) return; // switched game mid-pick
@@ -118,13 +134,13 @@
       bar.style.transform = `scaleX(${k})`;
       if (!reduce) {
         const s = Math.min(N, Math.floor((1 - Math.pow(1 - k, 2.6)) * N)); // fast at first, slowing to a stop
-        if (s !== last) { last = s; const on = at(s); tiles.forEach((t, j) => t.classList.toggle('hot', j === on)); ride(tiles[on]); }
+        if (s !== last) { last = s; const on = at(s); tiles.forEach((t, j) => t.classList.toggle('hot', j === on)); }
       }
       if (k < 1) { requestAnimationFrame(frame); return; }
       tiles.forEach((t, j) => { t.classList.toggle('hot', j === result); t.classList.toggle('win', j === result); });
       b.classList.add('done');
       out.textContent = G.opts[result].name;
-      ride(tiles[result], true);
+      ride(tiles[result], 'jump');
       dealerSays('result', G.opts[result], true);
       S.hist[g].unshift(G.opts[result].k); if (S.hist[g].length > 60) S.hist[g].length = 60;
       save(); paintStats(true);
