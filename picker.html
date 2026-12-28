@@ -12,9 +12,13 @@
 <title>Picker · Dragon Tiger &amp; Color Game</title>
 <meta property="og:title" content="Picker · Dragon Tiger & Color Game">
 <meta property="og:description" content="Tap Pick for a fair random result. Each pick takes 2 seconds.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23121211'/%3E%3Crect x='14' y='14' width='16' height='16' fill='%23c62828'/%3E%3Crect x='34' y='14' width='16' height='16' fill='%23f2c300'/%3E%3Crect x='14' y='34' width='16' height='16' fill='%231f5fd1'/%3E%3Crect x='34' y='34' width='16' height='16' fill='%231d8a4a'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" href="/picker-icon.png">
+<link rel="alternate icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23121211'/%3E%3Crect x='14' y='14' width='16' height='16' fill='%23c62828'/%3E%3Crect x='34' y='14' width='16' height='16' fill='%23f2c300'/%3E%3Crect x='14' y='34' width='16' height='16' fill='%231f5fd1'/%3E%3Crect x='34' y='34' width='16' height='16' fill='%231d8a4a'/%3E%3C/svg%3E">
 <link rel="preload" href="/fonts/plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/picker.css">
+<link rel="stylesheet" href="/dealer.css">
+<link rel="apple-touch-icon" href="/picker-icon.png">
+<link rel="preload" href="/dealer.webp" as="image">
 <script src="/picker.js" defer></script>
 </head>
 <body>
@@ -29,10 +33,19 @@
 </header>
 
 <main class="wrap" id="main" data-mode="dt">
-  <div class="head r" id="head">
-    <div class="eyebrow">Randomizer</div>
-    <h1 id="title">Dragon or Tiger</h1>
-    <p id="sub">Tap Pick for a random side. Each pick takes 2 seconds.</p>
+  <div class="head dealer-hero r" id="head">
+    <button class="dealer lg intro" id="dealer" type="button" data-state="idle" aria-label="Tap the dealer to pick">
+      <span class="tilt" id="tilt">
+        <i class="back b2"></i><i class="back b1"></i>
+        <span class="dcard"><img src="/dealer.webp" alt="" width="560" height="784" decoding="async"><span class="idx tl">A<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C9.5 5.6 4 8.6 4 13a4 4 0 0 0 6.6 3L9 22h6l-1.6-6A4 4 0 0 0 20 13c0-4.4-5.5-7.4-8-11z"/></svg></span><span class="idx br">A<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C9.5 5.6 4 8.6 4 13a4 4 0 0 0 6.6 3L9 22h6l-1.6-6A4 4 0 0 0 20 13c0-4.4-5.5-7.4-8-11z"/></svg></span></span>
+      </span>
+      <span class="call" id="call" aria-hidden="true"><i class="sw"></i><span id="callText">Tap to deal</span><span class="dots"><i></i><i></i><i></i></span></span>
+    </button>
+    <div>
+      <div class="eyebrow">Your dealer · Randomizer</div>
+      <h1 id="title">Dragon or Tiger</h1>
+      <p id="sub">Tap Pick for a random side. Each pick takes 2 seconds.</p>
+    </div>
   </div>
 
   <div class="seg r" id="mode" role="tablist" aria-label="Game">

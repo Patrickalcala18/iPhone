@@ -12,14 +12,14 @@
       hash: 'dragon-tiger', title: 'Dragon or Tiger',
       sub: 'Tap Pick for a random side. Each pick takes 2 seconds.',
       note: 'Each pick is a fair 50/50. It can’t predict the next card, and a tie can still happen.',
-      opts: [{ k: 'D', name: 'Dragon' }, { k: 'T', name: 'Tiger' }],
+      opts: [{ k: 'D', name: 'Dragon', c: '#9e1b1b' }, { k: 'T', name: 'Tiger', c: '#a86c00' }],
       steps: 14, ring: [0, 1],
     },
     cg: {
       hash: 'color-game', title: 'Color Game',
       sub: 'Tap Pick for a random color. Each pick takes 2 seconds.',
       note: 'Each color has an equal 1 in 6 chance. It can’t predict the next roll.',
-      opts: [{ k: 'Y', name: 'Yellow' }, { k: 'W', name: 'White' }, { k: 'P', name: 'Pink' }, { k: 'B', name: 'Blue' }, { k: 'R', name: 'Red' }, { k: 'G', name: 'Green' }],
+      opts: [{ k: 'Y', name: 'Yellow', c: '#f2c300' }, { k: 'W', name: 'White', c: '#ffffff' }, { k: 'P', name: 'Pink', c: '#e0559a' }, { k: 'B', name: 'Blue', c: '#1f5fd1' }, { k: 'R', name: 'Red', c: '#c62828' }, { k: 'G', name: 'Green', c: '#1d8a4a' }],
       steps: 26, ring: [0, 1, 2, 5, 4, 3], // the highlight travels around the 3 x 2 board
     },
   };
@@ -39,6 +39,28 @@
 
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const replay = (e, c) => { if (!e) return; e.classList.remove(c); void e.offsetWidth; e.classList.add(c); };
+
+  /* ---------- the dealer ---------- */
+  function dealerSays(state, opt, anim) {
+    const d = $('#dealer'), call = $('#call');
+    d.dataset.state = state;
+    d.disabled = state === 'shuffling';
+    $('#callText').textContent = state === 'shuffling' ? 'Shuffling' : opt ? `${opt.name}!` : 'Tap to deal';
+    if (opt) call.style.setProperty('--res', opt.c);
+    if (anim && !calm()) { replay(call, 'pop'); if (state === 'result') replay(d, 'hit'); }
+  }
+  function initDealer() {
+    const d = $('#dealer'), tilt = $('#tilt');
+    d.addEventListener('click', pick);
+    setTimeout(() => d.classList.remove('intro'), 1100);
+    if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    d.addEventListener('pointermove', e => {
+      if (calm()) return;
+      const r = d.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+      tilt.style.setProperty('--ry', (x * 16).toFixed(1) + 'deg'); tilt.style.setProperty('--rx', (-y * 12).toFixed(1) + 'deg');
+    });
+    d.addEventListener('pointerleave', () => { tilt.style.setProperty('--ry', '0deg'); tilt.style.setProperty('--rx', '0deg'); });
+  }
 
   /* ---------- boards ---------- */
   function buildBoards() {
@@ -60,6 +82,7 @@
     $('#bar').style.transform = `scaleX(${idx >= 0 ? 1 : 0})`;
     const out = $('#out'); out.classList.remove('pop');
     out.textContent = idx >= 0 ? GAMES[g].opts[idx].name : 'Ready';
+    dealerSays(idx >= 0 ? 'result' : 'idle', idx >= 0 ? GAMES[g].opts[idx] : null, false);
   }
 
   /* ---------- picking ---------- */
@@ -74,6 +97,7 @@
     b.classList.add('live'); b.classList.remove('done');
     tiles.forEach(t => t.classList.remove('hot', 'win'));
     out.classList.remove('pop'); out.textContent = 'Picking…';
+    dealerSays('shuffling', null, true);
     const frame = now => {
       if (run !== S.run) return; // switched game mid-pick
       const k = Math.min(1, (now - t0) / MS);
@@ -87,6 +111,7 @@
       b.classList.add('done');
       out.textContent = G.opts[result].name;
       if (!reduce) replay(out, 'pop');
+      dealerSays('result', G.opts[result], true);
       S.hist[g].unshift(G.opts[result].k); if (S.hist[g].length > 60) S.hist[g].length = 60;
       save(); paintStats(true);
       if (navigator.vibrate) navigator.vibrate(18);
@@ -94,7 +119,7 @@
     };
     requestAnimationFrame(frame);
   }
-  function stop() { S.run++; S.busy = false; $('#pick').disabled = false; }
+  function stop() { S.run++; S.busy = false; $('#pick').disabled = false; $('#dealer').disabled = false; }
 
   /* ---------- session stats ---------- */
   function paintStats(bump) {
@@ -162,6 +187,7 @@
   /* ---------- boot ---------- */
   try { const t = localStorage.getItem('theme'); if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t; } catch {}
   buildBoards();
+  initDealer();
   const fromHash = Object.keys(GAMES).find(g => GAMES[g].hash === location.hash.slice(1));
   setMode(fromHash || 'dt', true);
   paintTheme(false);
