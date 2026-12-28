@@ -2036,36 +2036,17 @@
     $('.call-t', d).textContent = state === 'shuffling' ? 'Shuffling' : name ? `${name}!` : 'Tap to deal';
     if (color) call.style.setProperty('--res', color);
     if (anim && !calm()) { replay(call, 'pop'); if (state === 'result') replay(d, 'hit'); }
-    stageShow(state, name, color, anim);
   }
-  /* the show: the chibi dances while picking and celebrates the result next to the name plate */
-  const DANCE = '/chibi-dance.webp', STILL = '/chibi-still.webp', CHEER_MS = 3000;
-  let cheerT = 0;
-  const inkFor = hex => { const n = parseInt(hex.slice(1), 16); return ((n >> 16) * .299 + (n >> 8 & 255) * .587 + (n & 255) * .114) > 160 ? '#1a1a1a' : '#fff'; };
-  function plateTint(color) {
-    const pl = $('#pk-plate'); if (!pl) return;
-    if (!color) { pl.classList.remove('tinted'); return; }
-    pl.style.setProperty('--res', color); pl.style.setProperty('--ink', inkFor(color));
-    pl.classList.add('tinted');
-  }
-  function chibiDance(on) {
-    const c = $('#pk-chibi'); if (!c) return;
-    const want = on && !calm() ? DANCE : STILL;
-    if (!c.src.endsWith(want)) c.src = want;
-  }
-  function stageShow(state, name, color, anim) {
-    const sh = $('#pk-show'); if (!sh) return;
-    clearTimeout(cheerT);
-    sh.dataset.state = state;
-    $('#pk-eye').textContent = state === 'shuffling' ? 'Shuffling' : state === 'result' ? 'Dealer picks' : 'Your dealer';
-    $('#pk-key').textContent = state === 'result' && name ? name[0] : '';
-    plateTint(state === 'result' ? color : null);
-    if (state === 'shuffling') chibiDance(true);
-    else if (state === 'result' && anim) {
-      chibiDance(true);
-      if (!calm()) replay(sh, 'hit');
-      cheerT = setTimeout(() => chibiDance(false), CHEER_MS); // dance a little longer, then rest
-    } else chibiDance(false);
+  /* the rider: the chibi hops along with the highlight and keeps dancing on the pick */
+  const DANCE = '/chibi-dance.webp', STILL = '/chibi-still.webp';
+  const rider = document.createElement('img');
+  rider.className = 'rider'; rider.alt = ''; rider.width = 200; rider.height = 360; rider.decoding = 'async'; rider.setAttribute('aria-hidden', 'true');
+  function ride(tile, land) {
+    if (!tile) { rider.remove(); $$('.ridden').forEach(t => t.classList.remove('ridden')); return; }
+    const want = calm() ? STILL : DANCE;
+    if (!rider.src.endsWith(want)) rider.src = want;
+    if (rider.parentNode !== tile) { $$('.ridden').forEach(t => t.classList.remove('ridden')); tile.classList.add('ridden'); tile.prepend(rider); }
+    if (land && !calm()) replay(rider, 'land');
   }
   // runs one 2-second pick: the highlight slows down and lands at exactly CG_MS
   function spin(steps, bar, onStep, onEnd) {
@@ -2090,10 +2071,12 @@
     PICK.busy = true; btn.disabled = true;
     stage.dataset.r = ''; stage.classList.remove('won'); stage.classList.add('rolling');
     out.textContent = 'Picking…';
+    ride(null);
     dealerSays('shuffling', '', '', true);
-    spin(N, $('#pk-bar i'), st => { const side = (N - st) % 2 ? other : result; stage.dataset.r = side; plateTint(SIDE_COLOR[side]); }, reduce => {
+    spin(N, $('#pk-bar i'), st => { const side = (N - st) % 2 ? other : result; stage.dataset.r = side; ride($('.pk-' + side.toLowerCase(), stage)); }, reduce => {
       stage.classList.remove('rolling');
       stage.dataset.r = result;
+      ride($('.pk-' + result.toLowerCase(), stage), true);
       if (!reduce) { replay(stage, 'won'); replay(out, 'pop'); }
       out.textContent = SIDES[result];
       dealerSays('result', SIDES[result], SIDE_COLOR[result], true);
@@ -2115,10 +2098,12 @@
     board.classList.add('live'); board.classList.remove('done');
     tiles.forEach(t => t.classList.remove('hot', 'win'));
     out.textContent = 'Picking…';
+    ride(null);
     dealerSays('shuffling', '', '', true);
-    spin(N, $('#cg-bar i'), st => { const on = at(st); tiles.forEach((t, j) => t.classList.toggle('hot', j === on)); plateTint(COLORS[on].c); }, reduce => {
+    spin(N, $('#cg-bar i'), st => { const on = at(st); tiles.forEach((t, j) => t.classList.toggle('hot', j === on)); ride(tiles[on]); }, reduce => {
       tiles.forEach((t, j) => { t.classList.toggle('hot', j === result); t.classList.toggle('win', j === result); });
       board.classList.add('done');
+      ride(tiles[result], true);
       const col = COLORS[result];
       out.textContent = col.name;
       if (!reduce) replay(out, 'pop');
@@ -2162,6 +2147,7 @@
   }
   function clearPicks() {
     if (PICK.busy) return;
+    ride(null);
     if (PICK.mode === 'cg') {
       PICK.cg = [];
       const b = $('#cg-board'); if (b) { b.classList.remove('live', 'done'); $$('.cg-tile', b).forEach(t => t.classList.remove('hot', 'win')); $('#cg-bar i').style.transform = 'scaleX(0)'; }
@@ -2197,11 +2183,7 @@
       head,
       h('section', { class: 'panel2 pk' },
         stage,
-        h('div', { class: 'show', id: 'pk-show', 'data-state': 'idle' },
-          h('div', { class: 'floor', 'aria-hidden': 'true' }, h('img', { class: 'chibi', id: 'pk-chibi', src: STILL, alt: '', width: '200', height: '360', decoding: 'async' })),
-          h('div', { class: 'plate', id: 'pk-plate', role: 'status', 'aria-live': 'polite' },
-            h('span', { class: 'pl-eye' }, h('span', { class: 'k', id: 'pk-key' }), h('span', { id: 'pk-eye', text: 'Your dealer' })),
-            h('b', { class: 'pl-name', id: 'pk-out', text: lastText }))),
+        h('p', { class: 'vh', id: 'pk-out', role: 'status', 'aria-live': 'polite', text: lastText }),
         h('button', { class: 'btn primary pk-btn', id: 'pk-btn', type: 'button', onclick: pickNow }, icon('shuffle'), 'Pick', h('kbd', { text: 'Space' })),
         h('p', { class: 'pk-note', text: note })),
       h('section', { class: 'panel2' },
@@ -2212,8 +2194,8 @@
     ];
     queueMicrotask(() => {
       paintPickStats();
-      if (cg && PICK.cg[0]) { const c = COLORS.find(x => x.k === PICK.cg[0]); dealerSays('result', c.name, c.c, false); }
-      else if (!cg && PICK.hist[0]) dealerSays('result', SIDES[PICK.hist[0]], SIDE_COLOR[PICK.hist[0]], false);
+      if (cg && PICK.cg[0]) { const c = COLORS.find(x => x.k === PICK.cg[0]); dealerSays('result', c.name, c.c, false); ride($$('.cg-tile')[COLORS.indexOf(c)]); }
+      else if (!cg && PICK.hist[0]) { dealerSays('result', SIDES[PICK.hist[0]], SIDE_COLOR[PICK.hist[0]], false); ride($('.pk-' + PICK.hist[0].toLowerCase())); }
     });
     return els;
   };

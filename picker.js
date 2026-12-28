@@ -62,33 +62,17 @@
     d.addEventListener('pointerleave', () => { tilt.style.setProperty('--ry', '0deg'); tilt.style.setProperty('--rx', '0deg'); });
   }
 
-  /* ---------- the show: the chibi dances while picking and celebrates the result ---------- */
-  const DANCE = '/chibi-dance.webp', STILL = '/chibi-still.webp', CHEER_MS = 3000;
+  /* ---------- the rider: the chibi hops along with the highlight and keeps dancing on the pick ---------- */
+  const DANCE = '/chibi-dance.webp', STILL = '/chibi-still.webp';
   new Image().src = DANCE; // warm the cache so the first dance starts at once
-  let cheerT = 0;
-  function dance(on) {
-    const c = $('#chibi'), want = on && !calm() ? DANCE : STILL;
-    if (!c.src.endsWith(want)) c.src = want;
-  }
-  function tint(opt) {
-    const pl = $('#plate');
-    if (!opt) { pl.classList.remove('tinted'); return; }
-    pl.style.setProperty('--res', opt.c); pl.style.setProperty('--ink', opt.ink);
-    pl.classList.add('tinted');
-  }
-  function stageShow(state, opt, anim) {
-    const sh = $('#show');
-    clearTimeout(cheerT);
-    sh.dataset.state = state;
-    $('#plEye').textContent = state === 'shuffling' ? 'Shuffling' : state === 'result' ? 'Dealer picks' : 'Your dealer';
-    $('#plKey').textContent = opt ? opt.k : '';
-    tint(state === 'result' ? opt : null);
-    if (state === 'shuffling') dance(true);
-    else if (state === 'result' && anim) {
-      dance(true);
-      if (!calm()) replay(sh, 'hit');
-      cheerT = setTimeout(() => dance(false), CHEER_MS); // dance a little longer, then rest
-    } else dance(false);
+  const rider = el('img', 'rider');
+  rider.alt = ''; rider.width = 200; rider.height = 360; rider.decoding = 'async'; rider.setAttribute('aria-hidden', 'true');
+  function ride(tile, land) {
+    if (!tile) { rider.remove(); $$('.ridden').forEach(t => t.classList.remove('ridden')); return; }
+    const want = calm() ? STILL : DANCE;
+    if (!rider.src.endsWith(want)) rider.src = want;
+    if (rider.parentNode !== tile) { $$('.ridden').forEach(t => t.classList.remove('ridden')); tile.classList.add('ridden'); tile.prepend(rider); }
+    if (land && !calm()) replay(rider, 'land');
   }
 
   /* ---------- boards ---------- */
@@ -110,7 +94,7 @@
     $$('.opt', b).forEach((t, j) => { t.classList.toggle('hot', j === idx); t.classList.toggle('win', j === idx); });
     $('#bar').style.transform = `scaleX(${idx >= 0 ? 1 : 0})`;
     $('#out').textContent = idx >= 0 ? GAMES[g].opts[idx].name : 'Ready';
-    stageShow(idx >= 0 ? 'result' : 'idle', idx >= 0 ? GAMES[g].opts[idx] : null, false);
+    ride(idx >= 0 ? $$('.opt', b)[idx] : null);
     dealerSays(idx >= 0 ? 'result' : 'idle', idx >= 0 ? GAMES[g].opts[idx] : null, false);
   }
 
@@ -126,7 +110,7 @@
     b.classList.add('live'); b.classList.remove('done');
     tiles.forEach(t => t.classList.remove('hot', 'win'));
     out.textContent = 'Picking…';
-    stageShow('shuffling', null, true);
+    ride(null);
     dealerSays('shuffling', null, true);
     const frame = now => {
       if (run !== S.run) return; // switched game mid-pick
@@ -134,13 +118,13 @@
       bar.style.transform = `scaleX(${k})`;
       if (!reduce) {
         const s = Math.min(N, Math.floor((1 - Math.pow(1 - k, 2.6)) * N)); // fast at first, slowing to a stop
-        if (s !== last) { last = s; const on = at(s); tiles.forEach((t, j) => t.classList.toggle('hot', j === on)); tint(G.opts[on]); }
+        if (s !== last) { last = s; const on = at(s); tiles.forEach((t, j) => t.classList.toggle('hot', j === on)); ride(tiles[on]); }
       }
       if (k < 1) { requestAnimationFrame(frame); return; }
       tiles.forEach((t, j) => { t.classList.toggle('hot', j === result); t.classList.toggle('win', j === result); });
       b.classList.add('done');
       out.textContent = G.opts[result].name;
-      stageShow('result', G.opts[result], true);
+      ride(tiles[result], true);
       dealerSays('result', G.opts[result], true);
       S.hist[g].unshift(G.opts[result].k); if (S.hist[g].length > 60) S.hist[g].length = 60;
       save(); paintStats(true);

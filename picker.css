@@ -176,3 +176,9 @@ main[data-mode="dt"] .counts { grid-template-columns: 1fr 1fr; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* the chibi's slot in every tile */
+.opt { grid-template-rows: var(--rh) auto; }
+.board.cg { --rh: 84px; } .board.dt { --rh: 140px; }
+@media (max-width: 520px) { .board.cg { --rh: 68px; } .board.dt { --rh: 104px; } }
+.vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; padding: 0; margin: -1px; }

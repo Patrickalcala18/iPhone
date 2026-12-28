@@ -81,30 +81,10 @@
   .dealer *, .dealer *::before { animation: none !important; transition: none !important; }
 }
 
-/* ---------- the show: the dancing chibi next to the name plate ----------
-   data-state="idle" | "shuffling" | "result" on .show; the plate's --res / --ink carry the option colour */
-.show { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: stretch; gap: 12px; }
-.show .floor { --ch: 158px; position: relative; width: 92px; height: var(--ch); display: grid; align-items: end; justify-items: center; }
-.show .floor::before { content: ""; position: absolute; left: 10px; right: 10px; bottom: 1px; height: 8px; border-radius: 50%; background: rgba(0,0,0,.16); filter: blur(3px); transition: transform .3s; }
-.show .chibi { position: relative; z-index: 1; display: block; height: var(--ch, 158px); width: auto; max-width: none; transform-origin: 50% 100%; user-select: none; -webkit-user-drag: none; pointer-events: none; }
-.show[data-state="shuffling"] .floor::before { transform: scaleX(.86); }
-.show.hit .chibi { animation: c-hop .5s var(--spring, cubic-bezier(.34, 1.4, .64, 1)); }
-.show .plate { position: relative; display: grid; align-content: center; gap: 8px; min-width: 0; padding: 14px 18px; border-radius: 6px; overflow: hidden; isolation: isolate;
-  border: 1px solid var(--border-strong, #cbcbc4); background: var(--surface-2, #f0f0ec); color: var(--text, #121211); transition: background .07s, color .07s, border-color .07s; }
-.show .plate .pl-eye { display: flex; align-items: center; gap: 8px; font: 500 11px/1.2 var(--mono, ui-monospace, monospace); text-transform: uppercase; letter-spacing: .12em; opacity: .75; }
-.show .plate .pl-eye .k { display: none; width: 20px; height: 20px; place-items: center; border: 1px solid currentColor; border-radius: 3px; letter-spacing: 0; }
-.show .plate .pl-name { display: block; font-size: clamp(24px, 6.4vw, 38px); line-height: 1.05; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.show[data-state="idle"] .plate .pl-name { color: var(--muted, #5f5f59); letter-spacing: .02em; text-transform: none; }
-.show .plate.tinted { background: var(--res); color: var(--ink); border-color: rgba(0,0,0,.14); }
-.show[data-state="shuffling"] .plate .pl-name { letter-spacing: .02em; text-transform: none; }
-.show[data-state="result"] .plate .pl-eye .k { display: inline-grid; }
-.show.hit .plate { animation: c-slam .32s var(--spring, cubic-bezier(.34, 1.4, .64, 1)); }
-.show.hit .plate .pl-name { animation: c-stamp .42s var(--out, cubic-bezier(.16, 1, .3, 1)); }
-.show.hit .plate::after { content: ""; position: absolute; inset: 5px; border: 1px solid currentColor; border-radius: 3px; opacity: .45; animation: c-fade .3s ease backwards .08s; }
-.show[data-state="result"] .plate::after { content: ""; position: absolute; inset: 5px; border: 1px solid currentColor; border-radius: 3px; opacity: .45; }
-@keyframes c-hop { 35% { transform: translateY(-14px) scale(1.04); } 100% { transform: none; } }
-@keyframes c-slam { 0% { transform: scale(.95); } 55% { transform: scale(1.02); } 100% { transform: none; } }
-@keyframes c-stamp { from { opacity: 0; transform: translateY(8px) scale(1.25); letter-spacing: .3em; } }
-@keyframes c-fade { from { opacity: 0; } }
-@media (min-width: 700px) { .show .floor { --ch: 180px; width: 104px; } .show { gap: 16px; } }
-@media (prefers-reduced-motion: reduce) { .show *, .show *::before, .show *::after, .show .plate { animation: none !important; transition: none !important; } }
+/* ---------- the rider: the dancing chibi stands on the lit option and keeps dancing on the pick ----------
+   tiles reserve a slot (--rh) for him so nothing moves when he arrives; his key badge steps aside */
+.rider { display: block; height: var(--rh, 56px); width: auto; max-width: none; pointer-events: none; user-select: none; -webkit-user-drag: none; transform-origin: 50% 100%; }
+.ridden > .k, .ridden > .pk-k { display: none; }
+.rider.land { animation: c-land .5s var(--spring, cubic-bezier(.34, 1.4, .64, 1)); }
+@keyframes c-land { 0% { transform: translateY(-10px) scale(.9); } 45% { transform: translateY(0) scale(1.08, .94); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .rider.land { animation: none; } }

@@ -877,3 +877,8 @@ svg[data-i], svg[data-i] path, svg[data-i] rect { transition: transform .17s var
 .pk-head .dealer { --dw: 86px; }
 @media (min-width: 900px) { .pk-head .dealer { --dw: 100px; } }
 .mi-face { width: 24px; height: 24px; margin: -4px -4px -4px -3px; border-radius: 4px; object-fit: cover; flex: none; box-shadow: 0 0 0 1px var(--border); }
+
+/* picker: the chibi's slot in every tile */
+.pk-half, .cg-tile { grid-template-rows: var(--rh) auto; }
+.cg-board { --rh: 84px; } .pk-stage { --rh: 140px; }
+@media (max-width: 520px) { .cg-board { --rh: 68px; } .pk-stage { --rh: 104px; } }
