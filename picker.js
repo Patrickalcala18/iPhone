@@ -143,13 +143,13 @@
       ride(tiles[result], 'jump');
       dealerSays('result', G.opts[result], true);
       S.hist[g].unshift(G.opts[result].k); if (S.hist[g].length > 60) S.hist[g].length = 60;
+      S.busy = false; btn.disabled = false; // before paintStats, so Clear turns back on
       save(); paintStats(true);
       if (navigator.vibrate) navigator.vibrate(18);
-      S.busy = false; btn.disabled = false;
     };
     requestAnimationFrame(frame);
   }
-  function stop() { S.run++; S.busy = false; $('#pick').disabled = false; $('#dealer').disabled = false; }
+  function stop() { S.run++; S.busy = false; $('#pick').disabled = false; $('#dealer').disabled = false; $('#clear').disabled = !S.hist[S.mode].length; }
 
   /* ---------- session stats ---------- */
   function paintStats(bump) {
