@@ -2006,55 +2006,53 @@
   const CG_MS = 2000;                 // a Color Game pick always takes exactly 2 seconds
   const CG_RING = [0, 1, 2, 5, 4, 3]; // the highlight travels around the 3 x 2 board
   const paintColor = (el, col) => { el.style.setProperty('--c', col.c); el.style.setProperty('--ink', col.ink); return el; };
-  function pickNow() {
-    if (PICK.busy || S.view !== 'pick') return;
-    if (PICK.mode === 'cg') return pickColor();
-    const stage = $('#pk-stage'), btn = $('#pk-btn');
-    if (!stage) return;
-    const result = coin();
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const steps = reduce ? 0 : 7;
-    PICK.busy = true; btn.disabled = true;
-    stage.dataset.r = ''; stage.classList.remove('won'); stage.classList.add('rolling');
-    $('#pk-out').textContent = '…';
-    let i = 0, cur = Math.random() < .5 ? 'D' : 'T';
-    const tick = () => {
-      if (i < steps) { cur = cur === 'D' ? 'T' : 'D'; stage.dataset.r = cur; i++; setTimeout(tick, 28 + i * 7); return; }
-      stage.classList.remove('rolling');
-      stage.dataset.r = result;
-      if (!reduce) { replay(stage, 'won'); replay($('#pk-out'), 'pop'); }
-      $('#pk-out').textContent = SIDES[result];
-      PICK.hist.unshift(result); if (PICK.hist.length > 60) PICK.hist.length = 60;
-      paintPickStats();
-      if (navigator.vibrate) navigator.vibrate(18);
-      PICK.busy = false; btn.disabled = false; btn.focus({ preventScroll: true });
-    };
-    tick();
-  }
-  function pickColor() {
-    const board = $('#cg-board'), btn = $('#pk-btn'), bar = $('#cg-bar i'), out = $('#pk-out');
-    if (!board) return;
-    const result = die6();
-    const tiles = $$('.cg-tile', board);
-    const reduce = calm();
-    const N = 26;                                   // highlight moves, slowing down toward the end
-    const endPos = CG_RING.indexOf(result);
-    const at = s => CG_RING[(((endPos - N + s) % 6) + 6) % 6];
-    const run = ++PICK.run, t0 = performance.now();
-    PICK.busy = true; btn.disabled = true;
-    board.classList.add('live'); board.classList.remove('done');
-    tiles.forEach(t => t.classList.remove('hot', 'win'));
-    out.textContent = 'Picking…';
+  // runs one 2-second pick: the highlight slows down and lands at exactly CG_MS
+  function spin(steps, bar, onStep, onEnd) {
+    const run = ++PICK.run, t0 = performance.now(), reduce = calm();
     let last = -1;
     const frame = now => {
       if (run !== PICK.run) return;                 // left the page or switched game
       const k = Math.min(1, (now - t0) / CG_MS);
-      bar.style.transform = `scaleX(${k})`;
-      if (!reduce) {
-        const s = Math.min(N, Math.floor((1 - Math.pow(1 - k, 2.6)) * N));
-        if (s !== last) { last = s; const on = at(s); tiles.forEach((t, j) => t.classList.toggle('hot', j === on)); }
-      }
+      if (bar) bar.style.transform = `scaleX(${k})`;
+      if (!reduce) { const s = Math.min(steps, Math.floor((1 - Math.pow(1 - k, 2.6)) * steps)); if (s !== last) { last = s; onStep(s); } }
       if (k < 1) { requestAnimationFrame(frame); return; }
+      onEnd(reduce);
+    };
+    requestAnimationFrame(frame);
+  }
+  function pickNow() {
+    if (PICK.busy || S.view !== 'pick') return;
+    if (PICK.mode === 'cg') return pickColor();
+    const stage = $('#pk-stage'), btn = $('#pk-btn'), out = $('#pk-out');
+    if (!stage) return;
+    const result = coin(), other = result === 'D' ? 'T' : 'D', N = 14;
+    PICK.busy = true; btn.disabled = true;
+    stage.dataset.r = ''; stage.classList.remove('won'); stage.classList.add('rolling');
+    out.textContent = 'Picking…';
+    spin(N, $('#pk-bar i'), st => { stage.dataset.r = (N - st) % 2 ? other : result; }, reduce => {
+      stage.classList.remove('rolling');
+      stage.dataset.r = result;
+      if (!reduce) { replay(stage, 'won'); replay(out, 'pop'); }
+      out.textContent = SIDES[result];
+      PICK.hist.unshift(result); if (PICK.hist.length > 60) PICK.hist.length = 60;
+      paintPickStats();
+      if (navigator.vibrate) navigator.vibrate(18);
+      PICK.busy = false; btn.disabled = false; btn.focus({ preventScroll: true });
+    });
+  }
+  function pickColor() {
+    const board = $('#cg-board'), btn = $('#pk-btn'), out = $('#pk-out');
+    if (!board) return;
+    const result = die6();
+    const tiles = $$('.cg-tile', board);
+    const N = 26;                                   // highlight moves, slowing down toward the end
+    const endPos = CG_RING.indexOf(result);
+    const at = st => CG_RING[(((endPos - N + st) % 6) + 6) % 6];
+    PICK.busy = true; btn.disabled = true;
+    board.classList.add('live'); board.classList.remove('done');
+    tiles.forEach(t => t.classList.remove('hot', 'win'));
+    out.textContent = 'Picking…';
+    spin(N, $('#cg-bar i'), st => { const on = at(st); tiles.forEach((t, j) => t.classList.toggle('hot', j === on)); }, reduce => {
       tiles.forEach((t, j) => { t.classList.toggle('hot', j === result); t.classList.toggle('win', j === result); });
       board.classList.add('done');
       const col = COLORS[result];
@@ -2064,8 +2062,7 @@
       paintPickStats();
       if (navigator.vibrate) navigator.vibrate(18);
       PICK.busy = false; btn.disabled = false; btn.focus({ preventScroll: true });
-    };
-    requestAnimationFrame(frame);
+    });
   }
   function stopPick() { PICK.run++; PICK.busy = false; }
   function paintPickStats() {
@@ -2103,7 +2100,7 @@
     if (PICK.mode === 'cg') {
       PICK.cg = [];
       const b = $('#cg-board'); if (b) { b.classList.remove('live', 'done'); $$('.cg-tile', b).forEach(t => t.classList.remove('hot', 'win')); $('#cg-bar i').style.transform = 'scaleX(0)'; }
-    } else { PICK.hist = []; const st = $('#pk-stage'); if (st) st.dataset.r = ''; }
+    } else { PICK.hist = []; const st = $('#pk-stage'); if (st) { st.dataset.r = ''; $('#pk-bar i').style.transform = 'scaleX(0)'; } }
     $('#pk-out').textContent = 'Ready';
     paintPickStats();
   }
@@ -2111,7 +2108,7 @@
     stopPick();
     const cg = PICK.mode === 'cg';
     const mode = seg([['dt', 'Dragon Tiger'], ['cg', 'Color Game']], PICK.mode, v => { if (v === PICK.mode) return; stopPick(); PICK.mode = v; render(); }, 'big');
-    const head = h('div', { class: 'ph-head' }, h('div', {}, h('div', { class: 'eyebrow', text: 'Randomizer' }), h('h2', { text: cg ? 'Color Game' : 'Dragon or Tiger' }), h('p', { text: cg ? 'Tap Pick for a random color. Each pick takes 2 seconds.' : 'Tap Pick for a random side.' })), mode);
+    const head = h('div', { class: 'ph-head' }, h('div', {}, h('div', { class: 'eyebrow', text: 'Randomizer' }), h('h2', { text: cg ? 'Color Game' : 'Dragon or Tiger' }), h('p', { text: cg ? 'Tap Pick for a random color. Each pick takes 2 seconds.' : 'Tap Pick for a random side. Each pick takes 2 seconds.' })), mode);
     let stage, note;
     if (cg) {
       const lastK = PICK.cg[0], lastI = COLORS.findIndex(c => c.k === lastK);
@@ -2123,7 +2120,9 @@
     } else {
       const last = PICK.hist[0] || '';
       const half = k => h('div', { class: 'pk-half pk-' + k.toLowerCase() }, h('span', { class: 'pk-k', text: k }), h('b', { text: SIDES[k] }));
-      stage = h('div', { class: 'pk-stage', id: 'pk-stage', 'data-r': last }, half('D'), half('T'));
+      stage = h('div', { class: 'cg' }, h('div', { class: 'pk-stage', id: 'pk-stage', 'data-r': last }, half('D'), half('T')),
+        h('div', { class: 'cg-bar', id: 'pk-bar', 'aria-hidden': 'true' }, h('i')));
+      if (last) $('i', stage.lastChild).style.transform = 'scaleX(1)';
       note = 'Each pick is a fair 50/50. It can’t predict the next card, and a tie can still happen.';
     }
     const lastText = cg ? (PICK.cg[0] ? COLORS.find(c => c.k === PICK.cg[0]).name : 'Ready') : (PICK.hist[0] ? SIDES[PICK.hist[0]] : 'Ready');
