@@ -192,3 +192,31 @@ main[data-mode="rl"] .counts { grid-template-columns: repeat(12, minmax(0, 1fr))
 .count.s4 { grid-column: span 4; } .count.s3 { grid-column: span 3; }
 .c-n { --c: var(--surface-3); --ink: var(--text); }
 @media (max-width: 400px) { .seg button { font-size: 14px; } }
+
+/* ---------- computers: use the whole width. The table on the left, the session in a column on the right ---------- */
+@media (min-width: 1000px) {
+  .wrap { max-width: 1880px; padding: 0 40px; }
+  main { grid-template-columns: minmax(0, 1fr) minmax(340px, 400px); grid-template-areas: "head seg" "stage session" "foot session"; column-gap: 24px; row-gap: 18px; align-items: start; padding-top: 26px; }
+  #head { grid-area: head; }
+  #mode { grid-area: seg; align-self: end; }
+  #stage { grid-area: stage; padding: 22px; gap: 16px; }
+  #session { grid-area: session; position: sticky; top: 74px; }
+  .foot { grid-area: foot; margin-top: 0; }
+  /* the session column is narrow: stack its figures */
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stats > div:nth-child(3) { border-left: 0; }
+  .stats > div:nth-child(n+3) { border-top: 1px solid var(--border); }
+  .counts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  /* a bigger table */
+  .board.cg { --rh: 116px; gap: 12px; } .cg .opt { min-height: clamp(170px, calc((100vh - 456px) / 2), 300px); } .cg .opt b { font-size: 24px; } .cg .opt .k { width: 26px; height: 26px; font-size: 12px; }
+  .board.dt { --rh: 190px; } .dt .opt { min-height: clamp(280px, calc(100vh - 440px), 460px); } .dt .opt b { font-size: 52px; }
+  .table { --big: 360px; } main[data-mode="dt"] .table { --big: 340px; }
+  main .rl-board { --rh: 120px; }
+  main .wheel { width: min(100%, max(380px, calc(100vh - 440px)), 640px); }
+  main .rl-res { min-height: 320px; }
+  .pick { height: 64px; font-size: 19px; }
+  .note { font-size: 13.5px; }
+}
+@media (min-width: 1400px) and (min-height: 960px) {
+  .board.cg { --rh: 132px; } .board.dt { --rh: 220px; }
+}

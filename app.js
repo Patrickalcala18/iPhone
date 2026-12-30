@@ -749,6 +749,7 @@
     if (!unlocked()) return;
     hideTip();
     const v = S.view;
+    document.body.dataset.page = v;
     const entering = MO.view !== v;
     const navActive = x => x === v || (x === 'more' && ['clients', 'vault', 'settings', 'pick'].includes(v));
     const navA = x => h('a', { class: 'nav' + (x === v ? ' on' + (entering ? ' just' : '') : ''), href: '#/' + x, 'aria-current': x === v ? 'page' : null }, icon(VIEWS[x].icon), VIEWS[x].label, h('kbd', { text: 'G ' + VIEWS[x].key }));
