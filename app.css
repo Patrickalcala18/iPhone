@@ -24,17 +24,15 @@
   --mono: "Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --series-1: #257de0; --series-2: #f47230; --pos: #1d7a46; --neg: var(--text);
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0f0f0e; --surface: #161615; --surface-2: #1c1c1a; --surface-3: #262623;
-    --border: #2a2a27; --border-strong: #3b3b37;
-    --text: #ececea; --muted: #9d9d95; --faint: #6d6d67;
-    --accent: #8ea8f5; --accent-soft: rgba(142,168,245,.10); --ring: rgba(142,168,245,.30);
-    --ok: #4cc38a; --warn: #e0a43a; --bad: #f07a6c;
-    --c-id: #8ea8f5; --c-family: #d88fbf; --c-personal: #4cc38a; --c-other: #9d9d95;
-    --shadow-lg: 0 24px 60px -20px rgba(0,0,0,.8), 0 0 0 1px rgba(255,255,255,.04);
-    --series-1: #338ced; --series-2: #e76624; --pos: #4cc38a;
-  }
+:root[data-theme="dark"] {
+  --bg: #0f0f0e; --surface: #161615; --surface-2: #1c1c1a; --surface-3: #262623;
+  --border: #2a2a27; --border-strong: #3b3b37;
+  --text: #ececea; --muted: #9d9d95; --faint: #6d6d67;
+  --accent: #8ea8f5; --accent-soft: rgba(142,168,245,.10); --ring: rgba(142,168,245,.30);
+  --ok: #4cc38a; --warn: #e0a43a; --bad: #f07a6c;
+  --c-id: #8ea8f5; --c-family: #d88fbf; --c-personal: #4cc38a; --c-other: #9d9d95;
+  --shadow-lg: 0 24px 60px -20px rgba(0,0,0,.8), 0 0 0 1px rgba(255,255,255,.04);
+  --series-1: #338ced; --series-2: #e76624; --pos: #4cc38a;
 }
 
 * { box-sizing: border-box; }
@@ -638,7 +636,7 @@ button.row:hover { background: var(--surface-2); }
 .pk-stats small { display: block; font: 500 10.5px/1.2 var(--mono); text-transform: uppercase; letter-spacing: .07em; color: var(--faint); }
 .pk-stats b { display: block; margin-top: 4px; font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 b.pk-d { color: #b42318; } b.pk-t { color: #9a6200; }
-@media (prefers-color-scheme: dark) { b.pk-d { color: #f07a6c; } b.pk-t { color: #e0a43a; } }
+[data-theme="dark"] b.pk-d { color: #f07a6c; } [data-theme="dark"] b.pk-t { color: #e0a43a; }
 .pk-hist { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 12px; }
 .pk-hist em { color: var(--faint); font-size: 13px; font-style: normal; }
 .pk-m { width: 22px; height: 22px; display: grid; place-items: center; border-radius: 3px; font: 600 11px/1 var(--mono); color: #fff; }

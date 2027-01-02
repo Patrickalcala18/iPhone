@@ -289,10 +289,14 @@
   }
   function toggleTheme() {
     const root = document.documentElement;
+    const apply = () => {
+      root.dataset.theme = isDark() ? 'light' : 'dark';
+      try { localStorage.setItem('theme', root.dataset.theme); } catch {}
+      paintTheme(!window.FX);
+    };
+    if (window.FX) { FX.swap($('#theme'), apply); return; }
     if (!calm()) { root.classList.add('theming'); clearTimeout(toggleTheme.t); toggleTheme.t = setTimeout(() => root.classList.remove('theming'), 320); }
-    root.dataset.theme = isDark() ? 'light' : 'dark';
-    try { localStorage.setItem('theme', root.dataset.theme); } catch {}
-    paintTheme(true);
+    apply();
   }
 
   /* ---------- boot ---------- */

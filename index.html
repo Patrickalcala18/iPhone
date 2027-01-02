@@ -5,13 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#f7f7f5">
+<meta name="theme-color" content="#F1EDE6">
 <meta name="robots" content="noindex, nofollow">
 <meta name="color-scheme" content="light dark">
 <title>Patrick · Production Assistant</title>
 <meta property="og:title" content="Patrick · Production Assistant">
 <meta property="og:description" content="Sales, production and automation. Contact, payments and links in one place.">
 <link rel="preload" href="fonts/plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fx.css">
+<script src="fx.js"></script>
 
 <!--
   ===================================================================
@@ -173,7 +175,7 @@ const PROFILE = {
   /* a beam of light that keeps circling the panel's edge */
   @property --o-a { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
   .orbit .o-trace { position: absolute; inset: -1px; border-radius: inherit; padding: 1px; pointer-events: none;
-    background: conic-gradient(from var(--o-a), transparent 0 62%, color-mix(in srgb, var(--text) 35%, transparent) 80%, var(--text) 88%, transparent 90% 100%);
+    background: conic-gradient(from var(--o-a), transparent 0 62%, color-mix(in srgb, var(--fx-glow) 45%, transparent) 80%, var(--fx-glow) 88%, transparent 90% 100%);
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
     mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
     animation: o-orbit 6s linear infinite; }
@@ -467,6 +469,94 @@ const PROFILE = {
   #toast.show::after { animation: drain 2s linear forwards; }
   @media (min-width: 960px) { #toast { bottom: 28px; } }
 
+  /* =================================================================
+     Nonstop motion, section by section (brand palette from fx.css)
+     ================================================================= */
+  @keyframes fx-wave { from { background-position: 100% 0; } to { background-position: 0% 0; } }
+  @keyframes fx-shine { 0% { background-position: 100% 0; } 55%, 100% { background-position: 0% 0; } }
+  @keyframes fx-scan { 0% { transform: translate3d(0, -100%, 0); } 75%, 100% { transform: translate3d(0, 340%, 0); } }
+  @keyframes fx-breathe { 0%, 100% { scale: 1; opacity: 1; } 50% { scale: 1.35; opacity: .45; } }
+  @keyframes fx-pass { from { transform: translate3d(-100%, 0, 0); } to { transform: translate3d(650%, 0, 0); } }
+  @keyframes fx-load { 0% { transform: scaleX(0); transform-origin: 0 50%; } 45% { transform: scaleX(1); transform-origin: 0 50%; } 55% { transform: scaleX(1); transform-origin: 100% 50%; } 100% { transform: scaleX(0); transform-origin: 100% 50%; } }
+  @keyframes fx-turn-sq { to { transform: rotate(360deg); } }
+  @keyframes fx-rail { from { background-position: 0 -180px; } to { background-position: 0 calc(100% + 180px); } }
+  @keyframes fx-run { from { transform: translate3d(-110%, 0, 0); } to { transform: translate3d(360%, 0, 0); } }
+  @keyframes fx-float { 0%, 100% { translate: 0 0; } 50% { translate: 3px -3px; } }
+  @keyframes fx-glow-n { 0%, 100% { text-shadow: none; } 50% { text-shadow: 0 0 12px color-mix(in srgb, var(--fx-glow) 70%, transparent); } }
+
+  /* hero: a slow wave of light flows through the name */
+  /* one continuous band of light crosses the whole word: every letter shows its own slice of the same gradient */
+  @property --fx-p { syntax: "<number>"; initial-value: 0; inherits: true; }
+  .name { --nw: 600px; animation: fx-sweep-p 6.5s cubic-bezier(.55, 0, .45, 1) infinite 1.4s; }
+  @keyframes fx-sweep-p { 0% { --fx-p: 0; } 70%, 100% { --fx-p: 1; } }
+  .name .ch { background-image: linear-gradient(90deg, var(--text) 0 38%, var(--fx-glow) 45%, var(--fx-hi) 50%, var(--fx-glow) 55%, var(--text) 62% 100%);
+    background-size: calc(var(--nw) * 3) 100%; background-repeat: no-repeat;
+    background-position: calc(var(--fx-p) * var(--nw) * 2 - var(--nw) * 2 - var(--ox, 0px)) 0;
+    -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+  .title b { color: var(--text); }
+  .rotor .bar::after { background: var(--fx-glow); }
+
+  /* portrait: a scan line keeps passing over the photo, corners breathe, a beam circles the frame */
+  .frame { border-radius: var(--r); }
+  .frame .ph { border-radius: calc(var(--r) - 4px); }
+  .frame .ph::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 30%; pointer-events: none;
+    background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--b-tan) 16%, transparent) 80%, color-mix(in srgb, var(--b-ivory) 75%, transparent) 99%, transparent);
+    animation: fx-scan 5.5s cubic-bezier(.55, 0, .45, 1) infinite 1.2s; }
+  .frame .c { animation: fx-breathe 3.2s ease-in-out infinite; }
+  .frame .c2 { animation-delay: .8s; } .frame .c4 { animation-delay: 1.6s; } .frame .c3 { animation-delay: 2.4s; }
+
+  /* stats: a band of light keeps passing along the strip; each label has a loading line */
+  .stats { position: relative; overflow: hidden; }
+  .stats::after { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 16%; pointer-events: none;
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--fx-glow) 14%, transparent), transparent); animation: fx-pass 7s linear infinite; }
+  .stat > span::after { content: ""; display: block; width: 44px; height: 1.5px; margin-top: 12px; background: var(--fx-glow); animation: fx-load 3.6s cubic-bezier(.7, 0, .3, 1) infinite; }
+  .stat:nth-child(2) > span::after { animation-delay: .45s; } .stat:nth-child(3) > span::after { animation-delay: .9s; } .stat:nth-child(4) > span::after { animation-delay: 1.35s; }
+
+  /* ticker markers spin */
+  .ticker span::after { background: var(--fx-glow); animation: fx-turn-sq 5s linear infinite; }
+
+  /* every section: a light runs down a rail at the edge, headings catch a passing shine */
+  .sec { position: relative; }
+  .sec::before { content: ""; position: absolute; top: 0; bottom: 0; left: max(8px, calc(50% - 622px)); width: 1px; pointer-events: none;
+    background: linear-gradient(180deg, transparent, var(--fx-glow), transparent) no-repeat 0 -180px / 100% 180px; opacity: .8; animation: fx-rail 6s linear infinite; }
+  .sec:nth-of-type(2n)::before { animation-delay: -2s; } .sec:nth-of-type(3n)::before { animation-delay: -4s; }
+  .sec-h h2, .end h2 a, .xp-panel h3, .vault h3 {
+    background: linear-gradient(100deg, var(--text) 40%, var(--fx-glow) 47%, var(--fx-hi) 50%, var(--fx-glow) 53%, var(--text) 60%) 0 0 / 300% 100%;
+    -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; animation: fx-shine 6.5s ease-in-out infinite; }
+  .sec-h .eyebrow { color: var(--accent); }
+
+  /* skills: the open area's number glows; the detail panel has a beam circling it */
+  .xp { border-top-color: var(--fx-glow); }
+  .xp-row.on .xp-btn .n { animation: fx-glow-n 2.2s ease-in-out infinite; color: var(--accent); }
+  .xp-btn::before, .line::before, .lnk::before { border-radius: var(--r-sm); }
+
+  /* résumé card: beam around it, the lock sits in a slowly turning dashed frame */
+  .vault .lk { position: relative; }
+  .vault .lk::after { content: ""; position: absolute; inset: -6px; border: 1px dashed var(--border-strong); border-radius: calc(var(--r-sm) + 4px); animation: fx-turn-sq 16s linear infinite; }
+  .vault::after { background: var(--fx-glow); }
+
+  /* contact + social rows: a light keeps running along each underline, one after another */
+  .lines, .links { border-top-color: var(--fx-glow); }
+  .line::after, .lnk::after { content: ""; position: absolute; left: 0; bottom: -1px; width: 28%; height: 1px; pointer-events: none;
+    background: linear-gradient(90deg, transparent, var(--fx-glow), transparent); animation: fx-run 4.8s cubic-bezier(.6, 0, .4, 1) infinite; }
+  .line:nth-child(2)::after, .lnk:nth-child(2)::after { animation-delay: .6s; }
+  .line:nth-child(3)::after, .lnk:nth-child(3)::after { animation-delay: 1.2s; }
+  .line:nth-child(4)::after, .lnk:nth-child(4)::after { animation-delay: 1.8s; }
+  .line:nth-child(5)::after, .lnk:nth-child(5)::after { animation-delay: 2.4s; }
+  .lnk .arr { animation: fx-float 2.6s ease-in-out infinite; }
+  .lines, .links { overflow: hidden; }
+
+  /* payment tiles: a sheen slides across them in turn */
+  .tile::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 2;
+    background: linear-gradient(115deg, transparent 38%, color-mix(in srgb, var(--fx-hi) 20%, transparent) 50%, transparent 62%) 0 0 / 300% 100%;
+    animation: fx-shine 5.2s ease-in-out infinite; }
+  .tile:nth-child(2)::after { animation-delay: .35s; } .tile:nth-child(3)::after { animation-delay: .7s; } .tile:nth-child(4)::after { animation-delay: 1.05s; }
+  .tile:nth-child(5)::after { animation-delay: 1.4s; } .tile:nth-child(6)::after { animation-delay: 1.75s; }
+
+  /* closing + QR card */
+  .qrcard { position: relative; }
+  .end h2 a::after { background: var(--fx-glow); }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
     .js [data-r] { opacity: 1; transform: none; }
@@ -595,7 +685,7 @@ function renderMain() {
       </div>
     </div>
     <figure class="portrait" data-r style="--rd:.15s" id="portrait">
-      <div class="frame" id="frame"><div class="ph">${P.photo ? `<img src="${esc(P.photo)}" alt="${esc(P.name)}" decoding="async">` : `<span class="ini">${esc(initials(P.name))}</span>`}</div><i class="c c1"></i><i class="c c2"></i><i class="c c3"></i><i class="c c4"></i></div>
+      <div class="frame fx-beam" id="frame"><div class="ph">${P.photo ? `<img src="${esc(P.photo)}" alt="${esc(P.name)}" decoding="async">` : `<span class="ini">${esc(initials(P.name))}</span>`}</div><i class="c c1"></i><i class="c c2"></i><i class="c c3"></i><i class="c c4"></i></div>
       <figcaption class="cap"><span><b>${esc(P.name)}</b></span><span>${esc(P.location)}</span></figcaption>
     </figure>
   </section>`;
@@ -619,12 +709,12 @@ function renderMain() {
       h += `<div class="xp-row${i === 0 ? " on" : ""}" data-r style="--rd:${i * .05}s"><button class="xp-btn" role="tab" id="xpb${i}" data-xp="${i}" aria-selected="${i === 0}" aria-expanded="${i === 0}"><span class="n">${pad2(i + 1)}</span><span class="t">${esc(s.area)}</span><span class="k">${s.items.length}</span>${I.plus}</button>`;
       h += `<div class="xp-body"><div>${itemsList(s)}</div></div></div>`;
     });
-    h += `</div><aside class="xp-panel" id="xpPanel" aria-live="polite"></aside></div></div></section>`;
+    h += `</div><aside class="xp-panel fx-beam" id="xpPanel" aria-live="polite"></aside></div></div></section>`;
   }
 
   // résumé
   h += `<section class="sec" id="resume"><div class="wrap">${secHead("Résumé", "Full history, on request", "Experience, education and references are shared with approved visitors only.")}`;
-  h += `<div class="vault" data-r><span class="lk">${I.lock}</span><div><h3>Private résumé</h3><p>Have an access code? Open it. Otherwise send a quick request and I'll share one.</p></div><div class="acts"><button class="btn" data-act="reqresume">${I.text}Request access</button><a class="btn primary" href="resume.html">${I.lock}View résumé</a></div></div></div></section>`;
+  h += `<div class="vault fx-beam" data-r><span class="lk">${I.lock}</span><div><h3>Private résumé</h3><p>Have an access code? Open it. Otherwise send a quick request and I'll share one.</p></div><div class="acts"><button class="btn" data-act="reqresume">${I.text}Request access</button><a class="btn primary" href="resume.html">${I.lock}View résumé</a></div></div></div></section>`;
 
   // contact
   h += `<section class="sec" id="contact"><div class="wrap">${secHead("Contact", "Reach me directly", "Calls and messages go straight to my phone.")}<div class="ct-grid"><div class="lines">`;
@@ -635,7 +725,7 @@ function renderMain() {
   });
   if (P.email) h += `<div class="line" data-r><div class="grow"><span class="big">${esc(P.email)}</span><span class="sub">Email</span></div><div class="acts"><button class="ib" data-copy="${esc(P.email)}" data-label="Email" aria-label="Copy email">${I.copy}${I.check}</button><a class="ib go" href="mailto:${esc(P.email)}" aria-label="Send email">${I.mail}</a></div></div>`;
   h += `<div class="line" data-r style="--rd:.12s"><div class="grow"><span class="big sans">Save contact</span><span class="sub">Photo, numbers and links as a vCard</span></div><div class="acts"><button class="ib go" data-act="save" aria-label="Download contact card">${I.download}</button></div></div>`;
-  h += `</div><div class="qrcard" id="qrcard" data-r style="--rd:.1s"><div class="eyebrow" style="margin-bottom:14px">Scan to open on a phone</div><div class="qr-wrap" id="qrDesk"></div></div></div></div></section>`;
+  h += `</div><div class="qrcard fx-beam" id="qrcard" data-r style="--rd:.1s"><div class="eyebrow" style="margin-bottom:14px">Scan to open on a phone</div><div class="qr-wrap" id="qrDesk"></div></div></div></div></section>`;
 
   // payments
   if (P.payments.length) {
@@ -692,7 +782,7 @@ function setXp(i, fromHover) {
   if (!rows[i]) return;
   const mobile = !desktop.matches;
   if (mobile && !fromHover && i === xpIndex && rows[i].classList.contains("on")) { rows[i].classList.remove("on"); $(`#xpb${i}`).setAttribute("aria-expanded", "false"); return; }
-  if (i === xpIndex && !mobile && $("#xpPanel").childElementCount) return;
+  if (i === xpIndex && !mobile && $("#xpPanel h3")) return;
   xpIndex = i;
   rows.forEach((r, k) => { r.classList.toggle("on", k === i); const b = $(".xp-btn", r); b.setAttribute("aria-selected", k === i); b.setAttribute("aria-expanded", k === i); });
   const s = P.skills[i], p = $("#xpPanel");
@@ -700,6 +790,13 @@ function setXp(i, fromHover) {
     p.innerHTML = `<div class="eyebrow">${pad2(i + 1)} / ${pad2(P.skills.length)}</div><h3>${esc(s.area)}</h3>${itemsList(s)}`;
     if (!reduce) { p.classList.remove("swap"); void p.offsetWidth; p.classList.add("swap"); }
   }
+}
+/* the name's light band needs each letter's position within the word */
+function fitNameWave() {
+  const n = $(".name"); if (!n) return;
+  const L = n.getBoundingClientRect().left;
+  n.style.setProperty("--nw", `${Math.max(1, n.scrollWidth)}px`);
+  $$(".ch", n).forEach((c) => c.style.setProperty("--ox", `${c.getBoundingClientRect().left - L}px`));
 }
 function initXp() {
   if (!P.skills.length) return;
@@ -932,14 +1029,19 @@ function goTo(id) {
 /* ---------- theme ---------- */
 function setTheme(t, anim) {
   const root = document.documentElement;
-  if (anim && !reduce) { root.classList.add("theming"); clearTimeout(setTheme.t); setTheme.t = setTimeout(() => root.classList.remove("theming"), 320); }
+  if (anim === true && !reduce) { root.classList.add("theming"); clearTimeout(setTheme.t); setTheme.t = setTimeout(() => root.classList.remove("theming"), 320); }
   root.dataset.theme = t;
   const b = $("#themeBtn"); b.innerHTML = t === "dark" ? I.sun : I.moon;
   if (anim) { b.classList.remove("spin"); void b.offsetWidth; b.classList.add("spin"); }
-  $('meta[name="theme-color"]').content = t === "dark" ? "#0f0f0e" : "#f7f7f5";
+  $('meta[name="theme-color"]').content = t === "dark" ? "#16100E" : "#F1EDE6";
   try { localStorage.setItem("theme", t); } catch {}
 }
-function toggleTheme() { buzz(); setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark", true); }
+function toggleTheme() {
+  buzz();
+  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  if (window.FX) FX.swap($("#themeBtn"), () => setTheme(next, "fx"));
+  else setTheme(next, true);
+}
 
 /* ---------- motion & interaction ---------- */
 function initClock() {
@@ -1058,6 +1160,7 @@ let saved; try { saved = localStorage.getItem("theme"); } catch {}
 renderTop(); renderMain(); renderDock();
 setTheme(saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
 renderQr(0);
+fitNameWave(); setTimeout(fitNameWave, 1000); (document.fonts ? document.fonts.ready : Promise.resolve()).then(fitNameWave); addEventListener("resize", fitNameWave, { passive: true });
 initClock(); initReveal(); initCounts(); initRotor(); initXp(); initTilt(); initMagnet(); initScroll(); initShortcuts(); initPalette(); initSheetDrag();
 
 document.addEventListener("click", (e) => {

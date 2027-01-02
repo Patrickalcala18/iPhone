@@ -5,10 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#f7f7f5">
+<meta name="theme-color" content="#F1EDE6">
 <meta name="color-scheme" content="light dark">
 <title>Résumé · Private</title>
 <link rel="preload" href="fonts/plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fx.css">
+<script src="fx.js"></script>
 <script>
   // Phone number used for "Request access". The résumé itself is encrypted in resume.enc.json.
   const CONTACT = { name: "Patrick", phone: "09310737691" };
@@ -264,11 +266,11 @@ const I = {
 function setTheme(t) {
   document.documentElement.dataset.theme = t;
   $("#themeBtn").innerHTML = t === "dark" ? I.sun : I.moon;
-  $('meta[name="theme-color"]').content = t === "dark" ? "#0f0f0e" : "#f7f7f5";
+  $('meta[name="theme-color"]').content = t === "dark" ? "#16100E" : "#F1EDE6";
   try { localStorage.setItem("theme", t); } catch {}
 }
 setTheme(document.documentElement.dataset.theme || "light");
-$("#themeBtn").addEventListener("click", () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
+$("#themeBtn").addEventListener("click", () => { const n = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; if (window.FX) FX.swap($("#themeBtn"), () => setTheme(n)); else setTheme(n); });
 addEventListener("scroll", () => $("#topbar").classList.toggle("scrolled", scrollY > 8), { passive: true });
 function toast(msg) {
   const t = $("#toast"); t.innerHTML = `${I.check}<span>${esc(msg)}</span>`; t.classList.add("show");

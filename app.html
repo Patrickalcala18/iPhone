@@ -7,8 +7,8 @@
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#f7f7f5" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0f0f0e" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F1EDE6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16100E" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Workspace">
@@ -19,6 +19,8 @@
 <link rel="apple-touch-icon" href="/app-icon-180.png">
 <link rel="icon" type="image/png" href="/app-icon-180.png">
 <link rel="stylesheet" href="/app.css">
+<link rel="stylesheet" href="/fx.css">
+<script src="/fx.js"></script>
 <link rel="stylesheet" href="/dealer.css">
 <script src="/pdf.js" defer></script>
 <script src="/roulette.js" defer></script>
@@ -53,7 +55,7 @@
   <div class="main">
     <header class="top">
       <div class="brand"><span class="mark" data-icon="briefcase"></span><div><b id="t-title">Home</b><small id="t-sub"></small></div></div>
-      <div class="tools">
+      <div class="tools" data-fx-theme-slot>
         <button class="btn cmdbtn" type="button" data-act="cmdk" aria-label="Search and commands" data-icon="search"><span>Search or jump to…</span><kbd id="k-mod">⌘</kbd><kbd>K</kbd></button>
         <button class="btn primary hdr-action" type="button" id="hdr-action" data-act="fab" hidden><span data-icon="plus"></span><b>Add</b><kbd>N</kbd></button>
         <button class="sync" type="button" id="sync-pill" data-act="sync-now"><i></i><span>Sync</span></button>

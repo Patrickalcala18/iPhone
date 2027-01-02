@@ -1,0 +1,107 @@
+/* =====================================================================
+   Shared brand + motion layer, loaded by every page.
+   Palette (brand): espresso #3A2D28 · mauve #A48374 · tan #CBAD8D
+                    greige #D1C7BD · linen #EBE3DB · ivory #F1EDE6
+   Day uses the light end of the palette, night the dark end.
+   Selectors are deliberately specific so these win over each page's own tokens.
+   ===================================================================== */
+html:root, html:root[data-theme="light"] {
+  --b-espresso: #3A2D28; --b-mauve: #A48374; --b-tan: #CBAD8D; --b-greige: #D1C7BD; --b-linen: #EBE3DB; --b-ivory: #F1EDE6;
+  --bg: #F1EDE6; --surface: #F9F6F1; --surface-2: #EBE3DB; --surface-3: #E2D7CB;
+  --border: #E0D6CA; --border-strong: #CDBEAF;
+  --text: #3A2D28; --muted: #6B5750; --faint: #8A7468;
+  --accent: #8C6A5C; --accent-soft: rgba(164,131,116,.12); --ring: rgba(164,131,116,.32);
+  --ok: #8C6A3E; --warn: #A8652A; --bad: #A63D2F;
+  --c-id: #8C6A5C; --c-family: #9B5F55; --c-personal: #8C6A3E; --c-other: #6B5750;
+  --series-1: #A48374; --series-2: #C29A6B; --pos: #8C6A3E; --neg: var(--text);
+  --dragon: #9e1b1b; --tiger: #a86c00; --dragon-ink: #a3261c; --tiger-ink: #8f5a00;
+  --shadow-lg: 0 22px 48px -22px rgba(58,45,40,.38), 0 2px 8px -3px rgba(58,45,40,.12);
+  --fx-glow: #A48374; --fx-hi: #CBAD8D; --fx-dot: 58,45,40; --fx-dot-hot: 164,131,116;
+  --r: 12px; --r-sm: 8px;
+  color-scheme: light;
+}
+html:root[data-theme="dark"] {
+  --bg: #16100E; --surface: #1F1714; --surface-2: #281E1A; --surface-3: #332621;
+  --border: #382B25; --border-strong: #4F3F37;
+  --text: #F1EDE6; --muted: #BFB1A5; --faint: #917D70;
+  --accent: #CBAD8D; --accent-soft: rgba(203,173,141,.12); --ring: rgba(203,173,141,.34);
+  --ok: #CBAD8D; --warn: #E0A060; --bad: #E58B78;
+  --c-id: #CBAD8D; --c-family: #D79C8C; --c-personal: #D1C7BD; --c-other: #BFB1A5;
+  --series-1: #CBAD8D; --series-2: #A48374; --pos: #CBAD8D;
+  --dragon-ink: #f07a6c; --tiger-ink: #e0a43a;
+  --shadow-lg: 0 28px 64px -24px rgba(0,0,0,.85), 0 0 0 1px rgba(241,237,230,.04);
+  --fx-glow: #CBAD8D; --fx-hi: #F1EDE6; --fx-dot: 241,237,230; --fx-dot-hot: 203,173,141;
+  color-scheme: dark;
+}
+html { background: var(--bg); }
+body { background: transparent; }
+::selection { background: color-mix(in srgb, var(--fx-glow) 30%, transparent); }
+
+/* ---------- living background: a soft drifting glow under a dot field ---------- */
+.fx-aura, .fx-field { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+.fx-aura { overflow: hidden; z-index: -2; }
+.fx-aura i { position: absolute; width: 70vmax; height: 70vmax; border-radius: 50%; opacity: .55;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--b-tan) 55%, transparent), transparent);
+  animation: fx-drift 26s ease-in-out infinite alternate; will-change: transform; }
+.fx-aura i:nth-child(1) { left: -25vmax; top: -30vmax; }
+.fx-aura i:nth-child(2) { right: -30vmax; top: 10vh; background: radial-gradient(closest-side, color-mix(in srgb, var(--b-mauve) 38%, transparent), transparent); animation-duration: 32s; animation-delay: -9s; }
+.fx-aura i:nth-child(3) { left: 10vw; bottom: -40vmax; background: radial-gradient(closest-side, color-mix(in srgb, var(--b-greige) 70%, transparent), transparent); animation-duration: 38s; animation-delay: -17s; }
+html[data-theme="dark"] .fx-aura i { opacity: .22; }
+html[data-theme="dark"] .fx-aura i:nth-child(3) { background: radial-gradient(closest-side, color-mix(in srgb, var(--b-espresso) 90%, transparent), transparent); opacity: .6; }
+@keyframes fx-drift {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(12vw, 8vh, 0) scale(1.12); }
+  100% { transform: translate3d(-6vw, 14vh, 0) scale(.94); }
+}
+.fx-field { width: 100vw; height: 100vh; }
+
+/* ---------- day / night switch: a rotating shutter opens onto the new theme ---------- */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-group(root) { animation-duration: 1s; }
+.fx-iris { position: fixed; inset: 0; z-index: 2147483000; pointer-events: none; }
+.fx-theme-btn svg, [data-fx-theme] svg { transition: transform .6s cubic-bezier(.34, 1.4, .64, 1); }
+.fx-spin svg { animation: fx-turn .9s cubic-bezier(.2, .9, .2, 1); }
+@keyframes fx-turn { 0% { transform: rotate(-200deg) scale(.2); opacity: 0; } 60% { opacity: 1; } 100% { transform: none; } }
+
+/* floating switch for pages without a header slot */
+.fx-theme-btn { width: 40px; height: 40px; display: grid; place-items: center; border-radius: var(--r-sm); border: 1px solid var(--border); background: var(--surface);
+  color: var(--muted); cursor: pointer; position: relative; overflow: hidden; flex: none; transition: color .15s, border-color .15s, background .15s; }
+.fx-theme-btn:hover { color: var(--text); border-color: var(--border-strong); background: var(--surface-2); }
+.fx-theme-btn svg { width: 17px; height: 17px; }
+
+/* ---------- light that follows the pointer across cards and buttons ---------- */
+.fx-lit.fx-lit.fx-lit { background-image: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--fx-glow) 16%, transparent), transparent 70%); }
+
+/* ---------- primary buttons: a light sweep passes across them every few seconds ---------- */
+.btn.primary { overflow: hidden; }
+.btn.primary::after { content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 45%; pointer-events: none; z-index: 1;
+  background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--bg) 38%, transparent), transparent);
+  transform: skewX(-18deg); animation: fx-sweep 4.6s cubic-bezier(.6, 0, .2, 1) infinite; }
+@keyframes fx-sweep { 0%, 55% { left: -60%; } 85%, 100% { left: 130%; } }
+
+/* ---------- a beam that circles a panel's edge (add class fx-beam) ---------- */
+@property --fx-a { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+.fx-beam { position: relative; }
+.fx-beam > .fx-beam-ring { position: absolute; inset: -1px; border-radius: inherit; padding: 1px; pointer-events: none; z-index: 2;
+  background: conic-gradient(from var(--fx-a), transparent 0 64%, color-mix(in srgb, var(--fx-glow) 50%, transparent) 80%, var(--fx-glow) 88%, transparent 91% 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: fx-orbit 7s linear infinite; }
+@keyframes fx-orbit { to { --fx-a: 360deg; } }
+
+/* headings that catch a passing shine */
+@keyframes fx-shine-h { 0% { background-position: 100% 0; } 55%, 100% { background-position: 0% 0; } }
+.fx-shine, .view.center > .panel h1 {
+  background: linear-gradient(100deg, var(--text) 40%, var(--fx-glow) 47%, var(--fx-hi) 50%, var(--fx-glow) 53%, var(--text) 60%) 0 0 / 300% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; animation: fx-shine-h 6.5s ease-in-out infinite; }
+
+/* sign-in panels (Workspace, Vault): a beam circles them and a day/night switch sits in the corner */
+.view.center > .panel { position: relative; }
+.fx-corner { position: absolute; top: 14px; right: 14px; z-index: 3; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-shine, .view.center > .panel h1 { animation: none !important; }
+  .fx-aura i, .btn.primary::after, .fx-beam > .fx-beam-ring, .fx-spin svg { animation: none !important; }
+  .btn.primary::after { display: none; }
+}
+@media print { .fx-aura, .fx-field, .fx-theme-btn, .fx-beam-ring { display: none !important; } }
