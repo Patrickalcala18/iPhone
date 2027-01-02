@@ -87,7 +87,7 @@ const PROFILE = {
     --shadow-lg: 0 24px 60px -20px rgba(0,0,0,.8), 0 0 0 1px rgba(255,255,255,.04);
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html { background: var(--bg); scroll-padding-top: calc(20px + env(safe-area-inset-top)); }
+  html { background: var(--bg); scroll-padding-top: calc(92px + env(safe-area-inset-top)); }
   html.theming, html.theming * { transition: background-color .25s, border-color .25s, color .25s !important; }
   body { margin: 0; color: var(--text); font: 15px/1.5 var(--font); font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; min-height: 100svh; overflow-x: hidden; }
   button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
@@ -150,14 +150,15 @@ const PROFILE = {
 
   /* ---------- the menu: a floating readout near the bottom. Sections glide through it nonstop;
      it pauses while you point at it, and the section you're on is locked in corner brackets. ---------- */
-  main { padding-top: env(safe-area-inset-top); }
-  .orbit { position: fixed; z-index: 40; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+  main { padding-top: calc(84px + env(safe-area-inset-top)); }
+  @media (min-width: 960px) { main { padding-top: 96px; } }
+  .orbit { position: fixed; z-index: 40; left: 50%; top: calc(14px + env(safe-area-inset-top)); transform: translateX(-50%);
     width: min(780px, calc(100% - 24px)); height: 56px; display: flex; align-items: center;
     background: color-mix(in srgb, var(--surface) 80%, transparent); -webkit-backdrop-filter: saturate(1.6) blur(18px); backdrop-filter: saturate(1.6) blur(18px);
     border: 1px solid var(--border); border-radius: var(--r-sm);
     box-shadow: 0 22px 44px -20px rgba(0,0,0,.38), 0 2px 8px -3px rgba(0,0,0,.14);
     animation: o-in .8s var(--out) backwards .35s; }
-  @keyframes o-in { from { opacity: 0; transform: translate(-50%, 28px); } }
+  @keyframes o-in { from { opacity: 0; transform: translate(-50%, -28px); } }
   .orbit .hud { position: absolute; width: 9px; height: 9px; border: 0 solid var(--text); opacity: .55; pointer-events: none; animation: o-hud 3.2s ease-in-out infinite; }
   .orbit .h1 { left: -6px; top: -6px; border-top-width: 1.5px; border-left-width: 1.5px; }
   .orbit .h2 { right: -6px; top: -6px; border-top-width: 1.5px; border-right-width: 1.5px; animation-delay: .8s; }
@@ -201,7 +202,7 @@ const PROFILE = {
   .orbit .ib { width: 38px; height: 38px; background: transparent; }
   .orbit .o-qr svg { width: 17px; height: 17px; }
   @media (min-width: 960px) {
-    .orbit { bottom: 24px; height: 60px; }
+    .orbit { top: 18px; height: 60px; }
     .orbit .search kbd { display: inline-grid; }
     .orbit .o-qr { display: none; }
     .o-set a { font-size: 14.5px; padding: 0 19px; }
@@ -406,7 +407,7 @@ const PROFILE = {
   .foot { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: space-between; margin-top: 64px; padding-top: 18px; border-top: 1px solid var(--border); font: 400 11.5px/1.5 var(--mono); color: var(--faint); text-transform: uppercase; letter-spacing: .08em; }
   .foot button { font: inherit; letter-spacing: inherit; text-transform: inherit; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
   .foot button:hover { color: var(--text); }
-  .pad-dock { height: calc(92px + env(safe-area-inset-bottom)); }
+  .pad-dock { height: env(safe-area-inset-bottom); }
 
   /* ---------- dock (phones) ---------- */
 
@@ -447,14 +448,14 @@ const PROFILE = {
   @media (hover: none) { .pfoot { display: none; } }
 
   /* ---------- toast ---------- */
-  #toast { position: fixed; left: 50%; z-index: 80; bottom: calc(84px + env(safe-area-inset-bottom)); transform: translate(-50%, 14px) scale(.96); opacity: 0; visibility: hidden; overflow: hidden;
+  #toast { position: fixed; left: 50%; z-index: 80; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translate(-50%, 14px) scale(.96); opacity: 0; visibility: hidden; overflow: hidden;
     display: flex; align-items: center; gap: 10px; padding: 11px 15px; border-radius: var(--r-sm); font-size: 13.5px; font-weight: 500; max-width: calc(100% - 32px);
     background: var(--text); color: var(--bg); box-shadow: 0 10px 30px -12px rgba(0,0,0,.45); transition: transform .3s var(--spring), opacity .15s, visibility 0s .3s; }
   #toast.show { transform: translate(-50%, 0); opacity: 1; visibility: visible; transition: transform .3s var(--spring), opacity .15s; }
   #toast svg { width: 15px; height: 15px; color: var(--ok); }
   #toast::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: currentColor; opacity: .3; transform-origin: 0 50%; transform: scaleX(0); }
   #toast.show::after { animation: drain 2s linear forwards; }
-  @media (min-width: 960px) { #toast { bottom: 100px; } }
+  @media (min-width: 960px) { #toast { bottom: 28px; } }
 
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
