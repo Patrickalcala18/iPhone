@@ -87,7 +87,7 @@ const PROFILE = {
     --shadow-lg: 0 24px 60px -20px rgba(0,0,0,.8), 0 0 0 1px rgba(255,255,255,.04);
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html { background: var(--bg); scroll-padding-top: 72px; }
+  html { background: var(--bg); scroll-padding-top: calc(20px + env(safe-area-inset-top)); }
   html.theming, html.theming * { transition: background-color .25s, border-color .25s, color .25s !important; }
   body { margin: 0; color: var(--text); font: 15px/1.5 var(--font); font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; min-height: 100svh; overflow-x: hidden; }
   button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
@@ -139,53 +139,6 @@ const PROFILE = {
   .join .btn { border: 0; border-radius: 0; height: 42px; }
   .join .btn + .btn { border-left: 1px solid var(--border-strong); }
 
-  /* ---------- top bar ---------- */
-  .top { position: sticky; top: 0; z-index: 30; padding-top: env(safe-area-inset-top); background: color-mix(in srgb, var(--bg) 80%, transparent);
-    -webkit-backdrop-filter: saturate(1.5) blur(16px); backdrop-filter: saturate(1.5) blur(16px); border-bottom: 1px solid transparent; transition: border-color .25s; }
-  .top.scrolled { border-bottom-color: var(--border); }
-  .top .wrap { display: flex; align-items: center; gap: 16px; height: 60px; }
-  /* brand: a clapperboard mark whose stripes never stop running, and a live readout of the section you're in */
-  .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
-  .slate { position: relative; width: 24px; height: 21px; flex: none; }
-  .slate .box { position: absolute; left: 0; right: 0; bottom: 0; height: 13px; background: var(--text); border-radius: 1.5px; }
-  .slate .box::after { content: ""; position: absolute; left: 4px; right: 4px; top: 5px; height: 1.5px; background: var(--bg); opacity: .55; box-shadow: 0 3px 0 var(--bg); }
-  .slate .arm { position: absolute; left: 0; right: 0; top: 1px; height: 6px; border: 1.5px solid var(--text); border-radius: 1.5px; transform-origin: 1px 100%;
-    background: repeating-linear-gradient(135deg, var(--text) 0 2.5px, transparent 2.5px 5px); background-size: 7.07px 7.07px;
-    animation: stripes 1.1s linear infinite, clap 6s var(--out) infinite 1.2s; }
-  .slate.take .arm { animation: stripes 1.1s linear infinite, snap .5s var(--out); }
-  @keyframes stripes { to { background-position: 7.07px 0; } }
-  @keyframes clap { 0%, 88%, 100% { transform: none; } 92% { transform: rotate(-20deg); } 95% { transform: rotate(1deg); } }
-  @keyframes snap { 0% { transform: rotate(-24deg); } 60% { transform: rotate(1.5deg); } 100% { transform: none; } }
-  .readout { display: flex; align-items: baseline; gap: 7px; font: 500 12px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
-  .readout .ro { position: relative; display: inline-grid; overflow: hidden; height: 1.35em; line-height: 1.35em; }
-  .readout .ro > span { grid-area: 1 / 1; }
-  .readout #roNum { color: var(--text); font-weight: 600; min-width: 2ch; }
-  .readout .of { color: var(--faint); }
-  .readout .ro-t { color: var(--text); letter-spacing: .1em; padding-left: 9px; }
-  .readout .ro-t::before { content: ""; position: absolute; left: 0; top: 50%; width: 4px; height: 1px; background: var(--border-strong); }
-
-  /* menu: a numbered index on a hairline rail. A light runs along the rail nonstop; the active section's marker glides to it. */
-  .nav { display: none; position: relative; margin: 0 auto; padding-bottom: 7px; }
-  .nav a { position: relative; z-index: 1; display: inline-flex; align-items: baseline; gap: 7px; padding: 8px 13px 6px; font-size: 13.5px; font-weight: 500; color: var(--muted); transition: color .25s; }
-  .nav a .n { font: 500 10px/1 var(--mono); letter-spacing: .04em; color: var(--faint); transition: color .25s, transform .35s var(--out); }
-  .nav a .t { display: inline-flex; overflow: hidden; height: 1.3em; line-height: 1.3em; }
-  .nav a .t i { font-style: normal; display: inline-block; white-space: pre; text-shadow: 0 1.3em currentColor; transition: transform .5s var(--out); transition-delay: calc(var(--i) * 16ms); }
-  .nav a:hover .t i, .nav a:focus-visible .t i { transform: translateY(-1.3em); }
-  .nav a:hover, .nav a.on { color: var(--text); }
-  .nav a:hover .n { transform: translateY(-2px); }
-  .nav a.on .n { color: var(--text); }
-  .nav .rail { position: absolute; left: 13px; right: 13px; bottom: 0; height: 5px; pointer-events: none;
-    background: linear-gradient(var(--border), var(--border)) 0 100% / 100% 1px no-repeat,
-      repeating-linear-gradient(90deg, var(--border-strong) 0 1px, transparent 1px 12px) 0 100% / 100% 4px no-repeat; opacity: .9; }
-  .nav .rail::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
-    background: linear-gradient(90deg, transparent 0 42%, var(--text) 50%, transparent 58% 100%) no-repeat; background-size: 200% 100%;
-    animation: sweep 5.5s cubic-bezier(.6, 0, .4, 1) infinite; }
-  @keyframes sweep { 0% { background-position: 150% 0; } 100% { background-position: -50% 0; } }
-  .nav .mk { position: absolute; left: 0; bottom: -1px; height: 3px; background: var(--text); width: 0; opacity: 0; pointer-events: none;
-    transition: transform .55s cubic-bezier(.7, 0, .2, 1), width .55s cubic-bezier(.7, 0, .2, 1), opacity .2s; }
-  .nav .mk::before, .nav .mk::after { content: ""; position: absolute; bottom: 0; width: 1px; height: 8px; background: var(--text); }
-  .nav .mk::before { left: 0; } .nav .mk::after { right: 0; }
-  .tools { display: flex; gap: 8px; margin-left: auto; }
   .search { height: 40px; padding: 0 10px; display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface); color: var(--muted); font-size: 13.5px; transition: border-color .15s, color .15s; }
   .search:hover { border-color: var(--border-strong); color: var(--text); }
   .search svg { width: 16px; height: 16px; }
@@ -193,13 +146,69 @@ const PROFILE = {
   .theme svg { transition: transform .5s var(--spring); }
   .theme:hover svg { transform: rotate(-25deg); }
   .theme.spin svg { animation: pop .45s var(--spring); }
-  .progress { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--text); transform-origin: 0 50%; transform: scaleX(0); }
+
+
+  /* ---------- the menu: a floating readout near the bottom. Sections glide through it nonstop;
+     it pauses while you point at it, and the section you're on is locked in corner brackets. ---------- */
+  main { padding-top: env(safe-area-inset-top); }
+  .orbit { position: fixed; z-index: 40; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+    width: min(780px, calc(100% - 24px)); height: 56px; display: flex; align-items: center;
+    background: color-mix(in srgb, var(--surface) 80%, transparent); -webkit-backdrop-filter: saturate(1.6) blur(18px); backdrop-filter: saturate(1.6) blur(18px);
+    border: 1px solid var(--border); border-radius: var(--r-sm);
+    box-shadow: 0 22px 44px -20px rgba(0,0,0,.38), 0 2px 8px -3px rgba(0,0,0,.14);
+    animation: o-in .8s var(--out) backwards .35s; }
+  @keyframes o-in { from { opacity: 0; transform: translate(-50%, 28px); } }
+  .orbit .hud { position: absolute; width: 9px; height: 9px; border: 0 solid var(--text); opacity: .55; pointer-events: none; animation: o-hud 3.2s ease-in-out infinite; }
+  .orbit .h1 { left: -6px; top: -6px; border-top-width: 1.5px; border-left-width: 1.5px; }
+  .orbit .h2 { right: -6px; top: -6px; border-top-width: 1.5px; border-right-width: 1.5px; animation-delay: .8s; }
+  .orbit .h3 { right: -6px; bottom: -6px; border-bottom-width: 1.5px; border-right-width: 1.5px; animation-delay: 1.6s; }
+  .orbit .h4 { left: -6px; bottom: -6px; border-bottom-width: 1.5px; border-left-width: 1.5px; animation-delay: 2.4s; }
+  @keyframes o-hud { 0%, 100% { opacity: .25; transform: none; } 50% { opacity: .8; transform: scale(1.18); } }
+  .orbit .o-line { position: absolute; left: 12px; right: 12px; top: -1px; height: 1px; overflow: hidden; pointer-events: none; }
+  .orbit .o-prog { position: absolute; inset: 0; background: var(--text); transform-origin: 0 50%; transform: scaleX(0); opacity: .7; }
+  .orbit .o-line::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 0 44%, var(--text) 50%, transparent 56% 100%) no-repeat;
+    background-size: 200% 100%; animation: o-scan 4s cubic-bezier(.6, 0, .4, 1) infinite; }
+  @keyframes o-scan { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+  .o-reel { position: relative; flex: 1; min-width: 0; height: 100%; overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); }
+  .o-shift { height: 100%; width: max-content; will-change: transform; }
+  .o-reel { touch-action: pan-y; cursor: grab; }
+  .o-reel.drag { cursor: grabbing; }
+  .o-track { display: flex; width: max-content; height: 100%; animation: o-run var(--dur, 48s) linear infinite; }
+  .orbit:hover .o-track, .orbit:focus-within .o-track, .orbit.hold .o-track { animation-play-state: paused; }
+  @keyframes o-run { to { transform: translate3d(-50%, 0, 0); } }
+  .o-set { display: flex; align-items: center; height: 100%; }
+  .o-set a { position: relative; display: inline-flex; align-items: center; gap: 8px; height: 100%; padding: 0 17px; font-size: 14px; font-weight: 500;
+    letter-spacing: -.005em; color: var(--muted); white-space: nowrap; transition: color .25s; }
+  .o-set a .n { font: 500 10px/1 var(--mono); letter-spacing: .06em; color: var(--faint); transition: color .25s; }
+  .o-set a::before { content: ""; position: absolute; inset: 13px 5px; opacity: 0; transform: scale(1.25); pointer-events: none;
+    transition: opacity .3s, transform .45s var(--out);
+    background:
+      linear-gradient(var(--text), var(--text)) 0 0 / 7px 1.5px no-repeat, linear-gradient(var(--text), var(--text)) 0 0 / 1.5px 7px no-repeat,
+      linear-gradient(var(--text), var(--text)) 100% 0 / 7px 1.5px no-repeat, linear-gradient(var(--text), var(--text)) 100% 0 / 1.5px 7px no-repeat,
+      linear-gradient(var(--text), var(--text)) 0 100% / 7px 1.5px no-repeat, linear-gradient(var(--text), var(--text)) 0 100% / 1.5px 7px no-repeat,
+      linear-gradient(var(--text), var(--text)) 100% 100% / 7px 1.5px no-repeat, linear-gradient(var(--text), var(--text)) 100% 100% / 1.5px 7px no-repeat; }
+  .o-set a:hover, .o-set a:focus-visible, .o-set a.on { color: var(--text); }
+  .o-set a.on .n { color: var(--text); }
+  .o-set a:hover::before, .o-set a:focus-visible::before { opacity: .4; transform: none; }
+  .o-set a.on::before { opacity: 1; transform: none; }
+  .o-set a:focus-visible { outline: none; }
+  .o-set .sep { flex: none; width: 1px; height: 14px; background: var(--border-strong); transform: rotate(20deg); }
+  .o-tools { flex: none; display: flex; align-items: center; gap: 6px; height: 100%; padding: 0 8px 0 10px; border-left: 1px solid var(--border); }
+  .orbit .search { height: 38px; padding: 0 10px; background: transparent; }
+  .orbit .search .lbl { display: none; }
+  .orbit .search kbd { display: none; }
+  .orbit .ib { width: 38px; height: 38px; background: transparent; }
+  .orbit .o-qr svg { width: 17px; height: 17px; }
   @media (min-width: 960px) {
-    .nav { display: flex; }
-    .tools { margin-left: 0; }
-    .search { padding: 0 8px 0 12px; }
-    .search .lbl, .search kbd { display: inline-grid; }
-    .search .lbl { display: inline; }
+    .orbit { bottom: 24px; height: 60px; }
+    .orbit .search kbd { display: inline-grid; }
+    .orbit .o-qr { display: none; }
+    .o-set a { font-size: 14.5px; padding: 0 19px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .o-reel { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
+    .o-set + .o-set { display: none; }
   }
 
   /* ---------- hero ---------- */
@@ -397,20 +406,9 @@ const PROFILE = {
   .foot { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: space-between; margin-top: 64px; padding-top: 18px; border-top: 1px solid var(--border); font: 400 11.5px/1.5 var(--mono); color: var(--faint); text-transform: uppercase; letter-spacing: .08em; }
   .foot button { font: inherit; letter-spacing: inherit; text-transform: inherit; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
   .foot button:hover { color: var(--text); }
-  .pad-dock { height: calc(76px + env(safe-area-inset-bottom)); }
-  @media (min-width: 960px) { .pad-dock { height: 0; } }
+  .pad-dock { height: calc(92px + env(safe-area-inset-bottom)); }
 
   /* ---------- dock (phones) ---------- */
-  .dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: grid; padding: 0 max(4px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(4px, env(safe-area-inset-left));
-    background: color-mix(in srgb, var(--surface) 88%, transparent); -webkit-backdrop-filter: saturate(1.5) blur(16px); backdrop-filter: saturate(1.5) blur(16px); border-top: 1px solid var(--border); }
-  .dock button { position: relative; height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 10.5px; font-weight: 500; color: var(--faint); transition: color .2s, transform .15s var(--spring); }
-  .dock button:active { transform: scale(.9); }
-  .dock button svg { width: 20px; height: 20px; transition: transform .35s var(--spring); }
-  .dock button[aria-current="true"] { color: var(--text); }
-  .dock button[aria-current="true"] svg { transform: translateY(-1px) scale(1.08); }
-  .dock .qrbtn { color: var(--text); }
-  .dock .mk { position: absolute; top: -1px; left: 0; height: 2px; background: var(--text); transition: transform .35s var(--out), width .35s var(--out); }
-  @media (min-width: 960px) { .dock { display: none; } }
 
   /* ---------- QR sheet ---------- */
   .overlay { position: fixed; inset: 0; z-index: 60; background: rgba(10,10,9,.45); opacity: 0; visibility: hidden; transition: opacity .25s, visibility 0s .25s; }
@@ -456,32 +454,30 @@ const PROFILE = {
   #toast svg { width: 15px; height: 15px; color: var(--ok); }
   #toast::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: currentColor; opacity: .3; transform-origin: 0 50%; transform: scaleX(0); }
   #toast.show::after { animation: drain 2s linear forwards; }
-  @media (min-width: 960px) { #toast { bottom: 28px; } }
+  @media (min-width: 960px) { #toast { bottom: 100px; } }
 
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
     .js [data-r] { opacity: 1; transform: none; }
     .about .w { color: var(--text); }
   }
-  @media print { .top, .dock, .ticker, .palette, .sheet, .overlay, #toast { display: none !important; } }
+  @media print { .orbit, .ticker, .palette, .sheet, .overlay, #toast { display: none !important; } }
 </style>
 </head>
 <body>
-<header class="top" id="top">
-  <div class="wrap">
-    <a class="brand" href="#" id="brand" aria-label="Back to top"><span class="slate" id="slate" aria-hidden="true"><i class="arm"></i><i class="box"></i></span><span class="readout" aria-hidden="true"><span class="ro" id="roNum"></span><span class="of" id="roOf"></span><span class="ro ro-t" id="roTxt"></span></span></a>
-    <nav class="nav" id="nav" aria-label="Sections"></nav>
-    <div class="tools">
-      <button class="search" id="openPalette" aria-label="Search actions"></button>
-      <button class="ib theme" id="themeBtn" aria-label="Switch light or dark mode"></button>
-    </div>
-  </div>
-  <span class="progress" id="progress"></span>
-</header>
 
 <main id="main"></main>
 
-<nav class="dock" id="dock" aria-label="Sections"></nav>
+<nav class="orbit" id="orbit" aria-label="Sections">
+  <i class="hud h1"></i><i class="hud h2"></i><i class="hud h3"></i><i class="hud h4"></i>
+  <span class="o-line"><span class="o-prog" id="progress"></span></span>
+  <div class="o-reel" id="oReel"><div class="o-shift" id="oShift"><div class="o-track" id="oTrack"></div></div></div>
+  <div class="o-tools">
+    <button class="search" id="openPalette" aria-label="Search actions"></button>
+    <button class="ib theme" id="themeBtn" aria-label="Switch light or dark mode"></button>
+    <button class="ib o-qr" data-act="qr" aria-label="Show QR code" id="oQr"></button>
+  </div>
+</nav>
 <div class="overlay" id="overlay"></div>
 <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="QR code" aria-hidden="true"></section>
 
@@ -565,10 +561,7 @@ const secHead = (eyebrow, title, sub) => `<div class="sec-h" data-r><div class="
 /* ---------- render ---------- */
 function renderTop() {
   document.title = `${P.name}${P.title ? " · " + P.title.split("·")[0].trim() : ""}`;
-  $("#roOf").textContent = "/ " + pad2(SECTIONS.length);
   $("#openPalette").innerHTML = `${I.search}<span class="lbl">Search</span><kbd>${isMac ? "⌘" : "Ctrl"} K</kbd>`;
-  $("#nav").innerHTML = '<span class="rail"></span>' + SECTIONS.map(([id, l], i) =>
-    `<a href="#${id}" data-s="${id}" aria-label="${esc(l)}"><span class="n" aria-hidden="true">${pad2(i + 1)}</span><span class="t" aria-hidden="true">${[...l].map((c, k) => `<i style="--i:${k}">${esc(c)}</i>`).join("")}</span></a>`).join("") + '<i class="mk"></i>';
   const fav = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="8" fill="#121211"/><text x="32" y="43" font-family="Arial" font-size="28" font-weight="600" fill="#fff" text-anchor="middle">${initials(P.name)}</text></svg>`;
   const l = document.createElement("link"); l.rel = "icon"; l.href = "data:image/svg+xml," + encodeURIComponent(fav); document.head.appendChild(l);
 }
@@ -668,14 +661,40 @@ function renderMain() {
 function itemsList(s) { return `<ul class="items">${s.items.map((it, j) => `<li style="--j:${j}"><span>${pad2(j + 1)}</span>${esc(it)}</li>`).join("")}</ul>`; }
 
 function renderDock() {
-  const items = [["hero", "Profile", I.user]];
-  if (P.skills.length) items.push(["skills", "Skills", I.grid]);
-  items.push(["contact", "Contact", I.call]);
-  if (P.payments.length) items.push(["pay", "Pay", I.wallet]);
-  if (P.links.length) items.push(["social", "Social", I.globe]);
-  const dock = $("#dock");
-  dock.style.gridTemplateColumns = `repeat(${items.length + 1}, 1fr)`;
-  dock.innerHTML = '<i class="mk" id="dockMk"></i>' + items.map(([id, l, ic], i) => `<button data-go="${id}" aria-current="${i === 0}">${ic}${l}</button>`).join("") + `<button class="qrbtn" data-act="qr">${I.qr}QR</button>`;
+  // Two identical halves (each holding the list twice) so the loop is seamless; the copy is hidden from screen readers.
+  const list = [["hero", "Intro"], ...SECTIONS.map((x) => [x[0], x[1]])];
+  const half = (dup) => `<div class="o-set"${dup ? ' aria-hidden="true"' : ""}>` + [0, 1].map((rep) => list.map(([id, l], i) =>
+    `<a href="#${id === "hero" ? "" : id}" data-go="${id}"${dup || rep ? ' tabindex="-1" aria-hidden="true"' : ""}><span class="n">${pad2(i)}</span>${esc(l)}</a><i class="sep"></i>`).join("")).join("") + "</div>";
+  const track = $("#oTrack");
+  track.innerHTML = half(false) + half(true);
+  $("#oQr").innerHTML = I.qr;
+  const pace = () => track.style.setProperty("--dur", Math.max(24, track.scrollWidth / 2 / 44) + "s");   // about 44px a second
+  pace();
+  document.fonts && document.fonts.ready.then(pace);
+  track.addEventListener("click", (e) => {
+    const a = e.target.closest("a[data-go]");
+    if (!a) return;
+    e.preventDefault(); buzz(); navHold = Date.now() + 900; setActive(a.dataset.go); goTo(a.dataset.go);
+  });
+  // On touch there is no hover: hold the reel still for a moment after a touch so a tap lands where you aimed.
+  const orbit = $("#orbit"), reel = $("#oReel"), shift = $("#oShift"); let holdT;
+  const hold = (ms = 2600) => { orbit.classList.add("hold"); clearTimeout(holdT); holdT = setTimeout(() => orbit.classList.remove("hold"), ms); };
+  orbit.addEventListener("pointerdown", () => hold());
+  // Drag, swipe or scroll over the reel to bring any section into view; it keeps gliding on its own afterwards.
+  let off = 0;
+  const move = (dx) => { const w = track.scrollWidth / 2 || 1; off = ((off + dx) % w + w) % w - w; shift.style.transform = `translate3d(${off}px,0,0)`; };
+  reel.addEventListener("wheel", (e) => { const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; if (!d) return; e.preventDefault(); move(-d); hold(1400); }, { passive: false });
+  let sx = null, lx = 0, dragged = false;
+  reel.addEventListener("pointerdown", (e) => { sx = lx = e.clientX; dragged = false; });
+  addEventListener("pointermove", (e) => {
+    if (sx === null) return;
+    if (!dragged && Math.abs(e.clientX - sx) > 6) { dragged = true; reel.classList.add("drag"); }
+    if (dragged) { move(e.clientX - lx); lx = e.clientX; hold(); }
+  });
+  addEventListener("pointerup", () => { sx = null; reel.classList.remove("drag"); });
+  addEventListener("pointercancel", () => { sx = null; reel.classList.remove("drag"); });
+  track.addEventListener("click", (e) => { if (dragged) { e.preventDefault(); e.stopImmediatePropagation(); dragged = false; } }, true);
+  reel.addEventListener("dragstart", (e) => e.preventDefault());
 }
 
 /* ---------- expertise ---------- */
@@ -993,41 +1012,18 @@ function glideTo(mk, el, vertical) {
   mk.style.width = el.offsetWidth * (vertical ? .44 : 1) + "px";
   mk.style.transform = `translateX(${el.offsetLeft + (vertical ? el.offsetWidth * .28 : 0)}px)`;
 }
-let navHold = 0, roLast = "";
-// The brand readout rolls to the section you're in: "03 / 06  Résumé".
-function readout(id) {
-  if (id === roLast) return;
-  const first = !roLast;
-  roLast = id;
-  const i = id === "hero" ? 0 : SECTIONS.findIndex((s) => s[0] === id) + 1;
-  [["#roNum", pad2(i)], ["#roTxt", i ? SECTIONS[i - 1][1] : "Intro"]].forEach(([sel, txt], k) => {
-    const box = $(sel), old = box.lastElementChild, nu = document.createElement("span");
-    nu.textContent = txt;
-    box.append(nu);
-    if (first || reduce || !old) { [...box.children].forEach((c) => c !== nu && c.remove()); return; }
-    const o = { duration: 460, easing: "cubic-bezier(.2,.8,.2,1)", delay: k * 50, fill: "both" };
-    old.animate([{ transform: "none", opacity: 1 }, { transform: "translateY(-105%)", opacity: 0 }], o).onfinish = () => old.remove();
-    nu.animate([{ transform: "translateY(105%)", opacity: 0 }, { transform: "none", opacity: 1 }], o);
-  });
-  const sl = $("#slate");
-  if (!first && sl && !reduce) { sl.classList.remove("take"); void sl.offsetWidth; sl.classList.add("take"); }
-}
+let navHold = 0;
 function setActive(id) {
-  readout(id);
-  $$("#nav a").forEach((a) => a.classList.toggle("on", a.dataset.s === id));
-  glideTo($("#nav .mk"), $(`#nav a[data-s="${id}"]`));
-  const dockId = $(`#dock [data-go="${id}"]`) ? id : id === "about" ? "hero" : id === "resume" ? "skills" : null;
-  if (dockId) { $$("#dock [data-go]").forEach((b) => b.setAttribute("aria-current", b.dataset.go === dockId)); glideTo($("#dockMk"), $(`#dock [data-go="${dockId}"]`), true); }
+  $$("#oTrack a").forEach((a) => a.classList.toggle("on", a.dataset.go === id));
 }
 function initScroll() {
-  const prog = $("#progress"), top = $("#top"), about = $("#aboutText"), words = about ? $$(".w", about) : [];
+  const prog = $("#progress"), about = $("#aboutText"), words = about ? $$(".w", about) : [];
   const ids = ["hero", ...SECTIONS.map((s) => s[0])];
   let ticking = false;
   const run = () => {
     ticking = false;
     const y = scrollY, max = document.documentElement.scrollHeight - innerHeight;
     prog.style.transform = `scaleX(${max > 0 ? Math.min(1, y / max) : 0})`;
-    top.classList.toggle("scrolled", y > 8);
     if (words.length) {
       const r = about.getBoundingClientRect(), vh = innerHeight;
       const k = reduce ? 1 : Math.max(0, Math.min(1, (vh * .82 - r.top) / (r.height + vh * .3)));
@@ -1044,8 +1040,6 @@ function initScroll() {
   addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(run); } }, { passive: true });
   addEventListener("resize", run);
   run();
-  $$("#nav a").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); navHold = Date.now() + 900; setActive(a.dataset.s); goTo(a.dataset.s); }));
-  $$("#dock [data-go]").forEach((b) => b.addEventListener("click", () => { buzz(); navHold = Date.now() + 900; setActive(b.dataset.go); goTo(b.dataset.go); }));
   document.fonts && document.fonts.ready.then(run);
 }
 function initShortcuts() {
@@ -1083,7 +1077,6 @@ document.addEventListener("click", (e) => {
 });
 $("#themeBtn").addEventListener("click", toggleTheme);
 $("#openPalette").addEventListener("click", openPalette);
-$("#brand").addEventListener("click", (e) => { e.preventDefault(); goTo("hero"); });
 desktop.addEventListener("change", () => { closeQr(); renderQr(); setXp(xpIndex, true); });
 $("#a2hs").addEventListener("click", () => toast(/iPhone|iPad|iPod/.test(navigator.userAgent) ? "Tap Share, then “Add to Home Screen”" : "Open your browser menu, then “Add to Home screen”"));
 </script>
