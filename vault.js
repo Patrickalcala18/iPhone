@@ -4,7 +4,8 @@
  * - Everything is saved in the owner's Supabase database (Postgres), through /api/vault.
  * - Sign-in is Supabase Auth with email and password. Row-level security in the database
  *   means a signed-in account can only read and change its own rows.
- * - The sign-in is kept in this page's memory only: closing or leaving the app signs out.
+ * - Nothing from the vault is stored on the device: items, photos and the sign-in live in this
+ *   page's memory only, and closing or leaving the app signs out. (Only the auto-lock choice is kept.)
  * - An older vault saved only on this device (encrypted with a passphrase) can be moved to the
  *   cloud, and encrypted backup files can be made and imported.
  * - No personal data is in this file or anywhere in the site's source.
@@ -168,8 +169,16 @@
       });
     };
     return {
-      get: async () => { try { const e = await tx('readonly', s => s.get('vault')); return validEnvelope(e) ? e : null; } catch { return null; } },
-      del: () => tx('readwrite', s => s.delete('vault')),
+      get: async () => {
+        try {
+          // Look without creating anything: only open the database if an older vault left one here.
+          if (!indexedDB.databases) return null;
+          if (!(await indexedDB.databases()).some(d => d.name === 'private-vault')) return null;
+          const e = await tx('readonly', s => s.get('vault'));
+          return validEnvelope(e) ? e : null;
+        } catch { return null; }
+      },
+      del: () => new Promise(res => { const r = indexedDB.deleteDatabase('private-vault'); r.onsuccess = r.onerror = r.onblocked = () => res(); }),
     };
   })();
 
@@ -797,7 +806,7 @@
       title: 'Move to the cloud',
       intro: 'Enter the passphrase of the vault saved on this device. Its items are saved to your database, then the copy on this device is removed.',
       env: S.legacy,
-      after: async () => { try { await legacy.del(); } catch { /* keep it */ } S.legacy = await legacy.get(); },
+      after: async () => { try { await legacy.del(); } catch { /* keep it */ } S.legacy = null; },
     });
   }
   function startRestore() { $('#restore-file').click(); }
@@ -861,7 +870,7 @@
     });
   }
   function forgot() {
-    const email = h('input', { class: 'in', type: 'email', autocomplete: 'username', inputmode: 'email', autocapitalize: 'off', spellcheck: 'false', 'aria-label': 'Email', placeholder: 'Email', value: $('#au-email').value || pref('email', '') });
+    const email = h('input', { class: 'in', type: 'email', autocomplete: 'username', inputmode: 'email', autocapitalize: 'off', spellcheck: 'false', 'aria-label': 'Email', placeholder: 'Email', value: $('#au-email').value });
     const err = h('p', { class: 'err', role: 'alert' });
     const go = h('button', { class: 'btn primary', type: 'button' }, 'Send reset link');
     go.addEventListener('click', async () => {
@@ -963,7 +972,6 @@
     busy(btn, true, up ? 'Creating…' : 'Signing in…');
     try {
       const j = await call(up ? 'signup' : 'signin', { email, password: p1 });
-      setPref('email', email);
       if (j.confirm) { setAuthMode('signin'); $('#au-err').textContent = 'Check your email and tap the confirmation link, then sign in here.'; return; }
       $('#au-p1').value = ''; $('#au-p2').value = '';
       if (up) { S.signup = 'closed'; }
@@ -1095,7 +1103,7 @@
     try { meta = await call('meta'); } catch { meta = null; }
     if (meta && meta.configured === false) { show('config'); return; }
     S.signup = (meta && meta.signup) || 'unknown';
-    $('#au-email').value = pref('email', '');
+    try { localStorage.removeItem('vault:email'); } catch { /* private mode */ }
 
     if (recovery) {
       S.sess = recovery;

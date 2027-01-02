@@ -24,7 +24,7 @@ const PROFILE = {
   title: "Production Assistant · Sales & Automation",
   about: "I keep orders moving from the first quote to the final delivery. Day to day that means talking with clients, sourcing products, coordinating suppliers and getting proofs approved on time. I also build the automations and small web tools that take repetitive work off a team’s plate. Years in quality control and customer service taught me to check the details and to answer people quickly.",
   experience: 9,                 // years of experience, 0 to hide
-  available: "Open to new work",  // "" to hide
+  available: "",  // "" to hide
   photo: "photo.jpg",
   location: "Philippines",
   city: "Manila time",
@@ -144,15 +144,47 @@ const PROFILE = {
     -webkit-backdrop-filter: saturate(1.5) blur(16px); backdrop-filter: saturate(1.5) blur(16px); border-bottom: 1px solid transparent; transition: border-color .25s; }
   .top.scrolled { border-bottom-color: var(--border); }
   .top .wrap { display: flex; align-items: center; gap: 16px; height: 60px; }
-  .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; letter-spacing: -.01em; font-size: 15px; }
-  .brand .pic { width: 30px; height: 30px; border-radius: 3px; overflow: hidden; background: var(--surface-2); display: grid; place-items: center; font-size: 12px; }
-  .brand .pic img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s var(--out); }
-  .brand:hover .pic img { transform: scale(1.12); }
-  .brand small { display: block; font: 400 11px/1.2 var(--mono); color: var(--faint); letter-spacing: .02em; }
-  .nav { display: none; position: relative; margin: 0 auto; gap: 2px; }
-  .nav a { position: relative; z-index: 1; padding: 8px 12px; font-size: 13.5px; font-weight: 500; color: var(--muted); transition: color .2s; }
+  /* brand: a clapperboard mark whose stripes never stop running, and a live readout of the section you're in */
+  .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .slate { position: relative; width: 24px; height: 21px; flex: none; }
+  .slate .box { position: absolute; left: 0; right: 0; bottom: 0; height: 13px; background: var(--text); border-radius: 1.5px; }
+  .slate .box::after { content: ""; position: absolute; left: 4px; right: 4px; top: 5px; height: 1.5px; background: var(--bg); opacity: .55; box-shadow: 0 3px 0 var(--bg); }
+  .slate .arm { position: absolute; left: 0; right: 0; top: 1px; height: 6px; border: 1.5px solid var(--text); border-radius: 1.5px; transform-origin: 1px 100%;
+    background: repeating-linear-gradient(135deg, var(--text) 0 2.5px, transparent 2.5px 5px); background-size: 7.07px 7.07px;
+    animation: stripes 1.1s linear infinite, clap 6s var(--out) infinite 1.2s; }
+  .slate.take .arm { animation: stripes 1.1s linear infinite, snap .5s var(--out); }
+  @keyframes stripes { to { background-position: 7.07px 0; } }
+  @keyframes clap { 0%, 88%, 100% { transform: none; } 92% { transform: rotate(-20deg); } 95% { transform: rotate(1deg); } }
+  @keyframes snap { 0% { transform: rotate(-24deg); } 60% { transform: rotate(1.5deg); } 100% { transform: none; } }
+  .readout { display: flex; align-items: baseline; gap: 7px; font: 500 12px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+  .readout .ro { position: relative; display: inline-grid; overflow: hidden; height: 1.35em; line-height: 1.35em; }
+  .readout .ro > span { grid-area: 1 / 1; }
+  .readout #roNum { color: var(--text); font-weight: 600; min-width: 2ch; }
+  .readout .of { color: var(--faint); }
+  .readout .ro-t { color: var(--text); letter-spacing: .1em; padding-left: 9px; }
+  .readout .ro-t::before { content: ""; position: absolute; left: 0; top: 50%; width: 4px; height: 1px; background: var(--border-strong); }
+
+  /* menu: a numbered index on a hairline rail. A light runs along the rail nonstop; the active section's marker glides to it. */
+  .nav { display: none; position: relative; margin: 0 auto; padding-bottom: 7px; }
+  .nav a { position: relative; z-index: 1; display: inline-flex; align-items: baseline; gap: 7px; padding: 8px 13px 6px; font-size: 13.5px; font-weight: 500; color: var(--muted); transition: color .25s; }
+  .nav a .n { font: 500 10px/1 var(--mono); letter-spacing: .04em; color: var(--faint); transition: color .25s, transform .35s var(--out); }
+  .nav a .t { display: inline-flex; overflow: hidden; height: 1.3em; line-height: 1.3em; }
+  .nav a .t i { font-style: normal; display: inline-block; white-space: pre; text-shadow: 0 1.3em currentColor; transition: transform .5s var(--out); transition-delay: calc(var(--i) * 16ms); }
+  .nav a:hover .t i, .nav a:focus-visible .t i { transform: translateY(-1.3em); }
   .nav a:hover, .nav a.on { color: var(--text); }
-  .nav .mk { position: absolute; left: 0; bottom: 2px; height: 2px; background: var(--text); width: 0; transition: transform .35s var(--out), width .35s var(--out), opacity .2s; opacity: 0; }
+  .nav a:hover .n { transform: translateY(-2px); }
+  .nav a.on .n { color: var(--text); }
+  .nav .rail { position: absolute; left: 13px; right: 13px; bottom: 0; height: 5px; pointer-events: none;
+    background: linear-gradient(var(--border), var(--border)) 0 100% / 100% 1px no-repeat,
+      repeating-linear-gradient(90deg, var(--border-strong) 0 1px, transparent 1px 12px) 0 100% / 100% 4px no-repeat; opacity: .9; }
+  .nav .rail::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
+    background: linear-gradient(90deg, transparent 0 42%, var(--text) 50%, transparent 58% 100%) no-repeat; background-size: 200% 100%;
+    animation: sweep 5.5s cubic-bezier(.6, 0, .4, 1) infinite; }
+  @keyframes sweep { 0% { background-position: 150% 0; } 100% { background-position: -50% 0; } }
+  .nav .mk { position: absolute; left: 0; bottom: -1px; height: 3px; background: var(--text); width: 0; opacity: 0; pointer-events: none;
+    transition: transform .55s cubic-bezier(.7, 0, .2, 1), width .55s cubic-bezier(.7, 0, .2, 1), opacity .2s; }
+  .nav .mk::before, .nav .mk::after { content: ""; position: absolute; bottom: 0; width: 1px; height: 8px; background: var(--text); }
+  .nav .mk::before { left: 0; } .nav .mk::after { right: 0; }
   .tools { display: flex; gap: 8px; margin-left: auto; }
   .search { height: 40px; padding: 0 10px; display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface); color: var(--muted); font-size: 13.5px; transition: border-color .15s, color .15s; }
   .search:hover { border-color: var(--border-strong); color: var(--text); }
@@ -437,7 +469,7 @@ const PROFILE = {
 <body>
 <header class="top" id="top">
   <div class="wrap">
-    <a class="brand" href="#" id="brand"><span class="pic" id="brandPic"></span><span><span id="brandName"></span><small id="brandSub"></small></span></a>
+    <a class="brand" href="#" id="brand" aria-label="Back to top"><span class="slate" id="slate" aria-hidden="true"><i class="arm"></i><i class="box"></i></span><span class="readout" aria-hidden="true"><span class="ro" id="roNum"></span><span class="of" id="roOf"></span><span class="ro ro-t" id="roTxt"></span></span></a>
     <nav class="nav" id="nav" aria-label="Sections"></nav>
     <div class="tools">
       <button class="search" id="openPalette" aria-label="Search actions"></button>
@@ -533,11 +565,10 @@ const secHead = (eyebrow, title, sub) => `<div class="sec-h" data-r><div class="
 /* ---------- render ---------- */
 function renderTop() {
   document.title = `${P.name}${P.title ? " · " + P.title.split("·")[0].trim() : ""}`;
-  $("#brandName").textContent = P.name;
-  $("#brandSub").textContent = P.title ? P.title.split("·")[0].trim() : "";
-  $("#brandPic").innerHTML = P.photo ? `<img src="${esc(P.photo)}" alt="">` : esc(initials(P.name));
+  $("#roOf").textContent = "/ " + pad2(SECTIONS.length);
   $("#openPalette").innerHTML = `${I.search}<span class="lbl">Search</span><kbd>${isMac ? "⌘" : "Ctrl"} K</kbd>`;
-  $("#nav").innerHTML = SECTIONS.map(([id, l]) => `<a href="#${id}" data-s="${id}">${l}</a>`).join("") + '<i class="mk"></i>';
+  $("#nav").innerHTML = '<span class="rail"></span>' + SECTIONS.map(([id, l], i) =>
+    `<a href="#${id}" data-s="${id}" aria-label="${esc(l)}"><span class="n" aria-hidden="true">${pad2(i + 1)}</span><span class="t" aria-hidden="true">${[...l].map((c, k) => `<i style="--i:${k}">${esc(c)}</i>`).join("")}</span></a>`).join("") + '<i class="mk"></i>';
   const fav = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="8" fill="#121211"/><text x="32" y="43" font-family="Arial" font-size="28" font-weight="600" fill="#fff" text-anchor="middle">${initials(P.name)}</text></svg>`;
   const l = document.createElement("link"); l.rel = "icon"; l.href = "data:image/svg+xml," + encodeURIComponent(fav); document.head.appendChild(l);
 }
@@ -962,8 +993,27 @@ function glideTo(mk, el, vertical) {
   mk.style.width = el.offsetWidth * (vertical ? .44 : 1) + "px";
   mk.style.transform = `translateX(${el.offsetLeft + (vertical ? el.offsetWidth * .28 : 0)}px)`;
 }
-let navHold = 0;
+let navHold = 0, roLast = "";
+// The brand readout rolls to the section you're in: "03 / 06  Résumé".
+function readout(id) {
+  if (id === roLast) return;
+  const first = !roLast;
+  roLast = id;
+  const i = id === "hero" ? 0 : SECTIONS.findIndex((s) => s[0] === id) + 1;
+  [["#roNum", pad2(i)], ["#roTxt", i ? SECTIONS[i - 1][1] : "Intro"]].forEach(([sel, txt], k) => {
+    const box = $(sel), old = box.lastElementChild, nu = document.createElement("span");
+    nu.textContent = txt;
+    box.append(nu);
+    if (first || reduce || !old) { [...box.children].forEach((c) => c !== nu && c.remove()); return; }
+    const o = { duration: 460, easing: "cubic-bezier(.2,.8,.2,1)", delay: k * 50, fill: "both" };
+    old.animate([{ transform: "none", opacity: 1 }, { transform: "translateY(-105%)", opacity: 0 }], o).onfinish = () => old.remove();
+    nu.animate([{ transform: "translateY(105%)", opacity: 0 }, { transform: "none", opacity: 1 }], o);
+  });
+  const sl = $("#slate");
+  if (!first && sl && !reduce) { sl.classList.remove("take"); void sl.offsetWidth; sl.classList.add("take"); }
+}
 function setActive(id) {
+  readout(id);
   $$("#nav a").forEach((a) => a.classList.toggle("on", a.dataset.s === id));
   glideTo($("#nav .mk"), $(`#nav a[data-s="${id}"]`));
   const dockId = $(`#dock [data-go="${id}"]`) ? id : id === "about" ? "hero" : id === "resume" ? "skills" : null;
