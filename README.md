@@ -22,15 +22,15 @@ every management command needs the owner code. Share a one-tap link as `/resume#
 
 ## Private vault (`/vault`)
 
-An owner-only page for IDs, passport, family and personal details. It is not linked from the card.
+An owner-only page for IDs, passport, family and personal details, saved in a Supabase database. It is not linked from the card.
 
-- Everything is encrypted **in the browser** with a passphrase the owner chooses: PBKDF2-SHA256 (600,000 rounds) wraps a random AES-256-GCM key.
-- The encrypted vault is stored only in that browser's IndexedDB, plus any encrypted backup files the owner exports. Nothing is uploaded, and no vault data is in this repository.
-- `connect-src 'none'` in the page's Content-Security-Policy blocks the page from sending anything over the network.
-- It locks after inactivity (1, 5 or 15 minutes) and 30 seconds after leaving the app.
-- On iPhone: open `/vault` in Safari, Share → Add to Home Screen, and create the vault from the Home Screen app.
-- Back up from Settings → Back up vault, and keep the file in iCloud Drive. Restoring it on another device needs the same passphrase.
-- There is no passphrase reset.
+- **Storage:** two Postgres tables, `vault_items` and `vault_photos`, reached through `api/vault.js` (a Vercel function). Row-level security means a signed-in account can only read and change its own rows.
+- **Sign-in:** Supabase Auth with email and password. The first account is created from the page; after that, sign-up is closed. "Forgot password?" emails a reset link that opens `/vault`.
+- **Settings:** connect Supabase to the Vercel project (Storage / Integrations), or set `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` by hand, then redeploy.
+- **Tables:** run `supabase/vault.sql` once in Supabase's SQL Editor. The page shows it with a Copy button when the tables are missing.
+- **Password reset links:** in Supabase, Authentication, URL Configuration, set the Site URL to this site's `/vault` address, or add it under Redirect URLs.
+- The sign-in is kept in the page's memory only. The vault locks after 1, 5 or 15 minutes of no use, and 30 seconds after leaving the app.
+- Settings can download an encrypted backup file and import one. A vault saved on a device by the older, on-device version is offered for moving to the cloud after sign-in.
 
 ## Workspace (`/app`)
 

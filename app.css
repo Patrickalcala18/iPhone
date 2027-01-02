@@ -912,3 +912,30 @@ svg[data-i], svg[data-i] path, svg[data-i] rect { transition: transform .17s var
   body[data-page="pick"] .rl-res { min-height: 310px; }
   body[data-page="pick"] .pk-btn { height: 60px; font-size: 18px; }
 }
+
+/* ---------- cloud vault screens ---------- */
+.cloudtag { display: flex; align-items: center; gap: 6px; margin: -8px 0 6px; }
+.cloudtag svg { width: 13px; height: 13px; }
+.panel.wide-panel { max-width: 520px; }
+.steps { margin: -6px 0 16px; padding-left: 20px; display: grid; gap: 8px; font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+.steps b { color: var(--text); font-weight: 600; }
+.steps code, .panel code { font: 500 12px/1.4 var(--mono); background: var(--surface-2); border: 1px solid var(--border); padding: 1px 5px; border-radius: 3px; color: var(--text); word-break: break-all; }
+.sqlbox {
+  margin: 0 0 12px; max-height: 200px; overflow: auto; padding: 12px; border: 1px solid var(--border); border-radius: var(--r-sm);
+  background: var(--surface-2); font: 400 11.5px/1.55 var(--mono); color: var(--muted); white-space: pre; -webkit-overflow-scrolling: touch;
+}
+.sqlbox:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.btnrow { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+.btnrow .btn { justify-content: center; }
+.btnrow .btn svg { width: 16px; height: 16px; }
+.acct { display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin-bottom: 12px; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface-2); }
+.acct > svg { width: 20px; height: 20px; color: var(--muted); flex: none; }
+.acct span { display: grid; gap: 2px; min-width: 0; }
+.acct small { font: 500 10.5px/1.2 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--faint); }
+.acct b { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.photos .ph.loading { background: linear-gradient(90deg, var(--surface-2), var(--surface-3), var(--surface-2)); background-size: 200% 100%; animation: ph-load 1.1s linear infinite; }
+@keyframes ph-load { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .photos .ph.loading { animation: none; } }
+#v-db, #v-config { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+.panel.wide-panel { min-width: 0; }
+.sqlbox { width: 100%; max-width: 100%; }

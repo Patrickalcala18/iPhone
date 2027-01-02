@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; manifest-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; manifest-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
@@ -25,44 +25,80 @@
 
 <main id="v-boot" class="view center"><div class="spin" aria-label="Loading"></div></main>
 
-<main id="v-setup" class="view center" hidden>
+<main id="v-auth" class="view center" hidden>
   <section class="panel">
     <div class="lockmark" data-icon="lock"></div>
-    <h1>Private vault</h1>
-    <p class="lead">For your IDs, passport and family details. Everything is encrypted on this device with a passphrase only you know. Nothing is uploaded: not to the website, not to GitHub, not to anyone.</p>
-    <p class="tip" id="hs-tip" hidden><b>On iPhone, add this page to your Home Screen first</b> (Share → Add to Home Screen), then open it from there and create your vault. iPhone keeps Home Screen apps' data separate from Safari, and Safari can clear data for sites you haven't opened in 7 days.</p>
-    <form id="f-setup" novalidate>
-      <input class="vh" type="text" name="username" autocomplete="username" value="Private vault" readonly tabindex="-1" aria-hidden="true">
-      <label class="fld"><span>Create a passphrase</span>
-        <input id="s-p1" type="password" autocomplete="new-password" placeholder="At least 12 characters" autocapitalize="off" spellcheck="false"></label>
-      <div class="meter" aria-hidden="true"><i id="s-bar"></i></div>
-      <p class="hint" id="s-hint">Use 4 or more random words that mean nothing together. Don't reuse a password.</p>
-      <label class="fld"><span>Type it again</span>
-        <input id="s-p2" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false"></label>
-      <label class="check"><input id="s-ack" type="checkbox"><span>I understand there is no reset. If I forget this passphrase, nobody can open this vault.</span></label>
-      <p class="err" id="s-err" role="alert"></p>
-      <button class="btn primary wide" id="s-btn" type="submit">Create vault</button>
+    <p class="eyebrow cloudtag" data-icon="cloud">Cloud vault</p>
+    <h1 id="au-title">Sign in</h1>
+    <p class="lead" id="au-lead">Your IDs, passport and family details, saved in your database. Sign in to open them on any device.</p>
+    <form id="f-auth" novalidate>
+      <label class="fld"><span>Email</span>
+        <input id="au-email" type="email" autocomplete="username" inputmode="email" autocapitalize="off" spellcheck="false"></label>
+      <label class="fld"><span>Password</span>
+        <input id="au-p1" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false"></label>
+      <div class="meter" id="au-meter" aria-hidden="true" hidden><i id="au-bar"></i></div>
+      <p class="hint" id="au-hint" hidden></p>
+      <label class="fld" id="au-p2-row" hidden><span>Type it again</span>
+        <input id="au-p2" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false"></label>
+      <p class="err" id="au-err" role="alert"></p>
+      <button class="btn primary wide" id="au-btn" type="submit">Sign in</button>
     </form>
-    <button class="link" type="button" data-act="restore">Restore from a backup file</button>
+    <div class="row-links">
+      <button class="link" type="button" id="au-switch" data-act="auth-mode" hidden>Create your account</button>
+      <button class="link" type="button" id="au-forgot" data-act="forgot">Forgot password?</button>
+    </div>
   </section>
 </main>
 
-<main id="v-unlock" class="view center" hidden>
+<main id="v-reset" class="view center" hidden>
   <section class="panel">
-    <div class="lockmark" data-icon="lock"></div>
-    <h1>Vault locked</h1>
-    <p class="lead">Enter your passphrase to unlock.</p>
-    <form id="f-unlock" novalidate>
-      <input class="vh" type="text" name="username" autocomplete="username" value="Private vault" readonly tabindex="-1" aria-hidden="true">
-      <label class="fld"><span>Passphrase</span>
-        <input id="u-p" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false"></label>
-      <p class="err" id="u-err" role="alert"></p>
-      <button class="btn primary wide" id="u-btn" type="submit">Unlock</button>
+    <div class="lockmark" data-icon="key"></div>
+    <h1>Set a new password</h1>
+    <p class="lead">Choose a new password for your vault.</p>
+    <form id="f-reset" novalidate>
+      <label class="fld"><span>New password</span>
+        <input id="rs-p1" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false" placeholder="At least 12 characters"></label>
+      <div class="meter" aria-hidden="true"><i id="rs-bar"></i></div>
+      <label class="fld"><span>Type it again</span>
+        <input id="rs-p2" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false"></label>
+      <p class="err" id="rs-err" role="alert"></p>
+      <button class="btn primary wide" id="rs-btn" type="submit">Save password</button>
     </form>
-    <div class="row-links">
-      <button class="link" type="button" data-act="restore">Restore from backup</button>
-      <button class="link danger" type="button" data-act="erase">Erase vault</button>
+  </section>
+</main>
+
+<main id="v-db" class="view center" hidden>
+  <section class="panel wide-panel">
+    <div class="lockmark" data-icon="database"></div>
+    <p class="eyebrow">One-time setup</p>
+    <h1>Create the vault tables</h1>
+    <p class="lead">You're signed in. Your Supabase database needs two tables before it can store anything.</p>
+    <ol class="steps">
+      <li>Tap <b>Copy setup</b> below.</li>
+      <li>In Supabase, open your project, then <b>SQL Editor</b>, then <b>New query</b>.</li>
+      <li>Paste and tap <b>Run</b>. Then come back and tap <b>Continue</b>.</li>
+    </ol>
+    <pre class="sqlbox" id="db-sql" tabindex="0" aria-label="Setup SQL"></pre>
+    <div class="btnrow">
+      <button class="btn" type="button" data-act="copy-sql" data-icon="copy">Copy setup</button>
+      <button class="btn primary" type="button" id="db-go" data-act="db-retry">Continue</button>
     </div>
+    <p class="err" id="db-err" role="alert"></p>
+    <div class="row-links"><button class="link" type="button" data-act="lock">Sign out</button></div>
+  </section>
+</main>
+
+<main id="v-config" class="view center" hidden>
+  <section class="panel wide-panel">
+    <div class="lockmark" data-icon="database"></div>
+    <p class="eyebrow">Setup</p>
+    <h1>Connect your database</h1>
+    <p class="lead">The vault saves everything in Supabase. This site isn't connected to a Supabase project yet.</p>
+    <ol class="steps">
+      <li>In <b>Vercel</b>, open this site's project, then <b>Storage</b> (or <b>Integrations</b>), and add <b>Supabase</b>. It creates the project and fills in the settings for you.</li>
+      <li>Already have a Supabase project? Instead, add these under <b>Settings, Environment Variables</b>, from Supabase's <b>Project Settings, API</b>: <code>SUPABASE_URL</code>, <code>SUPABASE_ANON_KEY</code> and <code>SUPABASE_SERVICE_ROLE_KEY</code>.</li>
+      <li>Redeploy the site, then open this page again.</li>
+    </ol>
   </section>
 </main>
 
