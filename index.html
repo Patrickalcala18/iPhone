@@ -153,7 +153,7 @@ const PROFILE = {
   main { padding-top: calc(84px + env(safe-area-inset-top)); }
   @media (min-width: 960px) { main { padding-top: 96px; } }
   .orbit { position: fixed; z-index: 40; left: 50%; top: calc(14px + env(safe-area-inset-top)); transform: translateX(-50%);
-    width: min(780px, calc(100% - 24px)); height: 56px; display: flex; align-items: center;
+    width: min(900px, calc(100% - 24px)); height: 56px; display: flex; align-items: center;
     background: color-mix(in srgb, var(--surface) 80%, transparent); -webkit-backdrop-filter: saturate(1.6) blur(18px); backdrop-filter: saturate(1.6) blur(18px);
     border: 1px solid var(--border); border-radius: var(--r-sm);
     box-shadow: 0 22px 44px -20px rgba(0,0,0,.38), 0 2px 8px -3px rgba(0,0,0,.14);
@@ -170,31 +170,45 @@ const PROFILE = {
   .orbit .o-line::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 0 44%, var(--text) 50%, transparent 56% 100%) no-repeat;
     background-size: 200% 100%; animation: o-scan 4s cubic-bezier(.6, 0, .4, 1) infinite; }
   @keyframes o-scan { from { background-position: 150% 0; } to { background-position: -50% 0; } }
-  .o-reel { position: relative; flex: 1; min-width: 0; height: 100%; overflow: hidden;
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); }
-  .o-shift { height: 100%; width: max-content; will-change: transform; }
-  .o-reel { touch-action: pan-y; cursor: grab; }
-  .o-reel.drag { cursor: grabbing; }
-  .o-track { display: flex; width: max-content; height: 100%; animation: o-run var(--dur, 48s) linear infinite; }
-  .orbit:hover .o-track, .orbit:focus-within .o-track, .orbit.hold .o-track { animation-play-state: paused; }
-  @keyframes o-run { to { transform: translate3d(-50%, 0, 0); } }
-  .o-set { display: flex; align-items: center; height: 100%; }
-  .o-set a { position: relative; display: inline-flex; align-items: center; gap: 8px; height: 100%; padding: 0 17px; font-size: 14px; font-weight: 500;
+  /* a beam of light that keeps circling the panel's edge */
+  @property --o-a { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+  .orbit .o-trace { position: absolute; inset: -1px; border-radius: inherit; padding: 1px; pointer-events: none;
+    background: conic-gradient(from var(--o-a), transparent 0 62%, color-mix(in srgb, var(--text) 35%, transparent) 80%, var(--text) 88%, transparent 90% 100%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    animation: o-orbit 6s linear infinite; }
+  @keyframes o-orbit { to { --o-a: 360deg; } }
+
+  /* the menu itself stays put; on phones it can be swiped, never moves by itself */
+  .o-reel { position: relative; flex: 1; min-width: 0; height: 100%; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; scroll-behavior: smooth; }
+  .o-reel::-webkit-scrollbar { display: none; }
+  .o-track { display: flex; align-items: center; height: 100%; width: max-content; min-width: 100%; padding: 0 6px; }
+  .o-track a { position: relative; display: inline-flex; align-items: center; gap: 8px; height: 100%; padding: 0 15px; font-size: 14px; font-weight: 500;
     letter-spacing: -.005em; color: var(--muted); white-space: nowrap; transition: color .25s; }
-  .o-set a .n { font: 500 10px/1 var(--mono); letter-spacing: .06em; color: var(--faint); transition: color .25s; }
-  .o-set a::before { content: ""; position: absolute; inset: 13px 5px; opacity: 0; transform: scale(1.25); pointer-events: none;
+  /* the numbers light up one after another, over and over: the menu waiting for a choice */
+  .o-track a .n { position: relative; font: 500 10px/1 var(--mono); letter-spacing: .06em; color: var(--faint); transition: color .25s;
+    animation: o-ping calc(var(--n) * .55s) linear infinite; animation-delay: calc(var(--i) * .55s); }
+  .o-track a .n::after { content: ""; position: absolute; left: 0; right: 0; bottom: -5px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: 0 50%;
+    animation: o-ping-line calc(var(--n) * .55s) linear infinite; animation-delay: calc(var(--i) * .55s); }
+  @keyframes o-ping { 0% { color: var(--text); text-shadow: 0 0 10px color-mix(in srgb, var(--text) 45%, transparent); } 12% { color: var(--text); } 26%, 100% { color: var(--faint); text-shadow: none; } }
+  @keyframes o-ping-line { 0% { transform: scaleX(0); opacity: 1; } 10% { transform: scaleX(1); opacity: 1; } 24%, 100% { transform: scaleX(1); opacity: 0; } }
+  /* corner brackets: lock onto the current section, snap onto whatever you point at */
+  .o-track a::before { content: ""; position: absolute; inset: 13px 4px; opacity: 0; transform: scale(1.3); pointer-events: none;
     transition: opacity .3s, transform .45s var(--out);
     background:
       linear-gradient(var(--text), var(--text)) 0 0 / 7px 1.5px no-repeat, linear-gradient(var(--text), var(--text)) 0 0 / 1.5px 7px no-repeat,
       linear-gradient(var(--text), var(--text)) 100% 0 / 7px 1.5px no-repeat, linear-gradient(var(--text), var(--text)) 100% 0 / 1.5px 7px no-repeat,
       linear-gradient(var(--text), var(--text)) 0 100% / 7px 1.5px no-repeat, linear-gradient(var(--text), var(--text)) 0 100% / 1.5px 7px no-repeat,
       linear-gradient(var(--text), var(--text)) 100% 100% / 7px 1.5px no-repeat, linear-gradient(var(--text), var(--text)) 100% 100% / 1.5px 7px no-repeat; }
-  .o-set a:hover, .o-set a:focus-visible, .o-set a.on { color: var(--text); }
-  .o-set a.on .n { color: var(--text); }
-  .o-set a:hover::before, .o-set a:focus-visible::before { opacity: .4; transform: none; }
-  .o-set a.on::before { opacity: 1; transform: none; }
-  .o-set a:focus-visible { outline: none; }
-  .o-set .sep { flex: none; width: 1px; height: 14px; background: var(--border-strong); transform: rotate(20deg); }
+  .o-track a:hover, .o-track a:focus-visible, .o-track a.on { color: var(--text); }
+  .o-track a:hover .n, .o-track a:focus-visible .n, .o-track a.on .n { color: var(--text); animation: none; }
+  .o-track a.on .n::after { animation: none; transform: scaleX(1); opacity: 1; }
+  .o-track a:hover::before, .o-track a:focus-visible::before { opacity: .55; transform: none; }
+  .o-track a.on::before { opacity: 1; transform: none; animation: o-lock 2.4s ease-in-out infinite .45s; }
+  @keyframes o-lock { 0%, 100% { transform: none; } 50% { transform: scale(.94, .86); } }
+  .o-track a:focus-visible { outline: none; }
+  .o-track .sep { flex: none; width: 1px; height: 14px; background: var(--border-strong); transform: rotate(20deg); }
+  .o-track .sep:last-child { display: none; }
   .o-tools { flex: none; display: flex; align-items: center; gap: 6px; height: 100%; padding: 0 8px 0 10px; border-left: 1px solid var(--border); }
   .orbit .search { height: 38px; padding: 0 10px; background: transparent; }
   .orbit .search .lbl { display: none; }
@@ -205,11 +219,7 @@ const PROFILE = {
     .orbit { top: 18px; height: 60px; }
     .orbit .search kbd { display: inline-grid; }
     .orbit .o-qr { display: none; }
-    .o-set a { font-size: 14.5px; padding: 0 19px; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .o-reel { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
-    .o-set + .o-set { display: none; }
+    .o-track { justify-content: center; }
   }
 
   /* ---------- hero ---------- */
@@ -470,9 +480,10 @@ const PROFILE = {
 <main id="main"></main>
 
 <nav class="orbit" id="orbit" aria-label="Sections">
+  <span class="o-trace" aria-hidden="true"></span>
   <i class="hud h1"></i><i class="hud h2"></i><i class="hud h3"></i><i class="hud h4"></i>
   <span class="o-line"><span class="o-prog" id="progress"></span></span>
-  <div class="o-reel" id="oReel"><div class="o-shift" id="oShift"><div class="o-track" id="oTrack"></div></div></div>
+  <div class="o-reel" id="oReel"><div class="o-track" id="oTrack"></div></div>
   <div class="o-tools">
     <button class="search" id="openPalette" aria-label="Search actions"></button>
     <button class="ib theme" id="themeBtn" aria-label="Switch light or dark mode"></button>
@@ -662,40 +673,16 @@ function renderMain() {
 function itemsList(s) { return `<ul class="items">${s.items.map((it, j) => `<li style="--j:${j}"><span>${pad2(j + 1)}</span>${esc(it)}</li>`).join("")}</ul>`; }
 
 function renderDock() {
-  // Two identical halves (each holding the list twice) so the loop is seamless; the copy is hidden from screen readers.
-  const list = [["hero", "Intro"], ...SECTIONS.map((x) => [x[0], x[1]])];
-  const half = (dup) => `<div class="o-set"${dup ? ' aria-hidden="true"' : ""}>` + [0, 1].map((rep) => list.map(([id, l], i) =>
-    `<a href="#${id === "hero" ? "" : id}" data-go="${id}"${dup || rep ? ' tabindex="-1" aria-hidden="true"' : ""}><span class="n">${pad2(i)}</span>${esc(l)}</a><i class="sep"></i>`).join("")).join("") + "</div>";
   const track = $("#oTrack");
-  track.innerHTML = half(false) + half(true);
+  track.style.setProperty("--n", SECTIONS.length);
+  track.innerHTML = SECTIONS.map(([id, l], i) =>
+    `<a href="#${id}" data-go="${id}" style="--i:${i}"><span class="n">${pad2(i + 1)}</span>${esc(l)}</a><i class="sep"></i>`).join("");
   $("#oQr").innerHTML = I.qr;
-  const pace = () => track.style.setProperty("--dur", Math.max(24, track.scrollWidth / 2 / 44) + "s");   // about 44px a second
-  pace();
-  document.fonts && document.fonts.ready.then(pace);
   track.addEventListener("click", (e) => {
     const a = e.target.closest("a[data-go]");
     if (!a) return;
     e.preventDefault(); buzz(); navHold = Date.now() + 900; setActive(a.dataset.go); goTo(a.dataset.go);
   });
-  // On touch there is no hover: hold the reel still for a moment after a touch so a tap lands where you aimed.
-  const orbit = $("#orbit"), reel = $("#oReel"), shift = $("#oShift"); let holdT;
-  const hold = (ms = 2600) => { orbit.classList.add("hold"); clearTimeout(holdT); holdT = setTimeout(() => orbit.classList.remove("hold"), ms); };
-  orbit.addEventListener("pointerdown", () => hold());
-  // Drag, swipe or scroll over the reel to bring any section into view; it keeps gliding on its own afterwards.
-  let off = 0;
-  const move = (dx) => { const w = track.scrollWidth / 2 || 1; off = ((off + dx) % w + w) % w - w; shift.style.transform = `translate3d(${off}px,0,0)`; };
-  reel.addEventListener("wheel", (e) => { const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; if (!d) return; e.preventDefault(); move(-d); hold(1400); }, { passive: false });
-  let sx = null, lx = 0, dragged = false;
-  reel.addEventListener("pointerdown", (e) => { sx = lx = e.clientX; dragged = false; });
-  addEventListener("pointermove", (e) => {
-    if (sx === null) return;
-    if (!dragged && Math.abs(e.clientX - sx) > 6) { dragged = true; reel.classList.add("drag"); }
-    if (dragged) { move(e.clientX - lx); lx = e.clientX; hold(); }
-  });
-  addEventListener("pointerup", () => { sx = null; reel.classList.remove("drag"); });
-  addEventListener("pointercancel", () => { sx = null; reel.classList.remove("drag"); });
-  track.addEventListener("click", (e) => { if (dragged) { e.preventDefault(); e.stopImmediatePropagation(); dragged = false; } }, true);
-  reel.addEventListener("dragstart", (e) => e.preventDefault());
 }
 
 /* ---------- expertise ---------- */
@@ -1015,7 +1002,14 @@ function glideTo(mk, el, vertical) {
 }
 let navHold = 0;
 function setActive(id) {
-  $$("#oTrack a").forEach((a) => a.classList.toggle("on", a.dataset.go === id));
+  let on = null;
+  $$("#oTrack a").forEach((a) => { const m = a.dataset.go === id; a.classList.toggle("on", m); if (m) on = a; });
+  // On a phone the list can be wider than the panel: bring the current section into view.
+  const reel = $("#oReel");
+  if (on && reel.scrollWidth > reel.clientWidth + 2) {
+    const x = on.offsetLeft - (reel.clientWidth - on.offsetWidth) / 2;
+    reel.scrollTo({ left: Math.max(0, x), behavior: reduce ? "auto" : "smooth" });
+  }
 }
 function initScroll() {
   const prog = $("#progress"), about = $("#aboutText"), words = about ? $$(".w", about) : [];
